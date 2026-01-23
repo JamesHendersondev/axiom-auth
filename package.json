@@ -10,7 +10,9 @@
     "lint:fix": "biome check --write .",
     "format": "biome format --write .",
     "dep:check": "depcruise --config .dependency-cruiser.js apps packages",
-    "knip": "knip"
+    "knip": "knip",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "keywords": [],
   "author": "",
@@ -20,10 +22,18 @@
     "@biomejs/biome": "^2.3.11",
     "@commitlint/cli": "^20.3.1",
     "@commitlint/config-conventional": "^20.3.1",
+    "@faker-js/faker": "^10.2.0",
+    "@testcontainers/postgresql": "^11.11.0",
+    "@types/pg": "^8.16.0",
     "dependency-cruiser": "^17.3.7",
+    "dotenv": "^17.2.3",
+    "ioredis": "^5.9.2",
     "knip": "^5.82.1",
     "lefthook": "^2.0.15",
+    "pg": "^8.17.2",
+    "testcontainers": "^11.11.0",
     "turbo": "^2.7.5",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vitest": "^4.0.18"
   }
 }
