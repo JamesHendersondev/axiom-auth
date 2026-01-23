@@ -5,6 +5,7 @@ export default defineConfig({
   test: {
     pool: 'threads',
     globalSetup: './tests/global-setup.ts',
+    setupFiles: ['./tests/setup-file.ts'],
     include: ['apps/**/*.{test,spec}.ts', 'packages/**/*.{test,spec}.ts'],
     exclude: [
       '**/node_modules/**',
