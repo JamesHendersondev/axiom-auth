@@ -1,0 +1,26 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "ignore": ["**/*.d.ts", ".dependency-cruiser.js"],
+  "ignoreDependencies": [
+    "pnpm",
+    "turbo",
+    "@biomejs/biome",
+    "knip",
+    "dependency-cruiser",
+    "typescript"
+  ],
+  "workspaces": {
+    ".": {
+      "entry": ["scripts/*.ts"]
+    },
+    "apps/auth-edge": {
+      "entry": ["src/index.ts", "src/worker.ts"]
+    },
+    "apps/control-plane": {
+      "entry": ["src/index.ts", "src/server.ts"]
+    },
+    "packages/*": {
+      "entry": ["src/index.ts"]
+    }
+  }
+}
