@@ -16,6 +16,7 @@
   "packageManager": "pnpm@10.28.1",
   "devDependencies": {
     "@biomejs/biome": "^2.3.11",
+    "dependency-cruiser": "^17.3.7",
     "turbo": "^2.7.5"
   }
 }
