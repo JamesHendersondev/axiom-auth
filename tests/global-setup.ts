@@ -1,38 +1,33 @@
-import fs from 'node:fs';
 import path from 'node:path';
-import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testcontainers/postgresql';
-import { GenericContainer, type StartedTestContainer } from 'testcontainers';
+import dotenv from 'dotenv';
+import { Client } from 'pg';
 
-let postgresContainer: StartedPostgreSqlContainer;
-let redisContainer: StartedTestContainer;
+dotenv.config({ path: path.resolve(__dirname, '../.env.test') });
 
-export const setup = async () => {
-  console.log('Starting test containers...');
+export default async function setup() {
+  console.log('🔍 Checking Local Test Environment...');
 
-  postgresContainer = await new PostgreSqlContainer('postgres:16-alpine').start();
-  const dbUrl = postgresContainer.getConnectionUri();
+  const dbUrl = process.env.DATABASE_URL;
+  const redisUrl = process.env.REDIS_URL;
 
-  redisContainer = await new GenericContainer('redis:alpine').withExposedPorts(6379).start();
-  const redisUrl = `redis://${redisContainer.getHost()}:${redisContainer.getMappedPort(6379)}`;
-
-  const envContent = `DATABASE_URL=${dbUrl}\nREDIS_URL=${redisUrl}`;
-  fs.writeFileSync(path.resolve(__dirname, '../.env.test'), envContent);
-
-  console.log('✅ Test containers started and .env.test created.');
-};
-
-export const teardown = async () => {
-  console.log('Stopping test containers...');
-
-  if (postgresContainer) await postgresContainer.stop();
-  if (redisContainer) await redisContainer.stop();
-
-  const envPath = path.resolve(__dirname, '../.env.test');
-  if (fs.existsSync(envPath)) {
-    fs.unlinkSync(envPath);
+  if (!dbUrl || !redisUrl) {
+    throw new Error('❌ Missing DATABASE_URL or REDIS_URL in .env.test');
   }
 
-  console.log('✅ Test containers stopped and .env.test deleted.');
-};
+  if (!dbUrl.includes('test') && !dbUrl.includes('localhost') && !dbUrl.includes('127.0.0.1')) {
+    console.warn('⚠️  WARNING: You are running tests against a non-local database!');
+    console.warn(`   Target: ${dbUrl}`);
+  }
 
-export default { setup, teardown };
+  const client = new Client({ connectionString: dbUrl });
+  try {
+    await client.connect();
+    await client.query('SELECT 1');
+    await client.end();
+    console.log('✅ Connected to Test Database.');
+  } catch (error) {
+    console.error('❌ Could not connect to Test Database.');
+    console.error('   Ensure your .env.test is correct and Postgres is running.');
+    throw error;
+  }
+}
