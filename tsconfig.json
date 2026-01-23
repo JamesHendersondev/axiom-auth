@@ -5,6 +5,13 @@
     "moduleResolution": "bundler",
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "baseUrl": ".",
+    "paths": {
+      "@axiom/core": ["./packages/core/src/index.ts"],
+      "@axiom/utils": ["./packages/utils/src/index.ts"],
+      "@axiom/types": ["./packages/types/src/index.ts"],
+      "@axiom/config": ["./packages/config/src/index.ts"],
+      "@axiom/database": ["./packages/database/src/index.ts"]
+    },
     "strict": true,
     "esModuleInterop": true,
     "allowSyntheticDefaultImports": true,
