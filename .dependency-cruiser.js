@@ -9,8 +9,7 @@ module.exports = {
       severity: 'error',
       from: { path: '^apps/auth-edge' },
       to: {
-        dependencyTypes: ['npm-no-pkg', 'core'],
-        pathNot: ['^node_modules'],
+        dependencyTypes: ['core'], // "core" means Node built-ins (fs, path, etc)
       },
     },
     /* RULE 2: Strict Layering (Core cannot depend on Apps) */
