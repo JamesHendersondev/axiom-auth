@@ -1,51 +1,52 @@
-import { pgTable, text, timestamp, uniqueIndex, uuid, varchar } from 'drizzle-orm/pg-core';
+import * as pg from 'drizzle-orm/pg-core';
 
 // -----------------------------------------------------------------------------
 // 1. Tenants (The Container)
 // -----------------------------------------------------------------------------
-export const tenants = pgTable('tenants', {
-  id: uuid('id').defaultRandom().primaryKey(),
-  name: text('name').notNull(),
-  slug: text('slug').notNull().unique(),
-  createdAt: timestamp('created_at').defaultNow().notNull(),
-  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+export const tenants = pg.pgTable('tenants', {
+  id: pg.uuid('id').defaultRandom().primaryKey(),
+  name: pg.text('name').notNull(),
+  slug: pg.text('slug').notNull().unique(),
+  createdAt: pg.timestamp('created_at').defaultNow().notNull(),
+  updatedAt: pg.timestamp('updated_at').defaultNow().notNull(),
 });
 
 // -----------------------------------------------------------------------------
 // 2. Users (The Entity)
 // -----------------------------------------------------------------------------
-
-export const users = pgTable(
+export const users = pg.pgTable(
   'users',
   {
-    id: uuid('id').defaultRandom().primaryKey(),
-    tenantId: uuid('tenant_id')
+    id: pg.uuid('id').defaultRandom().primaryKey(),
+    tenantId: pg
+      .uuid('tenant_id')
       .notNull()
       .references(() => tenants.id, { onDelete: 'cascade' }),
-    email: text('email').notNull(),
-    name: text('name'),
-    role: varchar('role', { length: 50 }).default('member').notNull(),
-    createdAt: timestamp('created_at').defaultNow().notNull(),
-    updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    email: pg.text('email').notNull(),
+    name: pg.text('name'),
+    role: pg.varchar('role', { length: 50 }).notNull().default('member'),
+    createdAt: pg.timestamp('created_at').defaultNow().notNull(),
+    updatedAt: pg.timestamp('updated_at').defaultNow().notNull(),
   },
-  (table) => [uniqueIndex('users_tenant_email_idx').on(table.tenantId, table.email)],
+  (table) => [pg.uniqueIndex('users_tenant_email_idx').on(table.tenantId, table.email)],
 );
 
 // -----------------------------------------------------------------------------
 // 3. Identities (The Credentials)
 // -----------------------------------------------------------------------------
-export const identities = pgTable(
+export const identities = pg.pgTable(
   'identities',
   {
-    id: uuid('id').defaultRandom().primaryKey(),
-    userId: uuid('user_id')
+    id: pg.uuid('id').defaultRandom().primaryKey(),
+    userId: pg
+      .uuid('user_id')
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
-    provider: varchar('provider', { length: 50 }).notNull(),
-    providerId: text('provider_id').notNull(),
-    passwordHash: text('password_hash'),
-    createdAt: timestamp('created_at').defaultNow().notNull(),
-    lastSignInAt: timestamp('last_sign_in_at'),
+    provider: pg.varchar('provider', { length: 50 }).notNull(),
+    providerId: pg.text('provider_id').notNull(),
+    passwordHash: pg.text('password_hash'),
+    createdAt: pg.timestamp('created_at').defaultNow().notNull(),
+    lastSignInAt: pg.timestamp('last_sign_in_at'),
   },
-  (table) => [uniqueIndex('identities_provider_idx').on(table.provider, table.providerId)],
+  (table) => [pg.uniqueIndex('identities_provider_idx').on(table.provider, table.providerId)],
 );
