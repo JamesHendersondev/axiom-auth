@@ -69,6 +69,9 @@ importers:
       '@types/node':
         specifier: ^25.0.10
         version: 25.0.10
+      dotenv:
+        specifier: ^17.2.3
+        version: 17.2.3
       drizzle-kit:
         specifier: ^0.31.8
         version: 0.31.8
