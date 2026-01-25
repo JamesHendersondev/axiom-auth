@@ -12,4 +12,13 @@ export class TenantScope {
   async getUsers() {
     return this.db.select().from(users).where(orm.eq(users.tenantId, this.tenantId));
   }
+
+  async findUserByEmail(email: string) {
+    return this.db.query.users.findFirst({
+      where: orm.and(orm.eq(users.tenantId, this.tenantId), orm.eq(users.email, email)),
+      with: {
+        identities: true,
+      },
+    });
+  }
 }
