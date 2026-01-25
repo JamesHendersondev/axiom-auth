@@ -21,4 +21,16 @@ export class TenantScope {
       },
     });
   }
+
+  async createUser(
+    data: Omit<typeof users.$inferInsert, 'id' | 'tenantId' | 'createdAt' | 'updatedAt'>,
+  ) {
+    return this.db
+      .insert(users)
+      .values({
+        ...data,
+        tenantId: this.tenantId,
+      })
+      .returning();
+  }
 }
