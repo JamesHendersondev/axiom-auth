@@ -1,7 +1,8 @@
+import { relations } from 'drizzle-orm';
 import * as pg from 'drizzle-orm/pg-core';
 
 // -----------------------------------------------------------------------------
-// 1. Tenants (The Container)
+// Tenants (The Container)
 // -----------------------------------------------------------------------------
 export const tenants = pg.pgTable('tenants', {
   id: pg.uuid('id').defaultRandom().primaryKey(),
@@ -12,7 +13,7 @@ export const tenants = pg.pgTable('tenants', {
 });
 
 // -----------------------------------------------------------------------------
-// 2. Users (The Entity)
+// Users (The Entity)
 // -----------------------------------------------------------------------------
 export const users = pg.pgTable(
   'users',
@@ -32,7 +33,7 @@ export const users = pg.pgTable(
 );
 
 // -----------------------------------------------------------------------------
-// 3. Identities (The Credentials)
+// Identities (The Credentials)
 // -----------------------------------------------------------------------------
 export const identities = pg.pgTable(
   'identities',
@@ -50,3 +51,21 @@ export const identities = pg.pgTable(
   },
   (table) => [pg.uniqueIndex('identities_provider_idx').on(table.provider, table.providerId)],
 );
+
+// -----------------------------------------------------------------------------
+// Relations
+// -----------------------------------------------------------------------------
+export const usersRelations = relations(users, ({ one, many }) => ({
+  tenant: one(tenants, {
+    fields: [users.tenantId],
+    references: [tenants.id],
+  }),
+  identities: many(identities),
+}));
+
+export const identitiesRelations = relations(identities, ({ one }) => ({
+  user: one(users, {
+    fields: [identities.userId],
+    references: [users.id],
+  }),
+}));
