@@ -16,8 +16,8 @@ describe('Tenant Isolation Layer', () => {
 
   const db = drizzle(client, { schema });
 
-  let tenantAId: string;
-  let tenantBId: string;
+  let tenantIdA: string;
+  let tenantIdB: string;
 
   beforeEach(async () => {
     await db.delete(users);
@@ -26,11 +26,11 @@ describe('Tenant Isolation Layer', () => {
     const [tA] = await db.insert(tenants).values({ name: 'Alpha Corp', slug: 'alpha' }).returning();
     const [tB] = await db.insert(tenants).values({ name: 'Beta Corp', slug: 'beta' }).returning();
 
-    tenantAId = tA.id;
-    tenantBId = tB.id;
+    tenantIdA = tA.id;
+    tenantIdB = tB.id;
 
-    await db.insert(users).values({ tenantId: tenantAId, email: 'alice@alpha.com' });
-    await db.insert(users).values({ tenantId: tenantBId, email: 'bob@beta.com' });
+    await db.insert(users).values({ tenantId: tenantIdA, email: 'alice@alpha.com' });
+    await db.insert(users).values({ tenantId: tenantIdB, email: 'bob@beta.com' });
   });
 
   afterAll(async () => {
@@ -38,7 +38,7 @@ describe('Tenant Isolation Layer', () => {
   });
 
   it('should only return users belonging to the scoped tenant', async () => {
-    const scope = new TenantScope(db, tenantAId);
+    const scope = new TenantScope(db, tenantIdA);
     const results = await scope.getUsers();
 
     expect(results).toHaveLength(1);
@@ -46,14 +46,14 @@ describe('Tenant Isolation Layer', () => {
   });
 
   it('should not find a user from another tenant by email', async () => {
-    const scope = new TenantScope(db, tenantAId);
+    const scope = new TenantScope(db, tenantIdA);
     const user = await scope.findUserByEmail('bob@beta.com');
 
     expect(user).toBeUndefined();
   });
 
   it('should override tenantId on creation, ignoring malicious input', async () => {
-    const scope = new TenantScope(db, tenantAId);
+    const scope = new TenantScope(db, tenantIdA);
 
     const baseInput = {
       email: 'hacker@alpha.com',
@@ -62,12 +62,12 @@ describe('Tenant Isolation Layer', () => {
 
     const maliciousInput = {
       ...baseInput,
-      tenantId: tenantBId,
+      tenantId: tenantIdB,
     };
 
     const [newUser] = await scope.createUser(maliciousInput as any);
 
-    expect(newUser.tenantId).toBe(tenantAId);
-    expect(newUser.tenantId).not.toBe(tenantBId);
+    expect(newUser.tenantId).toBe(tenantIdA);
+    expect(newUser.tenantId).not.toBe(tenantIdB);
   });
 });
