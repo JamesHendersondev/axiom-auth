@@ -1,7 +1,9 @@
 import { resolve } from 'node:path';
+import tsconfigPaths from 'vite-tsconfig-paths';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
+  plugins: [tsconfigPaths()],
   test: {
     pool: 'threads',
     globalSetup: './tests/global-setup.ts',
@@ -26,7 +28,6 @@ export default defineConfig({
       '@axiom/types': resolve(__dirname, './packages/types/src/index.ts'),
       '@axiom/config': resolve(__dirname, './packages/config/src/index.ts'),
       '@axiom/database': resolve(__dirname, './packages/database/src/index.ts'),
-      '@': resolve(__dirname, './src'),
     },
   },
 });
