@@ -60,4 +60,57 @@ export class RedisService {
       console.error('[Redis] Failed to connect on initialization:', err);
     }
   }
+
+  async get(key: string): Promise<string | null> {
+    try {
+      return await this.redisClient.get(key);
+    } catch (err) {
+      console.error(`[Redis] Error getting key "${key}":`, err);
+      throw err;
+    }
+  }
+
+  async set(key: string, value: string, ttl?: number): Promise<void> {
+    try {
+      if (ttl !== undefined && ttl > 0) {
+        await this.redisClient.setex(key, ttl, value);
+      } else {
+        await this.redisClient.set(key, value);
+      }
+    } catch (err) {
+      console.error(`[Redis] Error setting key "${key}":`, err);
+      throw err;
+    }
+  }
+
+  async del(key: string): Promise<number> {
+    try {
+      return await this.redisClient.del(key);
+    } catch (err) {
+      console.error(`[Redis] Error deleting key "${key}":`, err);
+      throw err;
+    }
+  }
+
+  isReady(): boolean {
+    return this.redisClient.status === 'ready';
+  }
+
+  async quit(): Promise<void> {
+    try {
+      await this.redisClient.quit();
+      console.log('[Redis] Connection closed gracefully');
+    } catch (err) {
+      console.error('[Redis] Error during quit:', err);
+      throw err;
+    }
+  }
+
+  disconnect(): void {
+    this.redisClient.disconnect();
+  }
+
+  get client(): Redis {
+    return this.redisClient;
+  }
 }
