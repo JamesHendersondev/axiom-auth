@@ -26,6 +26,7 @@ export default defineConfig({
       '@axiom/types': resolve(__dirname, './packages/types/src/index.ts'),
       '@axiom/config': resolve(__dirname, './packages/config/src/index.ts'),
       '@axiom/database': resolve(__dirname, './packages/database/src/index.ts'),
+      '@': resolve(__dirname, './src'),
     },
   },
 });
