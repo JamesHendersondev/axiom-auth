@@ -18,6 +18,7 @@ beforeAll(async () => {
   await pgPool.query('SELECT 1');
   await redis.ping();
 
+  // biome-ignore lint/suspicious/noConsole: Allowed for test setup logging
   console.log('Database connections established');
 });
 
@@ -44,5 +45,6 @@ afterAll(async () => {
     await redis.quit();
   }
 
+  // biome-ignore lint/suspicious/noConsole: Allowed for test setup logging
   console.log('Database connections closed');
 });
