@@ -2,9 +2,9 @@ import * as dotenv from 'dotenv';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
-import * as schema from './schema';
-import { tenants, users } from './schema';
-import { TenantScope } from './tenant-access';
+import * as schema from '@/schema';
+import { tenants, users } from '@/schema';
+import { TenantScope } from '@/tenant-access';
 
 dotenv.config({ path: '../../.env' });
 

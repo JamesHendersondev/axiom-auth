@@ -1,6 +1,6 @@
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
-import type * as schema from './schema';
-import { TenantScope } from './tenant-access';
+import type * as schema from '@/schema';
+import { TenantScope } from '@/tenant-access';
 
 export class UnitOfWork {
   private db: PostgresJsDatabase<typeof schema>;

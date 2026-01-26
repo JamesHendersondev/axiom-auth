@@ -1,3 +1,3 @@
-export * from './schema';
-export * from './tenant-access';
-export * from './unit-of-work';
+export * from '@/schema';
+export * from '@/tenant-access';
+export * from '@/unit-of-work';
