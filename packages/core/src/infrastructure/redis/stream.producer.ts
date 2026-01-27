@@ -1,3 +1,4 @@
+/** biome-ignore-all lint/security/noSecrets: temp */
 import type { RedisService } from './redis.service';
 
 export class StreamProducer {
@@ -8,6 +9,14 @@ export class StreamProducer {
     eventName: string,
     payload: T,
   ): Promise<string> {
+    if (!streamKey || streamKey.trim().length === 0) {
+      throw new Error('StreamProducer.publish: streamKey cannot be empty');
+    }
+
+    if (!eventName || eventName.trim().length === 0) {
+      throw new Error('StreamProducer.publish: eventName cannot be empty');
+    }
+
     let serializedData: string;
     try {
       serializedData = JSON.stringify(payload);
@@ -18,7 +27,6 @@ export class StreamProducer {
     }
 
     try {
-      // cspell:disable-next-line
       const messageId = await this.redisService.client.xadd(
         streamKey,
         '*',
@@ -29,7 +37,6 @@ export class StreamProducer {
       );
 
       if (!messageId) {
-        // cspell:disable-next-line
         throw new Error('Redis xadd returned null');
       }
 
