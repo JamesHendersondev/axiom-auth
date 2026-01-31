@@ -15,9 +15,10 @@
     "formatWithErrors": false,
     "indentStyle": "space",
     "indentWidth": 2,
-    "lineWidth": 100,
     "lineEnding": "lf",
+    "lineWidth": 100,
     "attributePosition": "auto",
+    "bracketSameLine": false,
     "bracketSpacing": true
   },
   "linter": {
