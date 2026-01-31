@@ -1,4 +1,4 @@
-import { redisConstants } from '@/constants';
+/** biome-ignore-all lint/suspicious/noConsole: temp */
 import type { RedisService } from '@/infrastructure/redis/redis.service';
 
 export interface StreamHandler {
@@ -51,13 +51,41 @@ export class StreamConsumer {
     )) as [string, [string, string[]][]][] | null;
 
     if (!res || res.length === 0) return;
+    const streamMessages = res[0][1];
 
-    res[0][1].forEach(async ([id, fields]) => {
-      if (fields.findIndex((f) => f === 'data')) {
-        await this.handler.handle(redisConstants.stream.authEvents, JSON.parse(fields[1]), id);
+    for (const [messageId, rawFields] of streamMessages) {
+      const messageData = this.parseMessage(rawFields);
 
-        await this.redis.client.xack(redisConstants.stream.authEvents, this.groupName, id);
+      if (!messageData.data || !messageData.name) {
+        console.warn(`Malformed message in stream ${this.streamKey}: ${messageId}`);
+        await this.ack(messageId);
+        continue;
       }
-    });
+
+      try {
+        await this.handler.handle(messageData.name, JSON.parse(messageData.data), messageId);
+        await this.ack(messageId);
+      } catch (err) {
+        console.error(`Failed to process message ${messageId}:`, err);
+      }
+    }
+  }
+
+  private async ack(messageId: string): Promise<void> {
+    await this.redis.client.xack(this.streamKey, this.groupName, messageId);
+  }
+
+  private parseMessage(data: string[]): { [key: string]: string } {
+    const obj: { [key: string]: string } = {};
+
+    for (let i = 0; i <= data.length; i += 2) {
+      const key = data[i];
+      const value = data[i + 1];
+
+      if (key !== undefined && value !== undefined) {
+        obj[key] = value;
+      }
+    }
+    return obj;
   }
 }
