@@ -1,10 +1,11 @@
 import { ApiError } from '@axiom/utils';
 import type { Context } from 'hono';
+import type { ContentfulStatusCode } from 'hono/utils/http-status';
 
 export const globalErrorHandler = async (err: unknown, c: Context) => {
   const logger = c.get('logger');
   const traceId = c.get('traceId');
-  const statusCode = err instanceof ApiError ? err.statusCode : 500;
+  const statusCode: number = err instanceof ApiError ? err.statusCode : 500;
 
   if (statusCode >= 500) {
     logger.error(
@@ -31,6 +32,6 @@ export const globalErrorHandler = async (err: unknown, c: Context) => {
       message: err instanceof Error ? err.message : 'An unexpected error occurred',
       traceId,
     },
-    statusCode as unknown as Parameters<typeof c.json>[1],
+    statusCode as ContentfulStatusCode,
   );
 };
