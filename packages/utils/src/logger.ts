@@ -12,6 +12,7 @@ const options: LoggerOptions = {
     },
   },
 };
+
 const logger = pino(options);
 
 export default logger;
