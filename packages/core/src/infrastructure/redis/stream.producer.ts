@@ -1,5 +1,5 @@
 /** biome-ignore-all lint/security/noSecrets: temp */
-import type { RedisService } from './redis.service';
+import type { RedisService } from '@/infrastructure/redis/redis.service';
 
 export class StreamProducer {
   constructor(private readonly redisService: RedisService) {}

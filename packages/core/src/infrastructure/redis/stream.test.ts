@@ -3,8 +3,8 @@ import dotenv from 'dotenv';
 import Redis from 'ioredis';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { RedisService } from '@/infrastructure/redis/redis.service';
+import { StreamConsumer } from '@/infrastructure/redis/stream.consumer';
 import { StreamProducer } from '@/infrastructure/redis/stream.producer';
-import { StreamConsumer } from './stream.consumer';
 
 dotenv.config({ path: path.resolve(__dirname, '../.env.test') });
 
