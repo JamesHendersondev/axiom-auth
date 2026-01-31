@@ -1,17 +1,18 @@
-import type { Logger } from 'pino';
+/** biome-ignore-all lint/style/useNamingConvention: These are okay for Hono and Env */
+import type { logger } from '@axiom/utils';
 
 export interface AppBindings {
-  databaseUrl: string;
-  redisUrl: string;
-  appEnv: 'development' | 'production' | 'test';
+  DATABASE_URL: string;
+  REDIS_URL: string;
+  APP_ENV: 'development' | 'production' | 'test';
 }
 
 export interface AppVariables {
   traceId: string;
-  logger: Logger;
+  logger: typeof logger;
 }
 
 export type HonoContext = {
-  bindings: AppBindings;
-  variables: AppVariables;
+  Bindings: AppBindings;
+  Variables: AppVariables;
 };
