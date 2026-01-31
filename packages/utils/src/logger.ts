@@ -17,6 +17,4 @@ const options: LoggerOptions = {
   }),
 };
 
-const logger = pino(options);
-
-export default logger;
+export const logger = pino(options);
