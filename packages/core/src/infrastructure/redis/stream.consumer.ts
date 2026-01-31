@@ -38,16 +38,16 @@ export class StreamConsumer {
 
   async process(): Promise<void> {
     const res = (await this.redis.client.xreadgroup(
-      'GROUP' as const,
+      'GROUP',
       this.groupName,
       this.consumerName,
-      'COUNT' as const,
+      'COUNT',
       1,
-      'BLOCK' as const,
+      'BLOCK',
       2000,
-      'STREAMS' as const,
+      'STREAMS',
       this.streamKey,
-      '>' as const,
+      '>',
     )) as [string, [string, string[]][]][] | null;
 
     if (!res || res.length === 0) return;
