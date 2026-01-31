@@ -20,7 +20,7 @@ afterAll(async () => {
   await redisService.quit();
 });
 
-describe('Redis Testing', async () => {
+describe('Redis Stream Testing', async () => {
   it('should process events published before the consumer started', async () => {
     const streamKey = 'test:stream:durability';
     const groupName = 'test:group:durability';
