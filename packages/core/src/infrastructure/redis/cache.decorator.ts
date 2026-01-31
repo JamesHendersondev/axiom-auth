@@ -1,33 +1,38 @@
 import type { RedisService } from '@/infrastructure/redis/redis.service';
 
-export const Cacheable = (ttlSeconds: number, keyPrefix?: string) => {
-  const pendingRequests = new Map<string, Promise<any>>();
+export function Cacheable(ttlSeconds: number, keyPrefix?: string) {
+  const pendingRequests = new Map<string, Promise<unknown>>();
 
-  return (target: any, propertyKey: string, descriptor: PropertyDescriptor) => {
+  return (
+    // biome-ignore lint/suspicious/noExplicitAny: Decorator target is the class prototype
+    target: any,
+    propertyKey: string,
+    descriptor: PropertyDescriptor,
+  ) => {
     const originalMethod = descriptor.value;
 
-    descriptor.value = async function (...args: any[]) {
-      const instance = this as { redis: RedisService };
+    descriptor.value = async function (this: { redis: RedisService }, ...args: unknown[]) {
       const className = target.constructor.name;
       const argsHash = JSON.stringify(args);
-      const key = `${keyPrefix || 'cache'}:${className}:${propertyKey}:${argsHash}`;
+      const prefix = keyPrefix || 'cache';
+      const key = `${prefix}:${className}:${propertyKey}:${argsHash}`;
 
-      if (instance.redis && typeof instance.redis.get === 'function') {
-        try {
-          const cached = await instance.redis.get(key);
-          if (cached) {
-            return JSON.parse(cached);
-          }
-        } catch (err) {
-          console.error(`[Cacheable] Redis Get Error for ${key}`, err);
-        }
-      } else {
-        console.warn(`[Cacheable] Redis dependency missing on ${className}`);
+      if (!this.redis) {
         return originalMethod.apply(this, args);
       }
 
-      if (pendingRequests.has(key)) {
-        return pendingRequests.get(key);
+      try {
+        const cached = await this.redis.get(key);
+        if (cached !== null) {
+          return JSON.parse(cached);
+        }
+      } catch {
+        // If Redis is unavailable, we silently fail and proceed to the original method execution.
+      }
+
+      const inFlight = pendingRequests.get(key);
+      if (inFlight) {
+        return inFlight;
       }
 
       const executionPromise = (async () => {
@@ -35,12 +40,10 @@ export const Cacheable = (ttlSeconds: number, keyPrefix?: string) => {
           const result = await originalMethod.apply(this, args);
 
           if (result !== undefined) {
-            await instance.redis.set(key, JSON.stringify(result), ttlSeconds);
+            await this.redis.set(key, JSON.stringify(result), ttlSeconds);
           }
 
           return result;
-        } catch (error) {
-          throw error;
         } finally {
           pendingRequests.delete(key);
         }
@@ -53,4 +56,4 @@ export const Cacheable = (ttlSeconds: number, keyPrefix?: string) => {
 
     return descriptor;
   };
-};
+}
