@@ -1,5 +1,5 @@
 /** biome-ignore-all lint/style/useNamingConvention: <sds> */
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import app from '@/index';
 import type { AppBindings } from '@/types';
 
@@ -20,6 +20,12 @@ describe('edge Redis testing', async () => {
     app.get('/boom', mockHandler);
   });
 
+  beforeEach(() => {
+    remote.mockResolvedValue(1);
+    remote.mockClear();
+    mockHandler.mockClear();
+  });
+
   const mockEnv: AppBindings = {
     APP_ENV: 'test',
     DATABASE_URL: 'test',
@@ -29,17 +35,19 @@ describe('edge Redis testing', async () => {
 
   it('Health Check', async () => {
     const res = await app.request('/health', {}, mockEnv);
-
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ status: 'ok', env: 'test' });
   });
 
   it('Rate Limiter (Blocked)', async () => {
-    remote.mockResolvedValue(1);
+    remote.mockResolvedValue(0);
 
     const res = await app.request('/v1/anything', {}, mockEnv);
 
-    expect(res.status).toBe(404);
+    const body = (await res.json()) as any;
+    expect(body.error).toBe('ApiError');
+    expect(body.message).toBe('Too Many Requests');
+    expect(body.traceId).toBeDefined();
     expect(remote).toHaveBeenCalled();
     expect(remote).toHaveBeenCalledTimes(1);
   });
