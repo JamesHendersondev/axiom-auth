@@ -1,5 +1,5 @@
 /** biome-ignore-all lint/style/useNamingConvention: <sds> */
-import { describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import app from '@/index';
 import type { AppBindings } from '@/types';
 
@@ -11,19 +11,29 @@ vi.mock('@upstash/redis', () => ({
   },
 }));
 
+const mockHandler = vi.fn().mockImplementation(() => {
+  throw new Error('Boom');
+});
+
 describe('edge Redis testing', async () => {
+  beforeAll(() => {
+    app.get('/boom', mockHandler);
+  });
+
   const mockEnv: AppBindings = {
     APP_ENV: 'test',
     DATABASE_URL: 'test',
     EDGE_REDIS_URL: 'test',
     EDGE_REDIS_TOKEN: 'test',
   };
+
   it('Health Check', async () => {
     const res = await app.request('/health', {}, mockEnv);
 
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ status: 'ok', env: 'test' });
   });
+
   it('Rate Limiter (Blocked)', async () => {
     remote.mockResolvedValue(1);
 
@@ -32,5 +42,15 @@ describe('edge Redis testing', async () => {
     expect(res.status).toBe(404);
     expect(remote).toHaveBeenCalled();
     expect(remote).toHaveBeenCalledTimes(1);
+  });
+
+  it('Global Error Handler', async () => {
+    const res = await app.request('/boom', {}, mockEnv);
+    expect(mockHandler).toHaveBeenCalled();
+    expect(res.status).toBe(500);
+    const body = (await res.json()) as any;
+    expect(body.error).toBe('Error');
+    expect(body.message).toBe('Boom');
+    expect(body.traceId).toBeDefined();
   });
 });
