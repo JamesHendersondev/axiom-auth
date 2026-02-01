@@ -44,6 +44,10 @@ export const rateLimiter = async (c: Context<HonoContext>, next: Next) => {
     [data.limit, data.window, data.now, data.memberId],
   );
 
-  if (res === 0) throw new ApiError('Too Many Requests', 429);
+  if (res === 0) {
+    c.header('Retry-After', '60');
+    throw new ApiError('Too Many Requests', 429);
+  }
+
   await next();
 };

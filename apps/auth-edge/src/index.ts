@@ -14,10 +14,16 @@ app.use('*', requestId());
 app.use('*', secureHeaders());
 app.use('*', cors());
 
+// Context Injection & Standard Headers
 app.use('*', async (c, next) => {
   const traceId = c.get('requestId');
   c.set('traceId', traceId);
   c.set('logger', logger.child({ traceId }));
+
+  c.header('X-Trace-Id', traceId);
+
+  c.header('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0');
+
   await next();
 });
 

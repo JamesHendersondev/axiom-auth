@@ -126,9 +126,6 @@ importers:
 
   packages/utils:
     dependencies:
-      '@axiom/utils':
-        specifier: workspace:*
-        version: 'link:'
       pino:
         specifier: ^9.6.0
         version: 9.14.0

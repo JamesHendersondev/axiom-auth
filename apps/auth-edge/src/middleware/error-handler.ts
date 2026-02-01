@@ -1,10 +1,14 @@
 import { ApiError } from '@axiom/utils';
 import type { Context } from 'hono';
 import type { ContentfulStatusCode } from 'hono/utils/http-status';
+import type { HonoContext } from '@/types';
 
-export const globalErrorHandler = async (err: unknown, c: Context) => {
+export const globalErrorHandler = async (err: unknown, c: Context<HonoContext>) => {
   const logger = c.get('logger');
   const traceId = c.get('traceId');
+
+  c.header('X-Trace-Id', traceId);
+
   const statusCode: number = err instanceof ApiError ? err.statusCode : 500;
 
   if (statusCode >= 500) {
