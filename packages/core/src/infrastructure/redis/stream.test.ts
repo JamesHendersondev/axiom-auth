@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { env } from '@axiom/utils';
 import dotenv from 'dotenv';
 import Redis from 'ioredis';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -12,8 +13,8 @@ let redisClient: Redis;
 let redisService: RedisService;
 
 beforeAll(() => {
-  redisClient = new Redis(process.env.REDIS_URL!);
-  redisService = new RedisService(process.env.REDIS_URL!, redisClient);
+  redisClient = new Redis(env.REDIS_URL!);
+  redisService = new RedisService(env.REDIS_URL!, redisClient);
 });
 
 afterAll(async () => {

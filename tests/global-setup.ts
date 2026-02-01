@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { env } from '@axiom/utils';
 import dotenv from 'dotenv';
 import { Client } from 'pg';
 
@@ -8,8 +9,8 @@ export default async function setup() {
   // biome-ignore lint/suspicious/noConsole: Allowed for test setup logging
   console.log('🔍 Checking Local Test Environment...');
 
-  const dbUrl = process.env.DATABASE_URL;
-  const redisUrl = process.env.REDIS_URL;
+  const dbUrl = env.DATABASE_URL;
+  const redisUrl = env.REDIS_URL;
 
   if (!dbUrl || !redisUrl) {
     throw new Error('❌ Missing DATABASE_URL or REDIS_URL in .env.test');

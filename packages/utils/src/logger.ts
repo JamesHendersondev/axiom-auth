@@ -1,9 +1,10 @@
 import pino, { type LoggerOptions } from 'pino';
+import { env } from '@/config/env';
 
-const isDev = process.env.NODE_ENV !== 'production';
+const isDev = env.NODE_ENV !== 'production';
 
 const options: LoggerOptions = {
-  level: process.env.LOG_LEVEL || 'info',
+  level: env.LOG_LEVEL || 'info',
   ...(isDev && {
     transport: {
       target: 'pino-pretty',

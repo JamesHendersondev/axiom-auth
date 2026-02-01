@@ -1,3 +1,4 @@
+import { env } from '@axiom/utils';
 import { config } from 'dotenv';
 import Redis from 'ioredis';
 import { Pool } from 'pg';
@@ -10,10 +11,10 @@ let redis: Redis;
 
 beforeAll(async () => {
   pgPool = new Pool({
-    connectionString: process.env.DATABASE_URL,
+    connectionString: env.DATABASE_URL,
   });
 
-  redis = new Redis(process.env.REDIS_URL as string);
+  redis = new Redis(env.REDIS_URL as string);
 });
 
 afterAll(async () => {

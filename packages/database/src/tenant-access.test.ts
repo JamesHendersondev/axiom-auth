@@ -1,3 +1,4 @@
+import { env } from '@axiom/utils';
 import * as dotenv from 'dotenv';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
@@ -9,7 +10,7 @@ import { TenantScope } from '@/tenant-access';
 dotenv.config({ path: '../../.env' });
 
 describe('Tenant Isolation Layer', () => {
-  const connectionString = process.env.DATABASE_URL;
+  const connectionString = env.DATABASE_URL;
   if (!connectionString) throw new Error('DATABASE_URL is missing');
 
   const client = postgres(connectionString);
