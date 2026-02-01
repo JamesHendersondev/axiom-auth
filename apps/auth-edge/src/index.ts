@@ -4,14 +4,15 @@ import { cors } from 'hono/cors';
 import { requestId } from 'hono/request-id';
 import { secureHeaders } from 'hono/secure-headers';
 import { globalErrorHandler } from '@/middleware/error-handler';
+import { loggerMiddleware } from '@/middleware/logger';
 import { rateLimiter } from '@/middleware/rate-limiter';
 import type { HonoContext } from '@/types';
 
 const app = new Hono<HonoContext>();
 
-app.use('*', cors());
 app.use('*', requestId());
 app.use('*', secureHeaders());
+app.use('*', cors());
 
 app.use('*', async (c, next) => {
   const traceId = c.get('requestId');
@@ -20,9 +21,11 @@ app.use('*', async (c, next) => {
   await next();
 });
 
-app.onError(globalErrorHandler);
+app.use('*', loggerMiddleware);
 
 app.use('/v1/*', rateLimiter);
+
+app.onError(globalErrorHandler);
 
 app.get('/health', (c) => c.json({ status: 'ok', env: c.env.APP_ENV }));
 
