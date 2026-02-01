@@ -1,5 +1,7 @@
-import { env } from '@axiom/utils';
+import { env, loadEnv } from '@axiom/utils';
 import { Client } from 'pg';
+
+loadEnv({ env: 'test' });
 
 export default async function setup() {
   // biome-ignore lint/suspicious/noConsole: Allowed for test setup logging
