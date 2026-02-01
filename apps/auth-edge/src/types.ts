@@ -3,7 +3,8 @@ import type { logger } from '@axiom/utils';
 
 export interface AppBindings {
   DATABASE_URL: string;
-  REDIS_URL: string;
+  EDGE_REDIS_URL: string;
+  EDGE_REDIS_TOKEN: string;
   APP_ENV: 'development' | 'production' | 'test';
 }
 
