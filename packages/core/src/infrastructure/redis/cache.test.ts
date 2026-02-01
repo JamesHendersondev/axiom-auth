@@ -12,8 +12,8 @@ let redisClient: Redis;
 let redisService: RedisService;
 
 beforeAll(() => {
-  redisClient = new Redis(env.REDIS_URL!);
-  redisService = new RedisService(env.REDIS_URL!, redisClient);
+  redisClient = new Redis(env.REDIS_URL);
+  redisService = new RedisService(env.REDIS_URL, redisClient);
 });
 
 afterAll(async () => {
