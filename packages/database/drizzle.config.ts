@@ -1,7 +1,7 @@
 import { env, loadEnv } from '@axiom/utils';
 import { defineConfig } from 'drizzle-kit';
 
-loadEnv({ env: 'test' });
+loadEnv();
 
 const databaseUrl = env.DATABASE_URL;
 

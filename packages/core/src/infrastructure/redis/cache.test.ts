@@ -1,10 +1,8 @@
-import { env, loadEnv } from '@axiom/utils';
+import { env } from '@axiom/utils';
 import Redis from 'ioredis';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Cacheable } from '@/infrastructure/redis/cache.decorator';
 import { RedisService } from '@/infrastructure/redis/redis.service';
-
-loadEnv({ env: 'test' });
 
 let redisClient: Redis;
 let redisService: RedisService;

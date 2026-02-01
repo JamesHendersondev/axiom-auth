@@ -1,10 +1,6 @@
 /** biome-ignore-all lint/style/useNamingConvention: ENV NAMES */
+
 import { z } from 'zod';
-
-import { loadEnv } from '@/config/env-loader';
-import { logger } from '@/logger';
-
-loadEnv();
 
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']),
@@ -26,6 +22,7 @@ const envSchema = z.object({
 const parsedEnv = envSchema.safeParse(process.env);
 
 if (!parsedEnv.success) {
+  const { logger } = await import('@/logger');
   logger.error('Invalid environment variables:');
   logger.error(JSON.stringify(parsedEnv.error.flatten(), null, 2));
   throw new Error('Invalid environment variables.');

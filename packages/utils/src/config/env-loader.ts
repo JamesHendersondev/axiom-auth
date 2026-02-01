@@ -1,7 +1,6 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import * as dotenv from 'dotenv';
-import { BaseError } from '@/errors';
 
 type Environment = 'development' | 'test' | 'production';
 
@@ -18,17 +17,18 @@ const ENV_FILE_MAP: Record<Environment, string> = {
 
 const BASE_PATH = '../../../../';
 
-export const detectEnvironment = (): Environment => {
+export function detectEnvironment(): Environment {
   const nodeEnv = process.env.NODE_ENV?.toLowerCase();
 
   if (nodeEnv === 'production' || nodeEnv === 'prod') return 'production';
   if (nodeEnv === 'test' || nodeEnv === 'testing') return 'test';
   return 'development';
-};
+}
 
-export const loadEnv = (options: EnvLoaderOptions = {}): dotenv.DotenvConfigOutput => {
+export function loadEnv(options: EnvLoaderOptions = {}): dotenv.DotenvConfigOutput {
   const env = options.env ?? detectEnvironment();
   const override = options.override ?? true;
+  const isExplicitEnv = options.env !== undefined;
 
   const envFileName = ENV_FILE_MAP[env];
   const envFilePath = path.resolve(__dirname, BASE_PATH, envFileName);
@@ -38,7 +38,13 @@ export const loadEnv = (options: EnvLoaderOptions = {}): dotenv.DotenvConfigOutp
       process.env.NODE_ENV ??= env;
       return { parsed: {} };
     }
-    throw new BaseError(`Environment file not found: ${envFilePath}`);
+
+    if (isExplicitEnv) {
+      throw new Error(`Environment file not found: ${envFilePath}`);
+    }
+
+    process.env.NODE_ENV ??= env;
+    return { parsed: {} };
   }
 
   const result = dotenv.config({
@@ -49,26 +55,26 @@ export const loadEnv = (options: EnvLoaderOptions = {}): dotenv.DotenvConfigOutp
   });
 
   if (result.error) {
-    throw new BaseError(`Failed to load ${envFileName}: ${result.error.message}`);
+    throw new Error(`Failed to load ${envFileName}: ${result.error.message}`);
   }
 
   process.env.NODE_ENV ??= env;
 
   return result;
-};
+}
 
-export const getEnvironment = (): Environment => {
+export function getEnvironment(): Environment {
   return detectEnvironment();
-};
+}
 
-export const isProduction = (): boolean => {
+export function isProduction(): boolean {
   return detectEnvironment() === 'production';
-};
+}
 
-export const isDevelopment = (): boolean => {
+export function isDevelopment(): boolean {
   return detectEnvironment() === 'development';
-};
+}
 
-export const isTest = (): boolean => {
+export function isTest(): boolean {
   return detectEnvironment() === 'test';
-};
+}
