@@ -52,6 +52,7 @@ export const loadEnv = (options: EnvLoaderOptions = {}): dotenv.DotenvConfigOutp
     override,
     debug: false,
     encoding: 'utf8',
+    quiet: true,
   });
 
   if (result.error) {

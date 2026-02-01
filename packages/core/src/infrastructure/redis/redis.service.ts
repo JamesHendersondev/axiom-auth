@@ -29,11 +29,11 @@ export class RedisService {
 
   private setupEventListeners(): void {
     this.redisClient.on('connect', () => {
-      logger.info('[Redis] Connected successfully');
+      logger.debug('[Redis] Connected successfully');
     });
 
     this.redisClient.on('ready', () => {
-      logger.info('[Redis] Client is ready to accept commands');
+      logger.debug('[Redis] Client is ready to accept commands');
     });
 
     this.redisClient.on('error', (err: Error) => {

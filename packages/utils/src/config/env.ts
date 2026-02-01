@@ -1,6 +1,9 @@
 /** biome-ignore-all lint/style/useNamingConvention: ENV NAMES */
 
 import { z } from 'zod';
+import { loadEnv } from './env-loader';
+
+loadEnv();
 
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']),
