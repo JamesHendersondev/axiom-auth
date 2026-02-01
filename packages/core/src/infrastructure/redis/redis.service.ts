@@ -1,4 +1,4 @@
-/** biome-ignore-all lint/suspicious/noConsole: Using console for temp */
+import { logger } from '@axiom/utils';
 import type { RedisOptions } from 'ioredis';
 import Redis from 'ioredis';
 
@@ -13,7 +13,7 @@ export class RedisService {
       maxRetriesPerRequest: 3,
       retryStrategy: (times: number) => {
         const delay = Math.min(times * 50, 2000);
-        console.log(`Redis retry attempt ${times}, waiting ${delay}ms`);
+        logger.info(`Redis retry attempt ${times}, waiting ${delay}ms`);
         return delay;
       },
       reconnectOnError: (err: Error) => {
@@ -29,27 +29,27 @@ export class RedisService {
 
   private setupEventListeners(): void {
     this.redisClient.on('connect', () => {
-      console.log('[Redis] Connected successfully');
+      logger.debug('[Redis] Connected successfully');
     });
 
     this.redisClient.on('ready', () => {
-      console.log('[Redis] Client is ready to accept commands');
+      logger.debug('[Redis] Client is ready to accept commands');
     });
 
     this.redisClient.on('error', (err: Error) => {
-      console.error('[Redis] Connection error:', err.message);
+      logger.error({ err }, '[Redis] Connection error');
     });
 
     this.redisClient.on('reconnecting', (timeToReconnect: number) => {
-      console.log(`[Redis] Reconnecting in ${timeToReconnect}ms`);
+      logger.info(`[Redis] Reconnecting in ${timeToReconnect}ms`);
     });
 
     this.redisClient.on('close', () => {
-      console.log('[Redis] Connection closed');
+      logger.info('[Redis] Connection closed');
     });
 
     this.redisClient.on('end', () => {
-      console.log('[Redis] Connection ended');
+      logger.info('[Redis] Connection ended');
     });
   }
 
@@ -57,7 +57,7 @@ export class RedisService {
     try {
       await this.redisClient.connect();
     } catch (err) {
-      console.error('[Redis] Failed to connect on initialization:', err);
+      logger.error({ err }, '[Redis] Failed to connect on initialization');
     }
   }
 
@@ -65,7 +65,7 @@ export class RedisService {
     try {
       return await this.redisClient.get(key);
     } catch (err) {
-      console.error(`[Redis] Error getting key "${key}":`, err);
+      logger.error({ err, key }, `[Redis] Error getting key "${key}"`);
       throw err;
     }
   }
@@ -78,7 +78,7 @@ export class RedisService {
         await this.redisClient.set(key, value);
       }
     } catch (err) {
-      console.error(`[Redis] Error setting key "${key}":`, err);
+      logger.error({ err, key }, `[Redis] Error setting key "${key}"`);
       throw err;
     }
   }
@@ -87,7 +87,7 @@ export class RedisService {
     try {
       return await this.redisClient.del(key);
     } catch (err) {
-      console.error(`[Redis] Error deleting key "${key}":`, err);
+      logger.error({ err, key }, `[Redis] Error deleting key "${key}"`);
       throw err;
     }
   }
@@ -99,9 +99,9 @@ export class RedisService {
   async quit(): Promise<void> {
     try {
       await this.redisClient.quit();
-      console.log('[Redis] Connection closed gracefully');
+      logger.info('[Redis] Connection closed gracefully');
     } catch (err) {
-      console.error('[Redis] Error during quit:', err);
+      logger.error({ err }, '[Redis] Error during quit');
       throw err;
     }
   }

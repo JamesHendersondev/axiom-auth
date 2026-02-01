@@ -1,4 +1,4 @@
-/** biome-ignore-all lint/security/noSecrets: temp */
+/** biome-ignore-all lint/security/noSecrets: These are not Secrets */
 import type { RedisService } from '@/infrastructure/redis/redis.service';
 
 export class StreamProducer {

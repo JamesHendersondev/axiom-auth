@@ -1,19 +1,16 @@
-import path from 'node:path';
-import dotenv from 'dotenv';
+import { env } from '@axiom/utils';
 import Redis from 'ioredis';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { RedisService } from '@/infrastructure/redis/redis.service';
 import { StreamConsumer } from '@/infrastructure/redis/stream.consumer';
 import { StreamProducer } from '@/infrastructure/redis/stream.producer';
 
-dotenv.config({ path: path.resolve(__dirname, '../.env.test') });
-
 let redisClient: Redis;
 let redisService: RedisService;
 
 beforeAll(() => {
-  redisClient = new Redis(process.env.REDIS_URL!);
-  redisService = new RedisService(process.env.REDIS_URL!, redisClient);
+  redisClient = new Redis(env.REDIS_URL);
+  redisService = new RedisService(env.REDIS_URL, redisClient);
 });
 
 afterAll(async () => {

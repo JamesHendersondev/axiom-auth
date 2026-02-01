@@ -1,4 +1,5 @@
 import { resolve } from 'node:path';
+
 import tsconfigPaths from 'vite-tsconfig-paths';
 import { defineConfig } from 'vitest/config';
 
@@ -8,6 +9,7 @@ export default defineConfig({
     pool: 'threads',
     globalSetup: './tests/global-setup.ts',
     setupFiles: ['./tests/setup-file.ts'],
+
     include: [
       'apps/**/*.{test,spec}.ts',
       'packages/**/*.{test,spec}.ts',
