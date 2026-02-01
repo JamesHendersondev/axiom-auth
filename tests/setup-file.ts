@@ -1,4 +1,4 @@
-import { env } from '@axiom/utils';
+import { env, logger } from '@axiom/utils';
 import Redis from 'ioredis';
 import { Pool } from 'pg';
 import { afterAll, beforeAll, beforeEach } from 'vitest';
@@ -16,8 +16,7 @@ beforeAll(async () => {
   await pgPool.query('SELECT 1');
   await redis.ping();
 
-  // biome-ignore lint/suspicious/noConsole: Allowed for test setup logging
-  console.log('Database connections established');
+  logger.info('Database connections established');
 });
 
 beforeEach(async () => {
@@ -43,6 +42,5 @@ afterAll(async () => {
     await redis.quit();
   }
 
-  // biome-ignore lint/suspicious/noConsole: Allowed for test setup logging
-  console.log('Database connections closed');
+  logger.info('Database connections closed');
 });

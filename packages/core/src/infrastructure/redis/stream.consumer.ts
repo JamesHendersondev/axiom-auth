@@ -1,4 +1,6 @@
 /** biome-ignore-all lint/suspicious/noConsole: temp */
+
+import { logger } from '@axiom/utils';
 import type { RedisService } from '@/infrastructure/redis/redis.service';
 
 export interface StreamHandler {
@@ -57,7 +59,7 @@ export class StreamConsumer {
       const messageData = this.parseMessage(rawFields);
 
       if (!messageData.data || !messageData.name) {
-        console.warn(`Malformed message in stream ${this.streamKey}: ${messageId}`);
+        logger.warn(`Malformed message in stream ${this.streamKey}: ${messageId}`);
         await this.ack(messageId);
         continue;
       }
@@ -66,7 +68,7 @@ export class StreamConsumer {
         await this.handler.handle(messageData.name, JSON.parse(messageData.data), messageId);
         await this.ack(messageId);
       } catch (err) {
-        console.error(`Failed to process message ${messageId}:`, err);
+        logger.error({ err }, `Failed to process message ${messageId}`);
       }
     }
   }

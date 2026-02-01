@@ -1,11 +1,10 @@
-import { env, loadEnv } from '@axiom/utils';
+import { env, loadEnv, logger } from '@axiom/utils';
 import { Client } from 'pg';
 
 loadEnv({ env: 'test' });
 
 const setup = async () => {
-  // biome-ignore lint/suspicious/noConsole: Allowed for test setup logging
-  console.log('🔍 Checking Local Test Environment...');
+  logger.info('🔍 Checking Local Test Environment...');
 
   const dbUrl = env.DATABASE_URL;
   const redisUrl = env.REDIS_URL;
@@ -15,10 +14,8 @@ const setup = async () => {
   }
 
   if (!dbUrl.includes('test') && !dbUrl.includes('localhost') && !dbUrl.includes('127.0.0.1')) {
-    // biome-ignore lint/suspicious/noConsole: Critical warning for devs
-    console.warn('⚠️  WARNING: You are running tests against a non-local database!');
-    // biome-ignore lint/suspicious/noConsole: Critical warning for devs
-    console.warn(`   Target: ${dbUrl}`);
+    logger.warn('⚠️  WARNING: You are running tests against a non-local database!');
+    logger.warn(`   Target: ${dbUrl}`);
   }
 
   const client = new Client({ connectionString: dbUrl });
@@ -26,13 +23,10 @@ const setup = async () => {
     await client.connect();
     await client.query('SELECT 1');
     await client.end();
-    // biome-ignore lint/suspicious/noConsole: Allowed for test setup logging
-    console.log('✅ Connected to Test Database.');
+    logger.info('✅ Connected to Test Database.');
   } catch (error) {
-    // biome-ignore lint/suspicious/noConsole: Allowed for test setup logging
-    console.error('❌ Could not connect to Test Database.');
-    // biome-ignore lint/suspicious/noConsole: Allowed for test setup logging
-    console.error('   Ensure your .env.test is correct and Postgres is running.');
+    logger.error('❌ Could not connect to Test Database.');
+    logger.error('   Ensure your .env.test is correct and Postgres is running.');
     throw error;
   }
 };
