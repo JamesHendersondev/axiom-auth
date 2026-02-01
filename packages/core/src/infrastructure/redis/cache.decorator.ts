@@ -1,6 +1,6 @@
 import type { RedisService } from '@/infrastructure/redis/redis.service';
 
-export function Cacheable(ttlSeconds: number, keyPrefix?: string) {
+export const Cacheable = (ttlSeconds: number, keyPrefix?: string) => {
   const pendingRequests = new Map<string, Promise<unknown>>();
 
   return (
@@ -56,4 +56,4 @@ export function Cacheable(ttlSeconds: number, keyPrefix?: string) {
 
     return descriptor;
   };
-}
+};

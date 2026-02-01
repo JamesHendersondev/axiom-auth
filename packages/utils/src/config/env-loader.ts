@@ -17,15 +17,15 @@ const ENV_FILE_MAP: Record<Environment, string> = {
 
 const BASE_PATH = '../../../../';
 
-export function detectEnvironment(): Environment {
+export const detectEnvironment = (): Environment => {
   const nodeEnv = process.env.NODE_ENV?.toLowerCase();
 
   if (nodeEnv === 'production' || nodeEnv === 'prod') return 'production';
   if (nodeEnv === 'test' || nodeEnv === 'testing') return 'test';
   return 'development';
-}
+};
 
-export function loadEnv(options: EnvLoaderOptions = {}): dotenv.DotenvConfigOutput {
+export const loadEnv = (options: EnvLoaderOptions = {}): dotenv.DotenvConfigOutput => {
   const env = options.env ?? detectEnvironment();
   const override = options.override ?? true;
   const isExplicitEnv = options.env !== undefined;
@@ -61,20 +61,20 @@ export function loadEnv(options: EnvLoaderOptions = {}): dotenv.DotenvConfigOutp
   process.env.NODE_ENV ??= env;
 
   return result;
-}
+};
 
-export function getEnvironment(): Environment {
+export const getEnvironment = (): Environment => {
   return detectEnvironment();
-}
+};
 
-export function isProduction(): boolean {
+export const isProduction = (): boolean => {
   return detectEnvironment() === 'production';
-}
+};
 
-export function isDevelopment(): boolean {
+export const isDevelopment = (): boolean => {
   return detectEnvironment() === 'development';
-}
+};
 
-export function isTest(): boolean {
+export const isTest = (): boolean => {
   return detectEnvironment() === 'test';
-}
+};

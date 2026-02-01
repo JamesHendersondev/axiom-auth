@@ -3,7 +3,7 @@ import { Client } from 'pg';
 
 loadEnv({ env: 'test' });
 
-export default async function setup() {
+const setup = async () => {
   // biome-ignore lint/suspicious/noConsole: Allowed for test setup logging
   console.log('🔍 Checking Local Test Environment...');
 
@@ -35,4 +35,6 @@ export default async function setup() {
     console.error('   Ensure your .env.test is correct and Postgres is running.');
     throw error;
   }
-}
+};
+
+export default setup;
