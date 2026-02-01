@@ -1,9 +1,7 @@
-import path from 'node:path';
-import { env } from '@axiom/utils';
-import dotenv from 'dotenv';
+import { env, loadEnv } from '@axiom/utils';
 import { Client } from 'pg';
 
-dotenv.config({ path: path.resolve(__dirname, '../.env.test') });
+loadEnv({ env: 'test' });
 
 export default async function setup() {
   // biome-ignore lint/suspicious/noConsole: Allowed for test setup logging

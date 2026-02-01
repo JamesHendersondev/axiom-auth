@@ -1,10 +1,9 @@
-import { env } from '@axiom/utils';
-import { config } from 'dotenv';
+import { env, loadEnv } from '@axiom/utils';
 import Redis from 'ioredis';
 import { Pool } from 'pg';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 
-config({ path: '.env.test' });
+loadEnv({ env: 'test' });
 
 let pgPool: Pool;
 let redis: Redis;

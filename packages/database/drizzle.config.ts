@@ -1,9 +1,7 @@
-import path from 'node:path';
-import { env } from '@axiom/utils';
-import * as dotenv from 'dotenv';
+import { env, loadEnv } from '@axiom/utils';
 import { defineConfig } from 'drizzle-kit';
 
-dotenv.config({ path: path.resolve(__dirname, '../../.env') });
+loadEnv({ env: 'test' });
 
 const databaseUrl = env.DATABASE_URL;
 
