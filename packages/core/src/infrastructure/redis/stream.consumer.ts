@@ -1,5 +1,3 @@
-/** biome-ignore-all lint/suspicious/noConsole: temp */
-
 import { logger } from '@axiom/utils';
 import type { RedisService } from '@/infrastructure/redis/redis.service';
 
