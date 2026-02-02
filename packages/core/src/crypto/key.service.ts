@@ -1,5 +1,6 @@
 import type { KeyRepository } from '@axiom/database';
-import { exportJWK, generateKeyPair } from 'jose';
+import { BaseError } from '@axiom/utils';
+import { exportJWK, generateKeyPair, importJWK, type JWK } from 'jose';
 import type { RedisService } from '@/infrastructure/redis/redis.service';
 
 export class KeyService {
@@ -25,5 +26,26 @@ export class KeyService {
       algorithm: 'EdDSA',
       status,
     });
+  }
+
+  async getPrivateKey(kid?: string) {
+    const cacheKey = kid ? `key:private:${kid}` : 'key:private:active';
+    const cached = await this.redis.get(cacheKey);
+
+    if (cached) {
+      const parsed = JSON.parse(cached) as JWK;
+      return { key: await importJWK(parsed, 'EdDSA'), kid: parsed.kid };
+    }
+
+    const record = kid ? await this.repo.findById(kid) : await this.repo.findActiveKey();
+
+    if (!record) {
+      throw new BaseError(`KeyService: No key found (${kid || 'active'})`);
+    }
+
+    await this.redis.set(cacheKey, record.privateKey, 3600);
+
+    const jwk = JSON.parse(record.privateKey) as JWK;
+    return { key: await importJWK(jwk, 'EdDSA'), kid: record.id };
   }
 }
