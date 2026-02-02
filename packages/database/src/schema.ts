@@ -1,5 +1,6 @@
 import { relations } from 'drizzle-orm';
 import * as pg from 'drizzle-orm/pg-core';
+import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
 
 // -----------------------------------------------------------------------------
 // Tenants (The Container)
@@ -83,3 +84,9 @@ export const keys = pg.pgTable('keys', {
   createdAt: pg.timestamp('created_at').defaultNow().notNull(),
   expiresAt: pg.timestamp('expires_at'),
 });
+
+// -----------------------------------------------------------------------------
+// Type export
+// -----------------------------------------------------------------------------
+
+export type MyDatabase = PostgresJsDatabase<typeof import('./schema')>;
