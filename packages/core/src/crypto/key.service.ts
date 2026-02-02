@@ -28,13 +28,18 @@ export class KeyService {
     });
   }
 
-  async getPrivateKey(kid?: string) {
+  async getPrivateKey(
+    kid?: string,
+  ): Promise<{ key: CryptoKey | Uint8Array<ArrayBufferLike>; kid: string }> {
     const cacheKey = kid ? `key:private:${kid}` : 'key:private:active';
     const cached = await this.redis.get(cacheKey);
 
     if (cached) {
       const parsed = JSON.parse(cached) as JWK;
-      return { key: await importJWK(parsed, 'EdDSA'), kid: parsed.kid };
+      return {
+        key: await importJWK(parsed, 'EdDSA'),
+        kid: parsed.kid as string,
+      };
     }
 
     const record = kid ? await this.repo.findById(kid) : await this.repo.findActiveKey();
