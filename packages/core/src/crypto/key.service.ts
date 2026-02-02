@@ -53,4 +53,20 @@ export class KeyService {
     const jwk = JSON.parse(record.privateKey) as JWK;
     return { key: await importJWK(jwk, 'EdDSA'), kid: record.id };
   }
+
+  async getPublicKey(kid: string) {
+    const cacheKey = `key:public:${kid}`;
+
+    const cached = await this.redis.get(cacheKey);
+
+    if (cached) {
+      return await importJWK(JSON.parse(cached), 'EdDSA');
+    }
+
+    const record = await this.repo.findById(kid);
+    if (!record) throw new BaseError('Public key not found');
+
+    await this.redis.set(cacheKey, record.publicKey, 86400);
+    return await importJWK(JSON.parse(record.publicKey), 'EdDSA');
+  }
 }
