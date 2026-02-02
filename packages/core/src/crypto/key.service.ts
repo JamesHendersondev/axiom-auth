@@ -54,7 +54,7 @@ export class KeyService {
     return { key: await importJWK(jwk, 'EdDSA'), kid: record.id };
   }
 
-  async getPublicKey(kid: string) {
+  async getPublicKey(kid: string): Promise<CryptoKey | Uint8Array<ArrayBufferLike>> {
     const cacheKey = `key:public:${kid}`;
 
     const cached = await this.redis.get(cacheKey);
@@ -68,5 +68,17 @@ export class KeyService {
 
     await this.redis.set(cacheKey, record.publicKey, 86400);
     return await importJWK(JSON.parse(record.publicKey), 'EdDSA');
+  }
+
+  async getJwks() {
+    const cacheKey = 'keys:jwks';
+    const cached = await this.redis.get(cacheKey);
+    if (cached) return JSON.parse(cached);
+
+    const publicKeys = await this.repo.findAllPublicKeys();
+    const jwks = { keys: publicKeys.map((pk) => JSON.parse(pk)) };
+
+    await this.redis.set(cacheKey, JSON.stringify(jwks), 3600);
+    return jwks;
   }
 }
