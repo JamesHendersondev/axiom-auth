@@ -1,11 +1,12 @@
+import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
 import type * as schema from '@/schema';
 import { TenantScope } from '@/tenant-access';
 
 export class UnitOfWork {
-  private db: schema.MyDatabase;
+  private db: PostgresJsDatabase<typeof schema>;
   private tenantId: string;
 
-  constructor(db: schema.MyDatabase, tenantId: string) {
+  constructor(db: PostgresJsDatabase<typeof schema>, tenantId: string) {
     this.db = db;
     this.tenantId = tenantId;
   }
