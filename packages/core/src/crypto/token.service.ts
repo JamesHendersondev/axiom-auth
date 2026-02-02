@@ -12,35 +12,46 @@ export class TokenService {
   async signAccessToken(payload: Record<string, unknown>): Promise<string> {
     const { key, kid } = await this.keyService.getPrivateKey();
 
-    const footer = Buffer.from(JSON.stringify({ kid }), 'utf-8');
-
-    const token = await V4.sign(payload, String(key), {
+    const token = await V4.sign(payload, key as never, {
       expiresIn: '15m',
       issuer: this.issuer,
       audience: this.audience,
-      footer,
+      footer: { kid },
     });
 
     return token;
   }
 
   async verifyToken(token: string): Promise<Record<string, unknown>> {
-    const footer = token.split('.').at(-1);
+    const parts = token.split('.');
 
-    if (!footer || (footer && footer.length <= 3)) {
+    if (parts.length !== 4) {
       throw new BaseError('Invalid Token');
     }
 
-    const kid = JSON.parse(new TextDecoder().decode(base64url.decode(footer))).kid;
+    const footer = parts[3];
+
+    let kid: string;
+    try {
+      const decoded = new TextDecoder().decode(base64url.decode(footer));
+      const parsed = JSON.parse(decoded);
+      kid = parsed.kid;
+
+      if (!kid) {
+        throw new BaseError('Invalid Token');
+      }
+    } catch {
+      throw new BaseError('Invalid Token');
+    }
 
     const publicKey = await this.keyService.getPublicKey(kid);
 
-    const isValid = await V4.verify(token, String(publicKey), {
+    const payload = await V4.verify(token, publicKey as never, {
       issuer: this.issuer,
       audience: this.audience,
       clockTolerance: '1m',
     });
 
-    return isValid;
+    return payload;
   }
 }
