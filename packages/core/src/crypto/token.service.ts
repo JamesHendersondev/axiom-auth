@@ -1,3 +1,5 @@
+import { BaseError } from '@axiom/utils';
+import { base64url } from 'jose';
 import { V4 } from 'paseto';
 import type { KeyService } from '@/crypto/key.service';
 
@@ -20,5 +22,25 @@ export class TokenService {
     });
 
     return token;
+  }
+
+  async verifyToken(token: string): Promise<Record<string, unknown>> {
+    const footer = token.split('.').at(-1);
+
+    if (!footer || (footer && footer.length <= 3)) {
+      throw new BaseError('Invalid Token');
+    }
+
+    const kid = JSON.parse(new TextDecoder().decode(base64url.decode(footer))).kid;
+
+    const publicKey = await this.keyService.getPublicKey(kid);
+
+    const isValid = await V4.verify(token, String(publicKey), {
+      issuer: this.issuer,
+      audience: this.audience,
+      clockTolerance: '1m',
+    });
+
+    return isValid;
   }
 }
