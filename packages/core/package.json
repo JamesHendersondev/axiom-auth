@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@axiom/utils": "workspace:*",
+    "@axiom/database": "workspace:*",
     "ioredis": "^5.4.2",
     "jose": "^6.1.3"
   },
