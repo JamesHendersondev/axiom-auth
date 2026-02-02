@@ -25,10 +25,12 @@ const envSchema = z.object({
 const parsedEnv = envSchema.safeParse(process.env);
 
 if (!parsedEnv.success) {
-  const { logger } = await import('@/logger');
-  logger.error('Invalid environment variables:');
-  logger.error(JSON.stringify(parsedEnv.error.flatten(), null, 2));
-  throw new Error('Invalid environment variables.');
+  (async () => {
+    const { logger } = await import('@/logger');
+    logger.error('Invalid environment variables:');
+    logger.error(JSON.stringify(parsedEnv.error.flatten(), null, 2));
+    throw new Error('Invalid environment variables.');
+  })();
 }
 
 export const env = parsedEnv.data;
