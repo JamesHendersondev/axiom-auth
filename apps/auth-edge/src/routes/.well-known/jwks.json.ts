@@ -1,4 +1,4 @@
-import { KeyService, RedisService } from '@axiom/core';
+import { KeyService, RedisService, UpstashAdapter } from '@axiom/core';
 import { KeyRepository, UnitOfWork } from '@axiom/database';
 import { Redis } from '@upstash/redis';
 import { drizzle } from 'drizzle-orm/postgres-js';
@@ -11,13 +11,13 @@ const jwks = new Hono<HonoContext>();
 jwks.get('/.well-known/jwks.json', async (c) => {
   const { DATABASE_URL, EDGE_REDIS_URL, EDGE_REDIS_TOKEN } = c.env;
 
-  const redisInstance = new Redis({
+  const redisClient = new Redis({
     url: EDGE_REDIS_URL,
     token: EDGE_REDIS_TOKEN,
   });
 
-  // @ts-expect-error fixing
-  const redisService = new RedisService(redisInstance, EDGE_REDIS_URL);
+  const adapter = new UpstashAdapter(redisClient);
+  const redisService = new RedisService(adapter);
 
   const queryClient = postgres(DATABASE_URL);
 
