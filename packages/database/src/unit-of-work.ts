@@ -6,7 +6,7 @@ export class UnitOfWork {
   private db: PostgresJsDatabase<typeof schema>;
   private tenantId: string;
 
-  constructor(db: PostgresJsDatabase<typeof schema>, tenantId: string) {
+  constructor(db: PostgresJsDatabase<typeof schema>, tenantId = 'system') {
     this.db = db;
     this.tenantId = tenantId;
   }
