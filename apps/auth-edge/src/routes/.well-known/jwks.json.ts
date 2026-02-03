@@ -1,5 +1,6 @@
 import { KeyService, RedisService, UpstashAdapter } from '@axiom/core';
-import { KeyRepository, UnitOfWork } from '@axiom/database';
+import * as schema from '@axiom/database';
+import { KeyRepository } from '@axiom/database';
 import { Redis } from '@upstash/redis';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import { Hono } from 'hono';
@@ -15,22 +16,19 @@ jwks.get('/.well-known/jwks.json', async (c) => {
     url: EDGE_REDIS_URL,
     token: EDGE_REDIS_TOKEN,
   });
-
   const adapter = new UpstashAdapter(redisClient);
   const redisService = new RedisService(adapter);
 
   const queryClient = postgres(DATABASE_URL);
 
-  const db = drizzle(queryClient);
+  const db = drizzle(queryClient, { schema });
 
-  const unitOfWork = new UnitOfWork(db);
-  const keyRepo = new KeyRepository(db, unitOfWork);
+  const keyRepo = new KeyRepository(db);
   const keyService = new KeyService(keyRepo, redisService);
 
   const data = await keyService.getJwks();
 
   c.header('Cache-Control', 'public, max-age=3600, stale-while-revalidate=600');
-
   return c.json(data);
 });
 
