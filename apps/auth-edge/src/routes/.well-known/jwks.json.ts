@@ -16,7 +16,7 @@ jwks.get('/.well-known/jwks.json', async (c) => {
     token: EDGE_REDIS_TOKEN,
   });
 
-  const redisService = new RedisService(redisInstance, EDGE_REDIS_URL, EDGE_REDIS_TOKEN);
+  const redisService = new RedisService(redisInstance, EDGE_REDIS_URL);
 
   const queryClient = postgres(DATABASE_URL);
 
