@@ -109,6 +109,9 @@ importers:
       '@axiom/utils':
         specifier: workspace:*
         version: link:../utils
+      '@upstash/redis':
+        specifier: ^1.36.1
+        version: 1.36.1
       drizzle-orm:
         specifier: ^0.45.1
         version: 0.45.1(@cloudflare/workers-types@4.20260131.0)(@types/pg@8.16.0)(@upstash/redis@1.36.1)(gel@2.2.0)(pg@8.17.2)(postgres@3.4.8)
