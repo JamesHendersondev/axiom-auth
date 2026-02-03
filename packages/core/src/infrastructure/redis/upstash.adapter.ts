@@ -1,3 +1,4 @@
+/** biome-ignore-all lint/suspicious/noExplicitAny: Required for generic Redis adapter */
 import type { Redis } from '@upstash/redis';
 import type { AxiomRedisAdapter } from './redis.service';
 
@@ -6,12 +7,15 @@ export class UpstashAdapter implements AxiomRedisAdapter {
 
   async get(key: string) {
     const res = await this.client.get(key);
-    return typeof res === 'object' ? JSON.stringify(res) : (res as string);
+    return typeof res === 'object' && res !== null ? JSON.stringify(res) : (res as string | null);
   }
 
   async set(key: string, value: string, ttl?: number) {
-    if (ttl) await this.client.set(key, value, { ex: ttl });
-    else await this.client.set(key, value);
+    if (ttl) {
+      await this.client.set(key, value, { ex: ttl });
+    } else {
+      await this.client.set(key, value);
+    }
   }
 
   async del(key: string) {
@@ -22,14 +26,13 @@ export class UpstashAdapter implements AxiomRedisAdapter {
     return this.client.eval(script, keys, args);
   }
 
-  async xadd(key: string, id: string, fields: Record<string, string>) {
-    return this.client.xadd(key, id, fields) as Promise<string>;
+  async xadd(key: string, id: string, fields: Record<string, unknown>) {
+    return this.client.xadd(key, id, fields);
   }
 
   async xreadgroup(group: string, consumer: string, key: string, id: string) {
-    return this.client.xreadgroup(group, consumer, [key], [id], {
+    return this.client.xreadgroup(group, consumer, key, id, {
       count: 1,
-      blockMS: 2000,
     }) as Promise<unknown[]>;
   }
 
@@ -39,13 +42,15 @@ export class UpstashAdapter implements AxiomRedisAdapter {
 
   async xgroupCreate(key: string, group: string) {
     try {
-      await (
-        this.client as unknown as {
-          sendCommand: (...args: unknown[]) => Promise<unknown>;
-        }
-      ).sendCommand('XGROUP', 'CREATE', key, group, '0', 'MKSTREAM');
-    } catch (e: unknown) {
-      if (e instanceof Error && e.message.includes('BUSYGROUP')) return;
+      await this.client.xgroup(key, {
+        type: 'CREATE',
+        group: group,
+        id: '0',
+        // biome-ignore lint/style/useNamingConvention: default given
+        options: { MKSTREAM: true },
+      });
+    } catch (e: any) {
+      if (e?.message?.includes('BUSYGROUP')) return;
       throw e;
     }
   }

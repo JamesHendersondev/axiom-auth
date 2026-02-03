@@ -1,3 +1,4 @@
+/** biome-ignore-all lint/suspicious/noExplicitAny: It's ok to use in here Any Keyword */
 import type Redis from 'ioredis';
 import type { AxiomRedisAdapter } from '@/infrastructure/redis/redis.service';
 
