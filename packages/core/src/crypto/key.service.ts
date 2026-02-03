@@ -2,7 +2,7 @@ import { createPrivateKey, createPublicKey, type JsonWebKey, type KeyObject } fr
 import type { KeyRepository, UnitOfWork } from '@axiom/database';
 import { BaseError } from '@axiom/utils';
 import { exportJWK, generateKeyPair, type JWK } from 'jose';
-import type { RedisService } from '@/infrastructure/redis/redis.service';
+import type { RedisService } from '../infrastructure/redis/redis.service';
 
 export class KeyService {
   constructor(
@@ -28,6 +28,8 @@ export class KeyService {
       privateKey: JSON.stringify(privateJwk),
       algorithm: 'EdDSA',
       status,
+
+      createdAt: new Date(),
     });
   }
 
@@ -100,6 +102,7 @@ export class KeyService {
     }
 
     const rotationIntervalDays = 30;
+
     const diffDays = (Date.now() - new Date(activeKey.createdAt).getTime()) / (1000 * 60 * 60 * 24);
 
     if (diffDays < rotationIntervalDays) return false;
@@ -122,11 +125,12 @@ export class KeyService {
         privateKey: JSON.stringify(privateJwk),
         algorithm: 'EdDSA',
         status: 'active',
+        createdAt: new Date(),
       },
       activeKey.id,
     );
 
-    await this.redis.del('key:active');
+    await this.redis.del('key:private:active');
     await this.redis.del('keys:jwks');
   }
 }

@@ -1,7 +1,7 @@
 import { BaseError } from '@axiom/utils';
 import { base64url } from 'jose';
 import { V4 } from 'paseto';
-import type { KeyService } from '@/crypto/key.service';
+import type { KeyService } from './key.service';
 
 export class TokenService {
   issuer = 'axiom-auth';
@@ -9,11 +9,14 @@ export class TokenService {
 
   constructor(private readonly keyService: KeyService) {}
 
-  async signAccessToken(payload: Record<string, unknown>): Promise<string> {
+  async signAccessToken(
+    payload: Record<string, unknown>,
+    options?: { expiresIn?: string },
+  ): Promise<string> {
     const { key, kid } = await this.keyService.getPrivateKey();
 
     const token = await V4.sign(payload, key as never, {
-      expiresIn: '15m',
+      expiresIn: options?.expiresIn ?? '15m',
       issuer: this.issuer,
       audience: this.audience,
       footer: { kid },
