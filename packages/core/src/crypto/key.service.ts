@@ -9,7 +9,7 @@ export class KeyService {
     private readonly redis: RedisService,
   ) {}
 
-  async generateKey(status = 'active'): Promise<void> {
+  async generateKey(status: 'active' | 'standby' | 'retired' = 'active'): Promise<void> {
     const { privateKey, publicKey } = await generateKeyPair('EdDSA');
     const kid = crypto.randomUUID();
 
@@ -80,5 +80,42 @@ export class KeyService {
 
     await this.redis.set(cacheKey, JSON.stringify(jwks), 3600);
     return jwks;
+  }
+
+  async rotateKeys() {
+    const activeKey = await this.repo.findActiveKey();
+    if (!activeKey) {
+      await this.generateKey('active');
+      return;
+    }
+
+    const rotationIntervalDays = 30;
+
+    const diffDays = (Date.now() - new Date(activeKey.createdAt).getTime()) / (1000 * 60 * 60 * 24);
+
+    if (diffDays < rotationIntervalDays) return false;
+
+    const { privateKey, publicKey } = await generateKeyPair('EdDSA');
+    const kid = crypto.randomUUID();
+
+    const privateJwk = await exportJWK(privateKey);
+    const publicJwk = await exportJWK(publicKey);
+
+    privateJwk.kid = kid;
+    publicJwk.kid = kid;
+
+    await this.repo.rotateKey(
+      {
+        id: kid,
+        publicKey: JSON.stringify(publicJwk),
+        privateKey: JSON.stringify(privateJwk),
+        algorithm: 'EdDSA',
+        status,
+      },
+      activeKey.id,
+    );
+
+    await this.redis.del('key:active');
+    await this.redis.del('keys:jwks');
   }
 }

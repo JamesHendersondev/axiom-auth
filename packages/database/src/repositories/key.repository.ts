@@ -2,6 +2,8 @@ import { desc, eq, or } from 'drizzle-orm';
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
 import type * as schema from '@/schema';
 import { keys } from '@/schema';
+import type { TenantScope } from '@/tenant-access';
+import type { UnitOfWork } from '@/unit-of-work';
 
 export interface KeyRecord {
   id: string;
@@ -12,7 +14,10 @@ export interface KeyRecord {
 }
 
 export class KeyRepository {
-  constructor(private readonly db: PostgresJsDatabase<typeof schema>) {}
+  constructor(
+    private readonly db: PostgresJsDatabase<typeof schema>,
+    private readonly unitOfWork: UnitOfWork,
+  ) {}
 
   async create(data: typeof keys.$inferInsert): Promise<void> {
     await this.db.insert(keys).values(data);
@@ -47,5 +52,12 @@ export class KeyRepository {
     const result = await this.db.update(keys).set({ status }).where(eq(keys.id, id));
 
     return result[0];
+  }
+
+  async rotateKey(data: typeof keys.$inferInsert, oldKey: string): Promise<KeyRecord> {
+    return await this.unitOfWork.execute(async (scope: TenantScope) => {
+      await scope.db.update(keys).set({ status: 'standby' }).where(eq(keys.id, oldKey));
+      return (await scope.db.insert(keys).values(data).returning())[0];
+    });
   }
 }
