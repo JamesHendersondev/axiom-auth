@@ -1,15 +1,42 @@
+/** biome-ignore-all lint/suspicious/noExplicitAny: Allowing Any Type for Redis interface */
 import { logger } from '@axiom/utils';
 
 export interface AxiomRedisClient {
-  // biome-ignore lint/suspicious/noExplicitAny: It's Okay for use Any type for this redis Client.
+  // Basic KV
   get(key: string): Promise<string | null | any>;
-  // biome-ignore lint/suspicious/noExplicitAny: It's Okay for use Any type for this redis Client.
   set(key: string, value: string, options?: { ex?: number }): Promise<any>;
-  // biome-ignore lint/suspicious/noExplicitAny: It's Okay for use Any type for this redis Client.
   setex?(key: string, seconds: number, value: string): Promise<any>;
   del(key: string): Promise<number>;
+
+  // Scripting
+  eval(script: string, numKeys: number, ...args: (string | number)[]): Promise<any>;
+
+  // Streams
+  xgroup(
+    command: 'CREATE',
+    key: string,
+    group: string,
+    id: string,
+    mkstream?: 'MKSTREAM',
+  ): Promise<any>;
+  xreadgroup(
+    command: 'GROUP',
+    group: string,
+    consumer: string,
+    countOption: 'COUNT',
+    count: number,
+    blockOption: 'BLOCK',
+    block: number,
+    streamsOption: 'STREAMS',
+    key: string,
+    id: string,
+  ): Promise<any>;
+  xack(key: string, group: string, id: string): Promise<any>;
+  xadd(key: string, id: string, ...args: string[]): Promise<any>;
+  xlen(key: string): Promise<number>;
+
+  // Connection
   status?: string;
-  // biome-ignore lint/suspicious/noExplicitAny: It's Okay for use Any type for this redis Client.
   quit?(): Promise<any>;
   disconnect?(): void;
 }
