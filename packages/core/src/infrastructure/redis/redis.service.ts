@@ -1,39 +1,46 @@
 import { logger } from '@axiom/utils';
+import { Redis as UpstashRedis } from '@upstash/redis';
 import type { RedisOptions } from 'ioredis';
-import Redis from 'ioredis';
+import IoRedis from 'ioredis';
 
-export class RedisService {
-  private redisClient: Redis;
+type EdgeToken<T> = T extends UpstashRedis ? string : string | undefined;
 
-  constructor(redisConnectionString: string, ioredis: Redis) {
-    this.redisClient = ioredis;
+export class RedisService<T extends IoRedis | UpstashRedis> {
+  public readonly redisClient: T;
 
-    const options: RedisOptions = {
-      lazyConnect: true,
-      maxRetriesPerRequest: 3,
-      retryStrategy: (times: number) => {
-        const delay = Math.min(times * 50, 2000);
-        logger.info(`Redis retry attempt ${times}, waiting ${delay}ms`);
-        return delay;
-      },
-      reconnectOnError: (err: Error) => {
-        const targetErrors = ['READONLY', 'ECONNRESET'];
-        return targetErrors.some((targetError) => err.message.includes(targetError));
-      },
-    };
+  constructor(redis: T, redisConnectionString: string, edgeToken: EdgeToken<T>) {
+    if (redis instanceof IoRedis) {
+      const options: RedisOptions = {
+        lazyConnect: true,
+        maxRetriesPerRequest: 3,
+        retryStrategy: (times: number) => {
+          const delay = Math.min(times * 50, 2000);
+          logger.info(`Redis retry attempt ${times}, waiting ${delay}ms`);
+          return delay;
+        },
+        reconnectOnError: (err: Error) => {
+          const targetErrors = ['READONLY', 'ECONNRESET'];
+          return targetErrors.some((targetError) => err.message.includes(targetError));
+        },
+      };
 
-    this.redisClient = new Redis(redisConnectionString, options);
-    this.setupEventListeners();
-    this.connect();
+      this.redisClient = new IoRedis(redisConnectionString, options) as T;
+    } else {
+      this.redisClient = new UpstashRedis({
+        url: redisConnectionString,
+        token: edgeToken as string,
+      }) as T;
+    }
   }
 
   private setupEventListeners(): void {
+    if (!(this.redisClient instanceof IoRedis)) return;
     this.redisClient.on('connect', () => {
       logger.debug('[Redis] Connected successfully');
     });
 
     this.redisClient.on('ready', () => {
-      logger.debug('[Redis] Client is ready to accept commands');
+      logger.debug('[Redis] redisClient is ready to accept commands');
     });
 
     this.redisClient.on('error', (err: Error) => {
@@ -54,6 +61,7 @@ export class RedisService {
   }
 
   private async connect(): Promise<void> {
+    if (!(this.redisClient instanceof IoRedis)) return;
     try {
       await this.redisClient.connect();
     } catch (err) {
@@ -65,7 +73,10 @@ export class RedisService {
     try {
       return await this.redisClient.get(key);
     } catch (err) {
-      logger.error({ err, key }, `[Redis] Error getting key "${key}"`);
+      logger.error(
+        { err, key },
+        `[${this.redisClient instanceof UpstashRedis ? 'Upstash Redis' : 'Redis'}] Error getting key "${key}"`,
+      );
       throw err;
     }
   }
@@ -73,12 +84,19 @@ export class RedisService {
   async set(key: string, value: string, ttl?: number): Promise<void> {
     try {
       if (ttl !== undefined && ttl > 0) {
-        await this.redisClient.setex(key, ttl, value);
+        if (this.redisClient instanceof UpstashRedis) {
+          await await this.redisClient.set(key, value, { ex: ttl });
+        } else {
+          await this.redisClient.setex(key, ttl, value);
+        }
       } else {
         await this.redisClient.set(key, value);
       }
     } catch (err) {
-      logger.error({ err, key }, `[Redis] Error setting key "${key}"`);
+      logger.error(
+        { err, key },
+        `[${this.redisClient instanceof UpstashRedis ? 'Upstash Redis' : 'Redis'}] Error setting key "${key}"`,
+      );
       throw err;
     }
   }
@@ -87,16 +105,21 @@ export class RedisService {
     try {
       return await this.redisClient.del(key);
     } catch (err) {
-      logger.error({ err, key }, `[Redis] Error deleting key "${key}"`);
+      logger.error(
+        { err, key },
+        `[${this.redisClient instanceof UpstashRedis ? 'Upstash Redis' : 'Redis'}] Error deleting key "${key}"`,
+      );
       throw err;
     }
   }
 
   isReady(): boolean {
+    if (this.redisClient instanceof UpstashRedis) return !!this.redisClient;
     return this.redisClient.status === 'ready';
   }
 
-  async quit(): Promise<void> {
+  async quit(this: T extends IoRedis ? RedisService<T> : never): Promise<void> {
+    if (!(this.redisClient instanceof IoRedis)) return;
     try {
       await this.redisClient.quit();
       logger.info('[Redis] Connection closed gracefully');
@@ -106,11 +129,11 @@ export class RedisService {
     }
   }
 
-  disconnect(): void {
+  disconnect(this: T extends IoRedis ? RedisService<T> : never): void {
     this.redisClient.disconnect();
   }
 
-  get client(): Redis {
+  get client(): typeof this.redisClient {
     return this.redisClient;
   }
 }
