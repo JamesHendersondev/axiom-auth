@@ -42,4 +42,10 @@ export class KeyRepository {
 
     return result.map((r) => r.publicKey);
   }
+
+  async updateStatus(id: string, status: 'active' | 'standby' | 'retired'): Promise<KeyRecord> {
+    const result = await this.db.update(keys).set({ status }).where(eq(keys.id, id));
+
+    return result[0];
+  }
 }

@@ -4,7 +4,7 @@ import { Redis } from '@upstash/redis';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import { Hono } from 'hono';
 import postgres from 'postgres';
-import type { HonoContext } from '../../types';
+import type { HonoContext } from '@/types';
 
 const jwks = new Hono<HonoContext>();
 
