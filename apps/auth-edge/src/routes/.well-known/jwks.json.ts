@@ -16,13 +16,13 @@ jwks.get('/.well-known/jwks.json', async (c) => {
     token: EDGE_REDIS_TOKEN,
   });
 
+  // @ts-expect-error fixing
   const redisService = new RedisService(redisInstance, EDGE_REDIS_URL);
 
   const queryClient = postgres(DATABASE_URL);
 
   const db = drizzle(queryClient);
 
-  // @ts-expect-error i will fix this error.
   const unitOfWork = new UnitOfWork(db);
   const keyRepo = new KeyRepository(db, unitOfWork);
   const keyService = new KeyService(keyRepo, redisService);
