@@ -27,7 +27,7 @@ export const env = (() => {
     return envSchema.parse(process.env);
   } catch (err) {
     (async () => {
-      const { logger } = await import('@/logger');
+      const { logger } = await import('../logger');
       logger.error('Invalid environment variables:');
       if (err instanceof z.ZodError) {
         logger.error(JSON.stringify(err.flatten(), null, 2));
