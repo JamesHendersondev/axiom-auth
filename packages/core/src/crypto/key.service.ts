@@ -1,4 +1,4 @@
-import type { KeyRepository } from '@axiom/database';
+import type { KeyRepository, UnitOfWork } from '@axiom/database';
 import { BaseError } from '@axiom/utils';
 import { exportJWK, generateKeyPair, importJWK, type JWK } from 'jose';
 import type { RedisService } from '@/infrastructure/redis/redis.service';
@@ -104,7 +104,7 @@ export class KeyService {
     privateJwk.kid = kid;
     publicJwk.kid = kid;
 
-    await this.repo.rotateKey(
+    await (this.repo as KeyRepository & { unitOfWork: UnitOfWork }).rotateKey(
       {
         id: kid,
         publicKey: JSON.stringify(publicJwk),

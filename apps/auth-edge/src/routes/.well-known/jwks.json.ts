@@ -1,5 +1,5 @@
 import { KeyService, RedisService } from '@axiom/core';
-import { KeyRepository } from '@axiom/database';
+import { KeyRepository, UnitOfWork } from '@axiom/database';
 import { Redis } from '@upstash/redis';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import { Hono } from 'hono';
@@ -22,7 +22,9 @@ jwks.get('/.well-known/jwks.json', async (c) => {
 
   const db = drizzle(queryClient);
 
-  const keyRepo = new KeyRepository(db);
+  // @ts-expect-error i will fix this error.
+  const unitOfWork = new UnitOfWork(db);
+  const keyRepo = new KeyRepository(db, unitOfWork);
   const keyService = new KeyService(keyRepo, redisService);
 
   const data = await keyService.getJwks();

@@ -5,18 +5,12 @@ import { keys } from '@/schema';
 import type { TenantScope } from '@/tenant-access';
 import type { UnitOfWork } from '@/unit-of-work';
 
-export interface KeyRecord {
-  id: string;
-  publicKey: string;
-  privateKey: string;
-  status: string;
-  createdAt: Date;
-}
+export type KeyRecord = typeof keys.$inferSelect;
 
 export class KeyRepository {
   constructor(
     private readonly db: PostgresJsDatabase<typeof schema>,
-    private readonly unitOfWork: UnitOfWork,
+    protected readonly unitOfWork?: UnitOfWork,
   ) {}
 
   async create(data: typeof keys.$inferInsert): Promise<void> {
@@ -49,12 +43,16 @@ export class KeyRepository {
   }
 
   async updateStatus(id: string, status: 'active' | 'standby' | 'retired'): Promise<KeyRecord> {
-    const result = await this.db.update(keys).set({ status }).where(eq(keys.id, id));
+    const result = await this.db.update(keys).set({ status }).where(eq(keys.id, id)).returning();
 
     return result[0];
   }
 
-  async rotateKey(data: typeof keys.$inferInsert, oldKey: string): Promise<KeyRecord> {
+  async rotateKey(
+    this: KeyRepository & { unitOfWork: UnitOfWork },
+    data: typeof keys.$inferInsert,
+    oldKey: string,
+  ): Promise<KeyRecord> {
     return await this.unitOfWork.execute(async (scope: TenantScope) => {
       await scope.db.update(keys).set({ status: 'standby' }).where(eq(keys.id, oldKey));
       return (await scope.db.insert(keys).values(data).returning())[0];

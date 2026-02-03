@@ -12,6 +12,7 @@
     "dep:check": "depcruise --config .dependency-cruiser.js apps packages",
     "knip": "knip",
     "test": "vitest run",
+    "typecheck": "tsc --noEmit",
     "test:watch": "vitest"
   },
   "keywords": [],
