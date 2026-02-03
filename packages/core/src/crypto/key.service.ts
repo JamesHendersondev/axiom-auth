@@ -10,7 +10,9 @@ export class KeyService {
   ) {}
 
   async generateKey(status: 'active' | 'standby' | 'retired' = 'active'): Promise<void> {
-    const { privateKey, publicKey } = await generateKeyPair('EdDSA');
+    const { privateKey, publicKey } = await generateKeyPair('EdDSA', {
+      extractable: true,
+    });
     const kid = crypto.randomUUID();
 
     const privateJwk = await exportJWK(privateKey);

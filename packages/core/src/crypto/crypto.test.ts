@@ -4,7 +4,7 @@ import { env } from '@axiom/utils';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import Redis from 'ioredis';
 import postgres from 'postgres';
-import { describe, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { KeyService } from '@/crypto/key.service';
 import { TokenService } from '@/crypto/token.service';
 import { IoRedisAdapter } from '@/infrastructure/redis/ioredis.adapter';
@@ -25,10 +25,23 @@ describe('Crypto testing', async () => {
   const redisService = new RedisService(adapter);
 
   const keyService = new KeyService(keyRepository, redisService);
-  // biome-ignore lint/correctness/noUnusedVariables: start working in a bit
   const tokenService = new TokenService(keyService);
 
   it('The Happy Path (Sign & Verify)', async () => {
-    // working on it
+    const payload = { userId: 'user_123', role: 'admin' };
+
+    await keyService.generateKey('active');
+
+    const token = await tokenService.signAccessToken(payload);
+
+    expect(token).toBeDefined();
+    expect(token.startsWith('v4.public.')).toBe(true);
+
+    const verified = await tokenService.verifyToken(token);
+
+    expect(verified.userId).toBe(payload.userId);
+    expect(verified.role).toBe(payload.role);
+
+    expect(verified.iss).toBe('axiom-auth');
   });
 });

@@ -11,6 +11,9 @@
       "import": "./src/index.ts"
     }
   },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
   "dependencies": {
     "@axiom/database": "workspace:*",
     "@axiom/utils": "workspace:*",
