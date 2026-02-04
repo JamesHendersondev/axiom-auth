@@ -22,13 +22,19 @@ const envSchema = z.object({
   }),
 });
 
-const parsedEnv = envSchema.safeParse(process.env);
-
-if (!parsedEnv.success) {
-  const { logger } = await import('@/logger');
-  logger.error('Invalid environment variables:');
-  logger.error(JSON.stringify(parsedEnv.error.flatten(), null, 2));
-  throw new Error('Invalid environment variables.');
-}
-
-export const env = parsedEnv.data;
+export const env = (() => {
+  try {
+    return envSchema.parse(process.env);
+  } catch (err) {
+    (async () => {
+      const { logger } = await import('../logger');
+      logger.error('Invalid environment variables:');
+      if (err instanceof z.ZodError) {
+        logger.error(JSON.stringify(err.flatten(), null, 2));
+      } else {
+        logger.error(err);
+      }
+    })();
+    throw err;
+  }
+})();

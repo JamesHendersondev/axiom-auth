@@ -5,7 +5,7 @@ import { users } from '@/schema';
 
 export class TenantScope {
   constructor(
-    private readonly db: PostgresJsDatabase<typeof schema>,
+    public readonly db: PostgresJsDatabase<typeof schema>,
     private readonly tenantId: string,
   ) {}
 

@@ -1,0 +1,60 @@
+import { BaseError } from '@axiom/utils';
+import { base64url } from 'jose';
+import { V4 } from 'paseto';
+import type { KeyService } from './key.service';
+
+export class TokenService {
+  issuer = 'axiom-auth';
+  audience = 'axiom-apps';
+
+  constructor(private readonly keyService: KeyService) {}
+
+  async signAccessToken(
+    payload: Record<string, unknown>,
+    options?: { expiresIn?: string },
+  ): Promise<string> {
+    const { key, kid } = await this.keyService.getPrivateKey();
+
+    const token = await V4.sign(payload, key as never, {
+      expiresIn: options?.expiresIn ?? '15m',
+      issuer: this.issuer,
+      audience: this.audience,
+      footer: { kid },
+    });
+
+    return token;
+  }
+
+  async verifyToken(token: string): Promise<Record<string, unknown>> {
+    const parts = token.split('.');
+
+    if (parts.length !== 4) {
+      throw new BaseError('Invalid Token');
+    }
+
+    const footer = parts[3];
+
+    let kid: string;
+    try {
+      const decoded = new TextDecoder().decode(base64url.decode(footer));
+      const parsed = JSON.parse(decoded);
+      kid = parsed.kid;
+
+      if (!kid) {
+        throw new BaseError('Invalid Token');
+      }
+    } catch {
+      throw new BaseError('Invalid Token');
+    }
+
+    const publicKey = await this.keyService.getPublicKey(kid);
+
+    const payload = await V4.verify(token, publicKey as never, {
+      issuer: this.issuer,
+      audience: this.audience,
+      clockTolerance: '1m',
+    });
+
+    return payload;
+  }
+}

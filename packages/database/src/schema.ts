@@ -69,3 +69,17 @@ export const identitiesRelations = relations(identities, ({ one }) => ({
     references: [users.id],
   }),
 }));
+
+// -----------------------------------------------------------------------------
+// KMS Management
+// -----------------------------------------------------------------------------
+
+export const keys = pg.pgTable('keys', {
+  id: pg.text('id').primaryKey(),
+  publicKey: pg.text('public_key').notNull(),
+  privateKey: pg.text('private_key').notNull(),
+  algorithm: pg.text('algorithm').notNull().default('EdDSA'),
+  status: pg.varchar('status', { length: 20 }).notNull().default('active'),
+  createdAt: pg.timestamp('created_at').defaultNow().notNull(),
+  expiresAt: pg.timestamp('expires_at'),
+});

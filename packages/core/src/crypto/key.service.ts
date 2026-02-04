@@ -1,0 +1,136 @@
+import { createPrivateKey, createPublicKey, type JsonWebKey, type KeyObject } from 'node:crypto';
+import type { KeyRepository, UnitOfWork } from '@axiom/database';
+import { BaseError } from '@axiom/utils';
+import { exportJWK, generateKeyPair, type JWK } from 'jose';
+import type { RedisService } from '../infrastructure/redis/redis.service';
+
+export class KeyService {
+  constructor(
+    private readonly repo: KeyRepository,
+    private readonly redis: RedisService,
+  ) {}
+
+  async generateKey(status: 'active' | 'standby' | 'retired' = 'active'): Promise<void> {
+    const { privateKey, publicKey } = await generateKeyPair('EdDSA', {
+      extractable: true,
+    });
+    const kid = crypto.randomUUID();
+
+    const privateJwk = await exportJWK(privateKey);
+    const publicJwk = await exportJWK(publicKey);
+
+    privateJwk.kid = kid;
+    publicJwk.kid = kid;
+
+    await this.repo.create({
+      id: kid,
+      publicKey: JSON.stringify(publicJwk),
+      privateKey: JSON.stringify(privateJwk),
+      algorithm: 'EdDSA',
+      status,
+
+      createdAt: new Date(),
+    });
+  }
+
+  async getPrivateKey(kid?: string): Promise<{ key: KeyObject; kid: string }> {
+    const cacheKey = kid ? `key:private:${kid}` : 'key:private:active';
+    const cached = await this.redis.get(cacheKey);
+
+    if (cached) {
+      const parsed = JSON.parse(cached) as JWK;
+      return {
+        key: createPrivateKey({ key: parsed as JsonWebKey, format: 'jwk' }),
+        kid: parsed.kid as string,
+      };
+    }
+
+    const record = kid ? await this.repo.findById(kid) : await this.repo.findActiveKey();
+
+    if (!record) {
+      throw new BaseError(`KeyService: No key found (${kid || 'active'})`);
+    }
+
+    await this.redis.set(cacheKey, record.privateKey, 3600);
+
+    const jwk = JSON.parse(record.privateKey) as JWK;
+    return {
+      key: createPrivateKey({ key: jwk as JsonWebKey, format: 'jwk' }),
+      kid: record.id,
+    };
+  }
+
+  async getPublicKey(kid: string): Promise<KeyObject> {
+    const cacheKey = `key:public:${kid}`;
+
+    const cached = await this.redis.get(cacheKey);
+
+    if (cached) {
+      return createPublicKey({
+        key: JSON.parse(cached) as JsonWebKey,
+        format: 'jwk',
+      });
+    }
+
+    const record = await this.repo.findById(kid);
+    if (!record) throw new BaseError('Public key not found');
+
+    await this.redis.set(cacheKey, record.publicKey, 86400);
+    return createPublicKey({
+      key: JSON.parse(record.publicKey) as JsonWebKey,
+      format: 'jwk',
+    });
+  }
+
+  async getJwks() {
+    const cacheKey = 'keys:jwks';
+    const cached = await this.redis.get(cacheKey);
+    if (cached) return JSON.parse(cached);
+
+    const publicKeys = await this.repo.findAllPublicKeys();
+    const jwks = { keys: publicKeys.map((pk) => JSON.parse(pk)) };
+
+    await this.redis.set(cacheKey, JSON.stringify(jwks), 3600);
+    return jwks;
+  }
+
+  async rotateKeys() {
+    const activeKey = await this.repo.findActiveKey();
+    if (!activeKey) {
+      await this.generateKey('active');
+      return;
+    }
+
+    const rotationIntervalDays = 30;
+
+    const diffDays = (Date.now() - new Date(activeKey.createdAt).getTime()) / (1000 * 60 * 60 * 24);
+
+    if (diffDays < rotationIntervalDays) return false;
+
+    const { privateKey, publicKey } = await generateKeyPair('EdDSA', {
+      extractable: true,
+    });
+    const kid = crypto.randomUUID();
+
+    const privateJwk = await exportJWK(privateKey);
+    const publicJwk = await exportJWK(publicKey);
+
+    privateJwk.kid = kid;
+    publicJwk.kid = kid;
+
+    await (this.repo as KeyRepository & { unitOfWork: UnitOfWork }).rotateKey(
+      {
+        id: kid,
+        publicKey: JSON.stringify(publicJwk),
+        privateKey: JSON.stringify(privateJwk),
+        algorithm: 'EdDSA',
+        status: 'active',
+        createdAt: new Date(),
+      },
+      activeKey.id,
+    );
+
+    await this.redis.del('key:private:active');
+    await this.redis.del('keys:jwks');
+  }
+}
