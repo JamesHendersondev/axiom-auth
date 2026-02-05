@@ -28,7 +28,7 @@ export class StreamConsumer {
 
   async init(): Promise<void> {
     try {
-      await this.redis.client.xgroup('CREATE', this.streamKey, this.groupName, '0', 'MKSTREAM');
+      await this.redis.client.xgroupCreate(this.streamKey, this.groupName);
     } catch (error: unknown) {
       if (error instanceof Error) {
         if (!error.message.includes('BUSYGROUP')) throw error;
@@ -38,14 +38,8 @@ export class StreamConsumer {
 
   async process(): Promise<void> {
     const res = (await this.redis.client.xreadgroup(
-      'GROUP',
       this.groupName,
       this.consumerName,
-      'COUNT',
-      1,
-      'BLOCK',
-      2000,
-      'STREAMS',
       this.streamKey,
       '>',
     )) as [string, [string, string[]][]][] | null;

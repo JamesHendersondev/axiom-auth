@@ -27,14 +27,10 @@ export class StreamProducer {
     }
 
     try {
-      const messageId = await this.redisService.client.xadd(
-        streamKey,
-        '*',
-        'name',
-        eventName,
-        'data',
-        serializedData,
-      );
+      const messageId = await this.redisService.client.xadd(streamKey, '*', {
+        name: eventName,
+        data: serializedData,
+      });
 
       if (!messageId) {
         throw new Error('Redis xadd returned null');
