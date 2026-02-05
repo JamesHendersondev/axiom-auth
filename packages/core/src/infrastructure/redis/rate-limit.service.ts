@@ -15,12 +15,8 @@ export class RateLimitService {
 
     const result = await this.redisService.client.eval(
       SLIDING_WINDOW_LUA,
-      1,
-      key,
-      limit.toString(),
-      windowMs.toString(),
-      now.toString(),
-      memberId,
+      [key],
+      [limit.toString(), windowMs.toString(), now.toString(), memberId],
     );
 
     return result === 1;
