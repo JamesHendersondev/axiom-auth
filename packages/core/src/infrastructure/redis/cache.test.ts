@@ -2,6 +2,7 @@ import { env } from '@axiom/utils';
 import Redis from 'ioredis';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Cacheable } from '@/infrastructure/redis/cache.decorator';
+import { IoRedisAdapter } from '@/infrastructure/redis/ioredis.adapter';
 import { RedisService } from '@/infrastructure/redis/redis.service';
 
 let redisClient: Redis;
@@ -9,7 +10,7 @@ let redisService: RedisService;
 
 beforeAll(() => {
   redisClient = new Redis(env.REDIS_URL);
-  redisService = new RedisService(env.REDIS_URL, redisClient);
+  redisService = new RedisService(new IoRedisAdapter(redisClient));
 });
 
 afterAll(async () => {
