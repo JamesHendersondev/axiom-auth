@@ -2,7 +2,8 @@ import { createPrivateKey, createPublicKey, type JsonWebKey, type KeyObject } fr
 import type { KeyRepository, UnitOfWork } from '@axiom/database';
 import { BaseError } from '@axiom/utils';
 import { exportJWK, generateKeyPair, type JWK } from 'jose';
-import type { RedisService } from '../infrastructure/redis/redis.service';
+import { CacheKeys } from '@/infrastructure/redis/keys';
+import type { RedisService } from '@/infrastructure/redis/redis.service';
 
 export class KeyService {
   constructor(
@@ -34,7 +35,7 @@ export class KeyService {
   }
 
   async getPrivateKey(kid?: string): Promise<{ key: KeyObject; kid: string }> {
-    const cacheKey = kid ? `key:private:${kid}` : 'key:private:active';
+    const cacheKey = kid ? CacheKeys.kms.privateKey(kid) : CacheKeys.kms.activePrivateKey();
     const cached = await this.redis.get(cacheKey);
 
     if (cached) {
@@ -61,7 +62,7 @@ export class KeyService {
   }
 
   async getPublicKey(kid: string): Promise<KeyObject> {
-    const cacheKey = `key:public:${kid}`;
+    const cacheKey = CacheKeys.kms.publicKey(kid);
 
     const cached = await this.redis.get(cacheKey);
 
@@ -83,7 +84,7 @@ export class KeyService {
   }
 
   async getJwks() {
-    const cacheKey = 'keys:jwks';
+    const cacheKey = CacheKeys.kms.jwks();
     const cached = await this.redis.get(cacheKey);
     if (cached) return JSON.parse(cached);
 
