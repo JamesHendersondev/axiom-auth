@@ -17,6 +17,7 @@
   "dependencies": {
     "@axiom/database": "workspace:*",
     "@axiom/utils": "workspace:*",
+    "@axiom/config": "workspace:*",
     "@upstash/redis": "^1.36.1",
     "drizzle-orm": "^0.45.1",
     "ioredis": "^5.4.2",

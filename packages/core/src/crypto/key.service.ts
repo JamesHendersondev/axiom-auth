@@ -1,4 +1,5 @@
 import { createPrivateKey, createPublicKey, type JsonWebKey, type KeyObject } from 'node:crypto';
+import { KeyAlgorithm, KeyStatus } from '@axiom/config';
 import type { KeyRepository, UnitOfWork } from '@axiom/database';
 import { BaseError } from '@axiom/utils';
 import { exportJWK, generateKeyPair, type JWK } from 'jose';
@@ -12,7 +13,7 @@ export class KeyService {
   ) {}
 
   async generateKey(status: 'active' | 'standby' | 'retired' = 'active'): Promise<void> {
-    const { privateKey, publicKey } = await generateKeyPair('EdDSA', {
+    const { privateKey, publicKey } = await generateKeyPair(KeyAlgorithm.EdDSA, {
       extractable: true,
     });
     const kid = crypto.randomUUID();
@@ -27,7 +28,7 @@ export class KeyService {
       id: kid,
       publicKey: JSON.stringify(publicJwk),
       privateKey: JSON.stringify(privateJwk),
-      algorithm: 'EdDSA',
+      algorithm: KeyAlgorithm.EdDSA,
       status,
 
       createdAt: new Date(),
@@ -98,7 +99,7 @@ export class KeyService {
   async rotateKeys() {
     const activeKey = await this.repo.findActiveKey();
     if (!activeKey) {
-      await this.generateKey('active');
+      await this.generateKey(KeyStatus.ACTIVE);
       return;
     }
 
@@ -108,7 +109,7 @@ export class KeyService {
 
     if (diffDays < rotationIntervalDays) return false;
 
-    const { privateKey, publicKey } = await generateKeyPair('EdDSA', {
+    const { privateKey, publicKey } = await generateKeyPair(KeyAlgorithm.EdDSA, {
       extractable: true,
     });
     const kid = crypto.randomUUID();
@@ -124,14 +125,14 @@ export class KeyService {
         id: kid,
         publicKey: JSON.stringify(publicJwk),
         privateKey: JSON.stringify(privateJwk),
-        algorithm: 'EdDSA',
+        algorithm: KeyAlgorithm.EdDSA,
         status: 'active',
         createdAt: new Date(),
       },
       activeKey.id,
     );
 
-    await this.redis.del('key:private:active');
-    await this.redis.del('keys:jwks');
+    await this.redis.del(CacheKeys.kms.activePrivateKey());
+    await this.redis.del(CacheKeys.kms.jwks());
   }
 }
