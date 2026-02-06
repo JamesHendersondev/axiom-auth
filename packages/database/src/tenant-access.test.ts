@@ -18,11 +18,18 @@ describe('Tenant Isolation Layer', () => {
   let tenantIdB: string;
 
   beforeEach(async () => {
-    await db.delete(users);
-    await db.delete(tenants);
-
-    const [tA] = await db.insert(tenants).values({ name: 'Alpha Corp', slug: 'alpha' }).returning();
-    const [tB] = await db.insert(tenants).values({ name: 'Beta Corp', slug: 'beta' }).returning();
+    const suffix = crypto.randomUUID();
+    const [tA] = await db
+      .insert(tenants)
+      .values({
+        name: `Alpha Corp-${suffix}`,
+        slug: `alpha-${suffix}`,
+      })
+      .returning();
+    const [tB] = await db
+      .insert(tenants)
+      .values({ name: `Beta Corp-${suffix}`, slug: `beta-${suffix}` })
+      .returning();
 
     tenantIdA = tA.id;
     tenantIdB = tB.id;

@@ -15,6 +15,8 @@ const mockHandler = vi.fn().mockImplementation(() => {
 });
 
 describe('edge Redis testing', async () => {
+  const filePrefix = crypto.randomUUID();
+
   const testEnv: AppBindings = {
     APP_ENV: 'test',
     DATABASE_URL: env.DATABASE_URL,
@@ -28,7 +30,7 @@ describe('edge Redis testing', async () => {
   });
 
   const adapter = new UpstashAdapter(client);
-  const clientService = new RedisService(adapter);
+  const clientService = new RedisService(adapter, filePrefix);
 
   const repo = new KeyRepository(drizzle(postgres(testEnv.DATABASE_URL)));
   const keyService = new KeyService(repo, clientService);
@@ -38,7 +40,6 @@ describe('edge Redis testing', async () => {
   });
 
   beforeEach(async () => {
-    await client.flushall();
     mockHandler.mockClear();
   });
 
