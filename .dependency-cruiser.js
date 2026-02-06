@@ -10,6 +10,7 @@ module.exports = {
       from: { path: '^apps/auth-edge' },
       to: {
         dependencyTypes: ['core'], // "core" means Node built-ins (fs, path, etc)
+        path: ['ioredis', 'pg', 'mysql2'],
       },
     },
     /* RULE 2: Strict Layering (Core cannot depend on Apps) */
