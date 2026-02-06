@@ -72,7 +72,11 @@ describe('Authentication Flow Integration', () => {
       testEnv,
     );
     expect(regResA.status).toBe(201);
-    const userA = await regResA.json();
+    const userA = (await regResA.json()) as {
+      id: string;
+      email: string;
+      [key: string]: any;
+    };
 
     expect(userA).toHaveProperty('id');
     expect(userA).toHaveProperty('email', email);
@@ -133,11 +137,13 @@ describe('Authentication Flow Integration', () => {
 
     expect(successLoginRes.status).toBe(200);
 
-    const body = await successLoginRes.json();
+    const body = (await successLoginRes.json()) as {
+      user: { id: string };
+      error?: string;
+    };
     expect(body).toHaveProperty('accessToken');
     expect(body).toHaveProperty('user');
 
-    // @ts-expect-error
     expect(body.user.id).toBe(userA.id);
   });
 
@@ -161,9 +167,8 @@ describe('Authentication Flow Integration', () => {
     );
 
     expect(res.status).toBe(400);
-    const body = await res.json();
+    const body = (await res.json()) as { user: { id: string }; error?: string };
 
-    // @ts-expect-error
     expect(body.error).toBe('ApiError');
   });
 });
