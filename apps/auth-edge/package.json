@@ -17,7 +17,8 @@
     "drizzle-orm": "^0.45.1",
     "hono": "^4.11.7",
     "pino": "^10.3.0",
-    "postgres": "^3.4.8"
+    "postgres": "^3.4.8",
+    "valibot": "^1.2.0"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20260205.0",
