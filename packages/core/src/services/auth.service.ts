@@ -5,7 +5,7 @@ import type { PasswordService } from '@/security/password.service';
 interface RegisterSchema {
   email: string;
   password: string;
-  name?: string;
+  name?: string | undefined;
   tenantId: string;
 }
 
