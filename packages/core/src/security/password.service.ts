@@ -9,6 +9,7 @@ export class PasswordService {
       iterations: 3,
       memorySize: 65536,
       hashLength: 32,
+      outputType: 'encoded',
     });
   }
 

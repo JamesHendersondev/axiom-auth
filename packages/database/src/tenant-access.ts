@@ -1,7 +1,7 @@
 import * as orm from 'drizzle-orm';
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
 import type * as schema from './schema';
-import { users } from './schema';
+import { identities, users } from './schema';
 
 export class TenantScope {
   private postCommitHooks: Array<() => Promise<void>> = [];
@@ -40,6 +40,26 @@ export class TenantScope {
       .values({
         ...data,
         tenantId: this.tenantId,
+      })
+      .returning();
+  }
+
+  async createIdentity(
+    userId: string,
+    provider: string,
+    providerId: string,
+    data: Omit<
+      typeof identities.$inferInsert,
+      'userId' | 'provider' | 'providerId' | 'createdAt' | 'lastSignInAt'
+    >,
+  ) {
+    return this.db
+      .insert(identities)
+      .values({
+        ...data,
+        userId,
+        provider,
+        providerId,
       })
       .returning();
   }
