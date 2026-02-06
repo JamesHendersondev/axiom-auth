@@ -12,6 +12,7 @@ const mockRedis = {
   get: vi.fn(),
   set: vi.fn(),
   del: vi.fn(),
+  // biome-ignore lint/suspicious/noExplicitAny: it's okay to use Any Type for This Mock Redis on Vitest.
 } as any;
 
 describe('KMS Resilience', () => {
@@ -37,6 +38,7 @@ describe('KMS Resilience', () => {
       }),
     };
 
+    // biome-ignore lint/suspicious/noExplicitAny: it's okay to use Any Type for This Mock Redis on Vitest.
     (mockRepo.findActiveKey as any).mockResolvedValue(mockKey);
 
     const result = await service.getPrivateKey();
