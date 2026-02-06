@@ -1,9 +1,9 @@
 export * from './constants';
 export * from './crypto/key.service';
 export * from './crypto/token.service';
-export * from './infrastructure/redis/cache.decorator';
-// export * from './infrastructure/redis/ioredis.adapter';
-export * from './infrastructure/redis/redis.service';
-// export * from './infrastructure/redis/stream.consumer';
-// export * from './infrastructure/redis/stream.producer';
-export * from './infrastructure/redis/upstash.adapter';
+// export * from './infrastructure/redis/messaging/stream.consumer';
+// export * from './infrastructure/redis/messaging/stream.producer';
+export * from './infrastructure/redis/adapters/upstash.adapter';
+export * from './infrastructure/redis/decorators/cache.decorator';
+// export * from './infrastructure/redis/adapters/ioredis.adapter';
+export * from './infrastructure/redis/services/redis.service';

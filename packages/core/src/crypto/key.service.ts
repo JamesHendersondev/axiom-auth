@@ -3,8 +3,8 @@ import { KeyAlgorithm, KeyStatus, KMS_CONFIG } from '@axiom/config';
 import type { KeyRepository, UnitOfWork } from '@axiom/database';
 import { BaseError, logger } from '@axiom/utils';
 import { exportJWK, generateKeyPair, type JWK } from 'jose';
-import { CacheKeys } from '@/infrastructure/redis/keys';
-import type { RedisService } from '@/infrastructure/redis/redis.service';
+import type { RedisService } from '@/infrastructure/redis/services/redis.service';
+import { CacheKeys } from '@/infrastructure/redis/utils/keys';
 
 export class KeyService {
   constructor(

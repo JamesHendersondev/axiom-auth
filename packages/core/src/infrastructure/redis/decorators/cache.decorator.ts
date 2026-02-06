@@ -1,4 +1,4 @@
-import type { RedisService } from '@/infrastructure/redis/redis.service';
+import type { RedisService } from '@/infrastructure/redis/services/redis.service';
 
 export const Cacheable = (ttlSeconds: number, keyPrefix?: string) => {
   const pendingRequests = new Map<string, Promise<unknown>>();

@@ -1,6 +1,6 @@
 /** biome-ignore-all lint/suspicious/noExplicitAny: Required for generic Redis adapter */
 import type { Redis } from '@upstash/redis';
-import type { AxiomRedisAdapter } from './redis.service';
+import type { AxiomRedisAdapter } from '../services/redis.service';
 
 export class UpstashAdapter implements AxiomRedisAdapter {
   constructor(private readonly client: Redis) {}

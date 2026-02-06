@@ -1,9 +1,9 @@
 import { env } from '@axiom/utils';
 import Redis from 'ioredis';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { Cacheable } from '@/infrastructure/redis/cache.decorator';
-import { IoRedisAdapter } from '@/infrastructure/redis/ioredis.adapter';
-import { RedisService } from '@/infrastructure/redis/redis.service';
+import { IoRedisAdapter } from '@/infrastructure/redis/adapters/ioredis.adapter';
+import { Cacheable } from '@/infrastructure/redis/decorators/cache.decorator';
+import { RedisService } from '@/infrastructure/redis/services/redis.service';
 
 let redisClient: Redis;
 let redisService: RedisService;
