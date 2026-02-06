@@ -1,0 +1,44 @@
+import { KeyService } from '@axiom/core';
+import type { KeyRepository } from '@axiom/database';
+import { describe, expect, it, vi } from 'vitest';
+
+const mockRepo = {
+  findActiveKey: vi.fn(),
+  findById: vi.fn(),
+} as unknown as KeyRepository;
+
+const mockRedis = {
+  get: vi.fn(),
+  set: vi.fn(),
+  del: vi.fn(),
+} as any;
+
+describe('KMS Resilience', () => {
+  const service = new KeyService(mockRepo, mockRedis);
+
+  it('should fallback to DB if Redis throws error on GET', async () => {
+    mockRedis.get.mockRejectedValue(new Error('Connection Refused'));
+
+    const mockKey = {
+      id: 'key_1',
+      privateKey: JSON.stringify({
+        kid: 'key_1',
+        kty: 'OKP',
+        crv: 'Ed25519',
+        x: '...',
+        d: '...',
+      }),
+      publicKey: JSON.stringify({
+        kid: 'key_1',
+        kty: 'OKP',
+        crv: 'Ed25519',
+        x: '...',
+      }),
+    };
+    (mockRepo.findActiveKey as any).mockResolvedValue(mockKey);
+
+    const result = await service.getPrivateKey();
+
+    expect(result.kid).toBe('key_1');
+  });
+});

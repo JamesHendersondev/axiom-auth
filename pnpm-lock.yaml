@@ -8,6 +8,12 @@ importers:
 
   .:
     dependencies:
+      '@axiom/core':
+        specifier: workspace:*
+        version: link:packages/core
+      '@axiom/database':
+        specifier: workspace:*
+        version: link:packages/database
       '@axiom/utils':
         specifier: workspace:*
         version: link:packages/utils

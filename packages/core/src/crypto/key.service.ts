@@ -1,7 +1,7 @@
 import { createPrivateKey, createPublicKey, type JsonWebKey, type KeyObject } from 'node:crypto';
 import { KeyAlgorithm, KeyStatus, KMS_CONFIG } from '@axiom/config';
 import type { KeyRepository, UnitOfWork } from '@axiom/database';
-import { BaseError } from '@axiom/utils';
+import { BaseError, logger } from '@axiom/utils';
 import { exportJWK, generateKeyPair, type JWK } from 'jose';
 import { CacheKeys } from '@/infrastructure/redis/keys';
 import type { RedisService } from '@/infrastructure/redis/redis.service';
@@ -37,7 +37,14 @@ export class KeyService {
 
   async getPrivateKey(kid?: string): Promise<{ key: KeyObject; kid: string }> {
     const cacheKey = kid ? CacheKeys.kms.privateKey(kid) : CacheKeys.kms.activePrivateKey();
-    const cached = await this.redis.get(cacheKey);
+
+    let cached: string | null = null;
+
+    try {
+      cached = await this.redis.get(cacheKey);
+    } catch (error) {
+      logger.error(`Redis DB Error ${JSON.stringify(error)}`);
+    }
 
     if (cached) {
       const parsed = JSON.parse(cached) as JWK;
