@@ -10,6 +10,7 @@ let testId: string;
 
 beforeAll(async () => {
   testId = crypto.randomUUID();
+  process.env.TEST_ID = testId;
 
   pgPool = new Pool({
     connectionString: env.DATABASE_URL,

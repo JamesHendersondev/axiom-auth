@@ -47,6 +47,33 @@ export class RedisService {
     return this.adapter.del(finalKey);
   }
 
+  async eval(script: string, keys: string[], args: (string | number)[]) {
+    if (keys.length > 0) {
+      keys[0] = this.getKey(keys[0]);
+    }
+    return this.adapter.eval(script, keys, args);
+  }
+
+  async xadd(key: string, id: string, fields: Record<string, string>) {
+    return this.adapter.xadd(this.getKey(key), id, fields);
+  }
+
+  async xreadgroup(group: string, consumer: string, key: string, id: string) {
+    return this.adapter.xreadgroup(group, consumer, this.getKey(key), id);
+  }
+
+  async xack(key: string, group: string, id: string) {
+    return this.adapter.xack(this.getKey(key), group, id);
+  }
+
+  async xgroupCreate(key: string, group: string) {
+    return this.adapter.xgroupCreate(this.getKey(key), group);
+  }
+
+  async xlen(key: string) {
+    return this.adapter.xlen(this.getKey(key));
+  }
+
   get client() {
     return this.adapter;
   }
