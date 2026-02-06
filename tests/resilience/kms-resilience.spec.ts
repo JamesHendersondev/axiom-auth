@@ -1,3 +1,4 @@
+/** biome-ignore-all lint/security/noSecrets: Mocking */
 import { KeyService } from '@axiom/core';
 import type { KeyRepository } from '@axiom/database';
 import { describe, expect, it, vi } from 'vitest';
@@ -25,16 +26,17 @@ describe('KMS Resilience', () => {
         kid: 'key_1',
         kty: 'OKP',
         crv: 'Ed25519',
-        x: '...',
-        d: '...',
+        x: '11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo',
+        d: 'nWGxne_9WmC6hEr0kuwsxERJxWl7MmkZcDusAxyuf2A',
       }),
       publicKey: JSON.stringify({
         kid: 'key_1',
         kty: 'OKP',
         crv: 'Ed25519',
-        x: '...',
+        x: '11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo',
       }),
     };
+
     (mockRepo.findActiveKey as any).mockResolvedValue(mockKey);
 
     const result = await service.getPrivateKey();

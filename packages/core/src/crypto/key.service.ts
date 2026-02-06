@@ -63,6 +63,7 @@ export class KeyService {
     await this.redis.set(cacheKey, record.privateKey, KMS_CONFIG.CACHE_TTL.PRIVATE_KEY);
 
     const jwk = JSON.parse(record.privateKey) as JWK;
+
     return {
       key: createPrivateKey({ key: jwk as JsonWebKey, format: 'jwk' }),
       kid: record.id,
