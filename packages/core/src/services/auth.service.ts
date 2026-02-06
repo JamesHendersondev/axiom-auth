@@ -1,5 +1,6 @@
-import type { identities, UnitOfWork, users } from '@axiom/database';
+import { identities, type UnitOfWork, type users } from '@axiom/database';
 import { ApiError } from '@axiom/utils';
+import { eq } from 'drizzle-orm';
 import type { TokenService } from '@/crypto/token.service';
 import type { PasswordService } from '@/security/password.service';
 
@@ -67,6 +68,11 @@ export class AuthService {
         email: user.email,
         role: user.role,
       });
+
+      await scope.db
+        .update(identities)
+        .set({ lastSignInAt: new Date() })
+        .where(eq(identities.id, identityEntry.id));
 
       return { user, accessToken };
     });
