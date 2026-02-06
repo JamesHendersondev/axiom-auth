@@ -8,8 +8,11 @@ import { loggerMiddleware } from '@/middleware/logger';
 import { rateLimiter } from '@/middleware/rate-limiter';
 import jwks from '@/routes/.well-known/jwks.json';
 import type { HonoContext } from '@/types';
+import registerRoute from './routes/auth/login.routes';
+import loginRoute from './routes/auth/register.routes';
 
 const app = new Hono<HonoContext>();
+const basePath = '/v1';
 
 app.use('*', requestId());
 app.use('*', secureHeaders());
@@ -30,12 +33,19 @@ app.use('*', async (c, next) => {
 
 app.use('*', loggerMiddleware);
 
-app.use('/v1/*', rateLimiter);
+app.use(`${basePath}/*`, rateLimiter);
 
 app.onError(globalErrorHandler);
 
 app.route('/', jwks);
 
-app.get('/v1/health', (c) => c.json({ status: 'ok', env: c.env.APP_ENV }));
+// Auth Routes:
+
+app.route(`${basePath}/`, registerRoute);
+app.route(`${basePath}/`, loginRoute);
+
+app.route(`${basePath}`, app);
+
+app.get(`${basePath}/health`, (c) => c.json({ status: 'ok', env: c.env.APP_ENV }));
 
 export default app;
