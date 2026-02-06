@@ -1,4 +1,5 @@
 import { env, loadEnv, logger } from '@axiom/utils';
+import Redis from 'ioredis';
 import { Client } from 'pg';
 
 loadEnv({ env: 'test' });
@@ -19,14 +20,32 @@ const setup = async () => {
   }
 
   const client = new Client({ connectionString: dbUrl });
+  const redis = new Redis(redisUrl);
+
   try {
     await client.connect();
     await client.query('SELECT 1');
+    await redis.ping();
+    logger.info('✅ Connected to Test Database and Redis.');
+
+    await client.query(`
+      DO $$ DECLARE
+        r RECORD;
+      BEGIN
+        FOR r IN (SELECT tablename FROM pg_tables WHERE schemaname = 'public') LOOP
+          EXECUTE 'TRUNCATE TABLE ' || quote_ident(r.tablename) || ' CASCADE';
+        END LOOP;
+      END $$;
+    `);
+
+    await redis.flushall();
+    logger.info('🧹 Database tables truncated and Redis flushed.');
+
     await client.end();
-    logger.info('✅ Connected to Test Database.');
+    await redis.quit();
   } catch (error) {
-    logger.error('❌ Could not connect to Test Database.');
-    logger.error('   Ensure your .env.test is correct and Postgres is running.');
+    logger.error('❌ Could not set up Test Database or Redis.');
+    logger.error('   Ensure your .env.test is correct and Postgres/Redis are running.');
     throw error;
   }
 };

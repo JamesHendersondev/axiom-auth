@@ -18,18 +18,33 @@ export interface AxiomRedisAdapter {
 }
 
 export class RedisService {
-  constructor(private readonly adapter: AxiomRedisAdapter) {
-    logger.debug(`[Redis] Service initialized via adapter.`);
+  private readonly prefix?: string;
+
+  constructor(
+    private readonly adapter: AxiomRedisAdapter,
+    prefix?: string,
+  ) {
+    this.prefix = prefix;
+    logger.debug(`[Redis] Service initialized via adapter. Prefix: ${this.prefix || 'none'}`);
+  }
+
+  private getKey(key: string) {
+    return this.prefix ? `${this.prefix}:${key}` : key;
   }
 
   async get(key: string) {
-    return this.adapter.get(key);
+    const finalKey = this.getKey(key);
+    return this.adapter.get(finalKey);
   }
+
   async set(key: string, value: string, ttl?: number) {
-    return this.adapter.set(key, value, ttl);
+    const finalKey = this.getKey(key);
+    return this.adapter.set(finalKey, value, ttl);
   }
+
   async del(key: string) {
-    return this.adapter.del(key);
+    const finalKey = this.getKey(key);
+    return this.adapter.del(finalKey);
   }
 
   get client() {

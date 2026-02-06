@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { env, logger } from '@axiom/utils';
 import Redis from 'ioredis';
 import { Pool } from 'pg';
@@ -5,8 +6,11 @@ import { afterAll, beforeAll } from 'vitest';
 
 let pgPool: Pool;
 let redis: Redis;
+let testId: string;
 
 beforeAll(async () => {
+  testId = crypto.randomUUID();
+
   pgPool = new Pool({
     connectionString: env.DATABASE_URL,
   });
@@ -16,21 +20,7 @@ beforeAll(async () => {
   await pgPool.query('SELECT 1');
   await redis.ping();
 
-  logger.info('Database connections established');
-});
-
-beforeAll(async () => {
-  await pgPool.query(`
-    DO $$ DECLARE
-      r RECORD;
-    BEGIN
-      FOR r IN (SELECT tablename FROM pg_tables WHERE schemaname = 'public') LOOP
-        EXECUTE 'TRUNCATE TABLE ' || quote_ident(r.tablename) || ' CASCADE';
-      END LOOP;
-    END $$;
-  `);
-
-  await redis.flushall();
+  logger.info(`Database connections established. Test ID: ${testId}`);
 });
 
 afterAll(async () => {
@@ -44,3 +34,5 @@ afterAll(async () => {
 
   logger.info('Database connections closed');
 });
+
+export { pgPool, redis, testId };
