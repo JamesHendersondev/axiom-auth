@@ -109,3 +109,45 @@ paths:
                 $ref: '#/components/schemas/Error'
         '409':
           description: Conflict (User already exists in this tenant)
+
+  /login:
+    post:
+      summary: Authenticate a user
+      description: Verifies credentials and returns an Access Token.
+      parameters:
+        - in: header
+          name: X-Tenant-Id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - password
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '401':
+          description: Unauthorized (Invalid credentials)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Too Many Requests (Rate Limit Exceeded)
