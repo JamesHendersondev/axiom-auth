@@ -1,8 +1,12 @@
-import { createPrivateKey, createPublicKey, type JsonWebKey, type KeyObject } from 'node:crypto';
+import { createPrivateKey, createPublicKey, type KeyObject } from 'node:crypto';
+import { KeyAlgorithm, KeyStatus, KMS_CONFIG } from '@axiom/config';
 import type { KeyRepository, UnitOfWork } from '@axiom/database';
-import { BaseError } from '@axiom/utils';
+import { BaseError, logger } from '@axiom/utils';
 import { exportJWK, generateKeyPair, type JWK } from 'jose';
-import type { RedisService } from '../infrastructure/redis/redis.service';
+import type { RedisService } from '../infrastructure/redis/services/redis.service';
+import { CacheKeys } from '../infrastructure/redis/utils/keys';
+
+type JwkCompat = JWK & { [key: string]: unknown };
 
 export class KeyService {
   constructor(
@@ -10,8 +14,10 @@ export class KeyService {
     private readonly redis: RedisService,
   ) {}
 
-  async generateKey(status: 'active' | 'standby' | 'retired' = 'active'): Promise<void> {
-    const { privateKey, publicKey } = await generateKeyPair('EdDSA', {
+  async generateKey(
+    status: 'active' | 'standby' | 'retired' = KeyStatus.ACTIVE,
+  ): Promise<{ kid: string }> {
+    const { privateKey, publicKey } = await generateKeyPair(KeyAlgorithm.EdDSA, {
       extractable: true,
     });
     const kid = crypto.randomUUID();
@@ -22,25 +28,31 @@ export class KeyService {
     privateJwk.kid = kid;
     publicJwk.kid = kid;
 
-    await this.repo.create({
+    return await this.repo.create({
       id: kid,
       publicKey: JSON.stringify(publicJwk),
       privateKey: JSON.stringify(privateJwk),
-      algorithm: 'EdDSA',
+      algorithm: KeyAlgorithm.EdDSA,
       status,
-
       createdAt: new Date(),
     });
   }
 
   async getPrivateKey(kid?: string): Promise<{ key: KeyObject; kid: string }> {
-    const cacheKey = kid ? `key:private:${kid}` : 'key:private:active';
-    const cached = await this.redis.get(cacheKey);
+    const cacheKey = kid ? CacheKeys.kms.privateKey(kid) : CacheKeys.kms.activePrivateKey();
+
+    let cached: string | null = null;
+
+    try {
+      cached = await this.redis.get(cacheKey);
+    } catch (error) {
+      logger.error({ err: error }, 'Redis Cache Fetch Failed');
+    }
 
     if (cached) {
       const parsed = JSON.parse(cached) as JWK;
       return {
-        key: createPrivateKey({ key: parsed as JsonWebKey, format: 'jwk' }),
+        key: createPrivateKey({ key: parsed as JwkCompat, format: 'jwk' }),
         kid: parsed.kid as string,
       };
     }
@@ -51,23 +63,24 @@ export class KeyService {
       throw new BaseError(`KeyService: No key found (${kid || 'active'})`);
     }
 
-    await this.redis.set(cacheKey, record.privateKey, 3600);
+    await this.redis.set(cacheKey, record.privateKey, KMS_CONFIG.CACHE_TTL.PRIVATE_KEY);
 
     const jwk = JSON.parse(record.privateKey) as JWK;
+
     return {
-      key: createPrivateKey({ key: jwk as JsonWebKey, format: 'jwk' }),
+      key: createPrivateKey({ key: jwk as JwkCompat, format: 'jwk' }),
       kid: record.id,
     };
   }
 
   async getPublicKey(kid: string): Promise<KeyObject> {
-    const cacheKey = `key:public:${kid}`;
+    const cacheKey = CacheKeys.kms.publicKey(kid);
 
     const cached = await this.redis.get(cacheKey);
 
     if (cached) {
       return createPublicKey({
-        key: JSON.parse(cached) as JsonWebKey,
+        key: JSON.parse(cached) as JwkCompat,
         format: 'jwk',
       });
     }
@@ -75,39 +88,37 @@ export class KeyService {
     const record = await this.repo.findById(kid);
     if (!record) throw new BaseError('Public key not found');
 
-    await this.redis.set(cacheKey, record.publicKey, 86400);
+    await this.redis.set(cacheKey, record.publicKey, KMS_CONFIG.CACHE_TTL.PUBLIC_KEY);
     return createPublicKey({
-      key: JSON.parse(record.publicKey) as JsonWebKey,
+      key: JSON.parse(record.publicKey) as JwkCompat,
       format: 'jwk',
     });
   }
 
   async getJwks() {
-    const cacheKey = 'keys:jwks';
+    const cacheKey = CacheKeys.kms.jwks();
     const cached = await this.redis.get(cacheKey);
     if (cached) return JSON.parse(cached);
 
     const publicKeys = await this.repo.findAllPublicKeys();
     const jwks = { keys: publicKeys.map((pk) => JSON.parse(pk)) };
 
-    await this.redis.set(cacheKey, JSON.stringify(jwks), 3600);
+    await this.redis.set(cacheKey, JSON.stringify(jwks), KMS_CONFIG.CACHE_TTL.JWKS);
     return jwks;
   }
 
-  async rotateKeys() {
-    const activeKey = await this.repo.findActiveKey();
+  async rotateKeys(recordKey?: string): Promise<{ kid: string } | undefined | boolean> {
+    const activeKey = await this.repo.findActiveKey(recordKey);
     if (!activeKey) {
-      await this.generateKey('active');
+      await this.generateKey(KeyStatus.ACTIVE);
       return;
     }
 
-    const rotationIntervalDays = 30;
-
     const diffDays = (Date.now() - new Date(activeKey.createdAt).getTime()) / (1000 * 60 * 60 * 24);
 
-    if (diffDays < rotationIntervalDays) return false;
+    if (diffDays < KMS_CONFIG.ROTATION_INTERVAL_DAYS) return false;
 
-    const { privateKey, publicKey } = await generateKeyPair('EdDSA', {
+    const { privateKey, publicKey } = await generateKeyPair(KeyAlgorithm.EdDSA, {
       extractable: true,
     });
     const kid = crypto.randomUUID();
@@ -118,19 +129,21 @@ export class KeyService {
     privateJwk.kid = kid;
     publicJwk.kid = kid;
 
-    await (this.repo as KeyRepository & { unitOfWork: UnitOfWork }).rotateKey(
+    const newKey = await (this.repo as KeyRepository & { unitOfWork: UnitOfWork }).rotateKey(
       {
         id: kid,
         publicKey: JSON.stringify(publicJwk),
         privateKey: JSON.stringify(privateJwk),
-        algorithm: 'EdDSA',
+        algorithm: KeyAlgorithm.EdDSA,
         status: 'active',
         createdAt: new Date(),
       },
       activeKey.id,
     );
 
-    await this.redis.del('key:private:active');
-    await this.redis.del('keys:jwks');
+    await this.redis.del(CacheKeys.kms.activePrivateKey());
+    await this.redis.del(CacheKeys.kms.jwks());
+
+    return { kid: newKey.id };
   }
 }

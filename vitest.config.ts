@@ -7,6 +7,7 @@ export default defineConfig({
   plugins: [tsconfigPaths()],
   test: {
     pool: 'threads',
+    fileParallelism: true,
     globalSetup: './tests/global-setup.ts',
     setupFiles: ['./tests/setup-file.ts'],
 

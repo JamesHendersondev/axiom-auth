@@ -13,8 +13,10 @@ export class KeyRepository {
     protected readonly unitOfWork?: UnitOfWork,
   ) {}
 
-  async create(data: typeof keys.$inferInsert): Promise<void> {
-    await this.db.insert(keys).values(data);
+  async create(data: typeof keys.$inferInsert): Promise<{ kid: string }> {
+    const [{ id }] = await this.db.insert(keys).values(data).returning({ id: keys.id });
+
+    return { kid: id };
   }
 
   async findById(id: string): Promise<KeyRecord | undefined> {
@@ -32,7 +34,14 @@ export class KeyRepository {
     return result[0];
   }
 
-  async findActiveKey(): Promise<KeyRecord | undefined> {
+  async findActiveKey(recordKey?: string): Promise<KeyRecord | undefined> {
+    if (recordKey) {
+      const result = await this.db
+        .select()
+        .from(keys)
+        .where(and(eq(keys.status, 'active'), eq(keys.id, recordKey)));
+      return result[0];
+    }
     const result = await this.db
       .select()
       .from(keys)

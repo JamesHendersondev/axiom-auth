@@ -31,7 +31,6 @@ export const globalErrorHandler = async (err: unknown, c: Context<HonoContext>) 
 
   return c.json(
     {
-      // biome-ignore lint/security/noSecrets: traceId is not a secret, it's a request correlation ID
       error: err instanceof Error ? err.name : 'InternalServerError',
       message: err instanceof Error ? err.message : 'An unexpected error occurred',
       traceId,

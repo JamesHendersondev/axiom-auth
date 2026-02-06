@@ -12,8 +12,9 @@ export class TokenService {
   async signAccessToken(
     payload: Record<string, unknown>,
     options?: { expiresIn?: string },
+    _kid?: string,
   ): Promise<string> {
-    const { key, kid } = await this.keyService.getPrivateKey();
+    const { key, kid } = await this.keyService.getPrivateKey(_kid);
 
     const token = await V4.sign(payload, key as never, {
       expiresIn: options?.expiresIn ?? '15m',

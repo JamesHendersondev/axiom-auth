@@ -1,5 +1,5 @@
 /** biome-ignore-all lint/security/noSecrets: These are not Secrets */
-import type { RedisService } from '@/infrastructure/redis/redis.service';
+import type { RedisService } from '../services/redis.service';
 
 export class StreamProducer {
   constructor(private readonly redisService: RedisService) {}
@@ -27,14 +27,10 @@ export class StreamProducer {
     }
 
     try {
-      const messageId = await this.redisService.client.xadd(
-        streamKey,
-        '*',
-        'name',
-        eventName,
-        'data',
-        serializedData,
-      );
+      const messageId = await this.redisService.client.xadd(streamKey, '*', {
+        name: eventName,
+        data: serializedData,
+      });
 
       if (!messageId) {
         throw new Error('Redis xadd returned null');

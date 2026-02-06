@@ -1,16 +1,17 @@
 import { env } from '@axiom/utils';
 import Redis from 'ioredis';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { RedisService } from '@/infrastructure/redis/redis.service';
-import { StreamConsumer } from '@/infrastructure/redis/stream.consumer';
-import { StreamProducer } from '@/infrastructure/redis/stream.producer';
+import { IoRedisAdapter } from '../adapters/ioredis.adapter';
+import { StreamConsumer } from '../messaging/stream.consumer';
+import { StreamProducer } from '../messaging/stream.producer';
+import { RedisService } from '../services/redis.service';
 
 let redisClient: Redis;
 let redisService: RedisService;
 
 beforeAll(() => {
   redisClient = new Redis(env.REDIS_URL);
-  redisService = new RedisService(env.REDIS_URL, redisClient);
+  redisService = new RedisService(new IoRedisAdapter(redisClient));
 });
 
 afterAll(async () => {

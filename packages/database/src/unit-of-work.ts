@@ -1,6 +1,6 @@
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
-import type * as schema from '@/schema';
-import { TenantScope } from '@/tenant-access';
+import type * as schema from './schema';
+import { TenantScope } from './tenant-access';
 
 export class UnitOfWork {
   private db: PostgresJsDatabase<typeof schema>;
@@ -12,12 +12,23 @@ export class UnitOfWork {
   }
 
   async execute<T>(callback: (scope: TenantScope) => Promise<T>): Promise<T> {
-    return await this.db.transaction(async (tx) => {
+    let usedScope: TenantScope | undefined;
+
+    const result = await this.db.transaction(async (tx) => {
       const scope = new TenantScope(tx, this.tenantId);
 
-      const result = await callback(scope);
+      usedScope = scope;
 
-      return result;
+      return await callback(scope);
     });
+
+    if (usedScope) {
+      const hooks = usedScope.getHooks();
+      if (hooks.length > 0) {
+        await Promise.allSettled(hooks.map((hook: () => Promise<void>) => hook()));
+      }
+    }
+
+    return result;
   }
 }

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import type { RedisService } from '@/infrastructure/redis/redis.service';
-import { SLIDING_WINDOW_LUA } from '@/infrastructure/redis/scripts';
+import type { RedisService } from '../services/redis.service';
+import { SLIDING_WINDOW_LUA } from '../utils/scripts';
 
 export class RateLimitService {
   readonly redisService: RedisService;
@@ -15,12 +15,8 @@ export class RateLimitService {
 
     const result = await this.redisService.client.eval(
       SLIDING_WINDOW_LUA,
-      1,
-      key,
-      limit.toString(),
-      windowMs.toString(),
-      now.toString(),
-      memberId,
+      [key],
+      [limit.toString(), windowMs.toString(), now.toString(), memberId],
     );
 
     return result === 1;
