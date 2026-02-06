@@ -6,9 +6,9 @@ import { drizzle } from 'drizzle-orm/postgres-js';
 import Redis from 'ioredis';
 import postgres from 'postgres';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CacheKeys } from '@/infrastructure/redis/utils/keys';
 import { IoRedisAdapter } from '../infrastructure/redis/adapters/ioredis.adapter';
 import { RedisService } from '../infrastructure/redis/services/redis.service';
+import { CacheKeys } from '../infrastructure/redis/utils/keys';
 import { KeyService } from './key.service';
 import { TokenService } from './token.service';
 
@@ -27,8 +27,6 @@ describe('Crypto testing', async () => {
 
   beforeEach(async () => {
     vi.useRealTimers();
-    await db.delete(schema.keys);
-    await redisClient.flushdb();
   });
 
   afterAll(async () => {
@@ -38,7 +36,7 @@ describe('Crypto testing', async () => {
 
   it('The Happy Path (Sign & Verify)', async () => {
     const payload = { userId: 'user_123', role: 'admin' };
-    await keyService.generateKey('active');
+    await keyService.generateKey(KeyStatus.ACTIVE);
     const token = await tokenService.signAccessToken(payload);
     expect(token).toBeDefined();
     const verified = await tokenService.verifyToken(token);
@@ -50,7 +48,7 @@ describe('Crypto testing', async () => {
     const startTime = new Date('2026-01-01T10:00:00Z');
     vi.setSystemTime(startTime);
 
-    await keyService.generateKey('active');
+    await keyService.generateKey(KeyStatus.ACTIVE);
 
     const aliceToken = await tokenService.signAccessToken(
       { userId: 'alice' },
@@ -58,7 +56,6 @@ describe('Crypto testing', async () => {
     );
 
     vi.advanceTimersByTime(40 * 24 * 60 * 60 * 1000);
-
     await keyService.rotateKeys();
 
     const verified = await tokenService.verifyToken(aliceToken);
@@ -70,27 +67,43 @@ describe('Crypto testing', async () => {
   it('The Retirement (Security Enforcement)', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     const startTime = new Date('2026-01-01T10:00:00Z');
+
     vi.setSystemTime(startTime);
 
-    await keyService.generateKey(KeyStatus.ACTIVE);
+    const keyA = await keyService.generateKey(KeyStatus.ACTIVE);
 
     const aliceToken = await tokenService.signAccessToken(
       { userId: 'alice' },
       { expiresIn: '100d' },
+      keyA.kid,
     );
 
     const parts = aliceToken.split('.');
+
     const footerRaw = Buffer.from(parts[3], 'base64url').toString();
+
     const { kid } = JSON.parse(footerRaw);
 
     vi.advanceTimersByTime(40 * 24 * 60 * 60 * 1000);
-    await keyService.rotateKeys();
+
+    const keyB = await keyService.rotateKeys(keyA.kid);
+    new Date();
+
+    if (!keyB || typeof keyB === 'boolean') {
+      throw new Error('KeyB is not generated');
+    }
 
     const verified = await tokenService.verifyToken(aliceToken);
+
     expect(verified.userId).toBe('alice');
 
     vi.advanceTimersByTime(40 * 24 * 60 * 60 * 1000);
-    await keyService.rotateKeys();
+
+    const keyC = await keyService.rotateKeys(keyB.kid);
+
+    if (!keyC || typeof keyC === 'boolean') {
+      throw new Error('keyC is not generated');
+    }
 
     await redisService.del(CacheKeys.kms.publicKey(kid));
     await redisService.del(CacheKeys.kms.jwks());

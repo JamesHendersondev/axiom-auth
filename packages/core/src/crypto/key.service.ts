@@ -14,7 +14,9 @@ export class KeyService {
     private readonly redis: RedisService,
   ) {}
 
-  async generateKey(status: 'active' | 'standby' | 'retired' = KeyStatus.ACTIVE): Promise<void> {
+  async generateKey(
+    status: 'active' | 'standby' | 'retired' = KeyStatus.ACTIVE,
+  ): Promise<{ kid: string }> {
     const { privateKey, publicKey } = await generateKeyPair(KeyAlgorithm.EdDSA, {
       extractable: true,
     });
@@ -26,13 +28,12 @@ export class KeyService {
     privateJwk.kid = kid;
     publicJwk.kid = kid;
 
-    await this.repo.create({
+    return await this.repo.create({
       id: kid,
       publicKey: JSON.stringify(publicJwk),
       privateKey: JSON.stringify(privateJwk),
       algorithm: KeyAlgorithm.EdDSA,
       status,
-
       createdAt: new Date(),
     });
   }
@@ -106,8 +107,8 @@ export class KeyService {
     return jwks;
   }
 
-  async rotateKeys() {
-    const activeKey = await this.repo.findActiveKey();
+  async rotateKeys(recordKey?: string): Promise<{ kid: string } | undefined | boolean> {
+    const activeKey = await this.repo.findActiveKey(recordKey);
     if (!activeKey) {
       await this.generateKey(KeyStatus.ACTIVE);
       return;
@@ -128,7 +129,7 @@ export class KeyService {
     privateJwk.kid = kid;
     publicJwk.kid = kid;
 
-    await (this.repo as KeyRepository & { unitOfWork: UnitOfWork }).rotateKey(
+    const newKey = await (this.repo as KeyRepository & { unitOfWork: UnitOfWork }).rotateKey(
       {
         id: kid,
         publicKey: JSON.stringify(publicJwk),
@@ -142,5 +143,7 @@ export class KeyService {
 
     await this.redis.del(CacheKeys.kms.activePrivateKey());
     await this.redis.del(CacheKeys.kms.jwks());
+
+    return { kid: newKey.id };
   }
 }
