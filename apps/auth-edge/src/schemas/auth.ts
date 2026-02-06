@@ -1,32 +1,35 @@
 import * as v from 'valibot';
 
-export const RegisterSchema = {
-  email: v.pipe(
-    v.string(),
-    v.nonEmpty('Please enter your email.'),
-    v.email('The email is badly formatted.'),
-    v.maxLength(30, 'Your email is too long.'),
-  ),
-  password: v.pipe(
-    v.string(),
-    v.nonEmpty('Password Is required'),
-    v.minLength(6, 'Password must be At Least 8 character'),
-    v.maxLength(100, 'Password must be maximum 100 character'),
-  ),
-  name: v.pipe(v.string(), v.maxLength(100, 'name must not Extent 100 Chars')),
-};
+const Email = v.pipe(
+  v.string(),
+  v.nonEmpty('Email is required.'),
+  v.email('Please enter a valid email address.'),
+  v.maxLength(100, 'Email must be at most 100 characters.'),
+);
 
-export const LoginSchema = {
-  email: v.pipe(
-    v.string(),
-    v.nonEmpty('Please enter your email.'),
-    v.email('The email is badly formatted.'),
-    v.maxLength(30, 'Your email is too long.'),
-  ),
-  password: v.pipe(
-    v.string(),
-    v.nonEmpty('Password Is required'),
-    v.minLength(6, 'Password must be At Least 8 character'),
-    v.maxLength(100, 'Password must be maximum 100 character'),
-  ),
-};
+const Password = v.pipe(
+  v.string(),
+  v.nonEmpty('Password is required.'),
+  v.minLength(8, 'Password must be at least 8 characters.'),
+  v.maxLength(100, 'Password must be at most 100 characters.'),
+);
+
+const Name = v.pipe(v.string(), v.maxLength(100, 'Name must be at most 100 characters.'));
+
+// Schema
+
+export const LoginSchema = v.object({
+  email: Email,
+  password: Password,
+});
+
+export const RegisterSchema = v.object({
+  name: v.optional(Name),
+  email: Email,
+  password: Password,
+});
+
+// types
+
+export type RegisterType = v.InferInput<typeof RegisterSchema>;
+export type LoginType = v.InferInput<typeof LoginSchema>;
