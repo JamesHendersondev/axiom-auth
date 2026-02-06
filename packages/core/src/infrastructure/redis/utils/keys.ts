@@ -22,7 +22,7 @@ export const CacheKeys = {
     },
   },
   rateLimit: {
-    session: (ip: string) => {
+    ip: (ip: string) => {
       return `auth:ratelimit:${ip}`;
     },
   },

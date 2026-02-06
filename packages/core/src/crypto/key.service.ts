@@ -12,7 +12,7 @@ export class KeyService {
     private readonly redis: RedisService,
   ) {}
 
-  async generateKey(status: 'active' | 'standby' | 'retired' = 'active'): Promise<void> {
+  async generateKey(status: 'active' | 'standby' | 'retired' = KeyStatus.ACTIVE): Promise<void> {
     const { privateKey, publicKey } = await generateKeyPair(KeyAlgorithm.EdDSA, {
       extractable: true,
     });
