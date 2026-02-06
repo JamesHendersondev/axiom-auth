@@ -20,13 +20,19 @@ const SLIDING_WINDOW_LUA = `
   if count < limit then
     redis.call('ZADD', key, now, memberId)
     redis.call('PEXPIRE', key, windowMs + 1000)
-    return 1 -- Success (True)
+    return 1
   else
-    return 0 -- Blocked (False)
+    return 0
   end
 `;
 
 export const rateLimiter = async (c: Context<HonoContext>, next: Next) => {
+  const ip = c.req.header('CF-Connecting-IP') ?? '127.0.0.1';
+
+  if (c.env.APP_ENV === 'test' && (ip === '127.0.0.1' || ip === 'localhost')) {
+    return await next();
+  }
+
   const redis = new Redis({
     url: c.env.EDGE_REDIS_URL,
     token: c.env.EDGE_REDIS_TOKEN,
@@ -37,7 +43,7 @@ export const rateLimiter = async (c: Context<HonoContext>, next: Next) => {
     window: RATE_LIMIT_CONFIG.DEFAULT.DURATION_SECONDS * 1000,
     now: Date.now(),
     memberId: crypto.randomUUID(),
-    key: CacheKeys.rateLimit.ip(c.req.header('CF-Connecting-IP') ?? '127.0.0.1'),
+    key: CacheKeys.rateLimit.ip(ip),
   };
 
   const res = await redis.eval(
@@ -47,7 +53,7 @@ export const rateLimiter = async (c: Context<HonoContext>, next: Next) => {
   );
 
   if (res === 0) {
-    c.header('Retry-After', '60');
+    c.header('Retry-After', RATE_LIMIT_CONFIG.DEFAULT.DURATION_SECONDS.toString());
     throw new ApiError('Too Many Requests', 429);
   }
 

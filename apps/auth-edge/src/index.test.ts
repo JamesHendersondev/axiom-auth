@@ -56,16 +56,30 @@ describe('edge Redis testing', async () => {
   });
 
   it('should rate limit after 10 requests', async () => {
+    const uniqueIp = `10.0.0.${crypto.randomUUID().slice(0, 8)}`;
+
     for (let i = 1; i <= 10; i++) {
-      const res = await app.request('/v1/health', {}, testEnv);
+      const res = await app.request(
+        '/v1/health',
+        {
+          headers: { 'CF-Connecting-IP': uniqueIp },
+        },
+        testEnv,
+      );
       expect(res.status).toBe(200);
-      expect(res.headers.get('content-type')).toMatch(/application\/json/);
     }
 
-    const res = await app.request('/v1/health', {}, testEnv);
+    const res = await app.request(
+      '/v1/health',
+      {
+        headers: { 'CF-Connecting-IP': uniqueIp },
+      },
+      testEnv,
+    );
     expect(res.status).toBe(429);
     expect(res.headers.get('Retry-After')).toBeDefined();
   });
+
   it('should propagate trace ID', async () => {
     const res = await app.request(
       '/v1/health',

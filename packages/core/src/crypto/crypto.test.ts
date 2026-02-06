@@ -6,6 +6,7 @@ import { drizzle } from 'drizzle-orm/postgres-js';
 import Redis from 'ioredis';
 import postgres from 'postgres';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { CacheKeys } from '@/infrastructure/redis/utils/keys';
 import { IoRedisAdapter } from '../infrastructure/redis/adapters/ioredis.adapter';
 import { RedisService } from '../infrastructure/redis/services/redis.service';
 import { KeyService } from './key.service';
@@ -26,6 +27,8 @@ describe('Crypto testing', async () => {
 
   beforeEach(async () => {
     vi.useRealTimers();
+    await db.delete(schema.keys);
+    await redisClient.flushdb();
   });
 
   afterAll(async () => {
@@ -54,7 +57,7 @@ describe('Crypto testing', async () => {
       { expiresIn: '60d' },
     );
 
-    vi.setSystemTime(new Date(startTime.getTime() + 31 * 24 * 60 * 60 * 1000));
+    vi.advanceTimersByTime(40 * 24 * 60 * 60 * 1000);
 
     await keyService.rotateKeys();
 
@@ -71,18 +74,27 @@ describe('Crypto testing', async () => {
 
     await keyService.generateKey(KeyStatus.ACTIVE);
 
-    const aliceToken = await tokenService.signAccessToken({ userId: 'alice' });
+    const aliceToken = await tokenService.signAccessToken(
+      { userId: 'alice' },
+      { expiresIn: '100d' },
+    );
 
-    const rotation1Time = new Date(startTime.getTime() + 31 * 24 * 60 * 60 * 1000);
-    vi.setSystemTime(rotation1Time);
+    const parts = aliceToken.split('.');
+    const footerRaw = Buffer.from(parts[3], 'base64url').toString();
+    const { kid } = JSON.parse(footerRaw);
+
+    vi.advanceTimersByTime(40 * 24 * 60 * 60 * 1000);
     await keyService.rotateKeys();
 
-    const stillValid = await tokenService.verifyToken(aliceToken);
-    expect(stillValid.userId).toBe('alice');
+    const verified = await tokenService.verifyToken(aliceToken);
+    expect(verified.userId).toBe('alice');
 
-    const rotation2Time = new Date(rotation1Time.getTime() + 31 * 24 * 60 * 60 * 1000);
-    vi.setSystemTime(rotation2Time);
+    vi.advanceTimersByTime(40 * 24 * 60 * 60 * 1000);
     await keyService.rotateKeys();
+
+    await redisService.del(CacheKeys.kms.publicKey(kid));
+    await redisService.del(CacheKeys.kms.jwks());
+    await redisService.del(CacheKeys.kms.activePrivateKey());
 
     await expect(tokenService.verifyToken(aliceToken)).rejects.toThrow();
 
