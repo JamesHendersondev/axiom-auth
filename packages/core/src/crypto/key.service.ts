@@ -1,5 +1,5 @@
 import { createPrivateKey, createPublicKey, type JsonWebKey, type KeyObject } from 'node:crypto';
-import { KeyAlgorithm, KeyStatus } from '@axiom/config';
+import { KeyAlgorithm, KeyStatus, KMS_CONFIG } from '@axiom/config';
 import type { KeyRepository, UnitOfWork } from '@axiom/database';
 import { BaseError } from '@axiom/utils';
 import { exportJWK, generateKeyPair, type JWK } from 'jose';
@@ -53,7 +53,7 @@ export class KeyService {
       throw new BaseError(`KeyService: No key found (${kid || 'active'})`);
     }
 
-    await this.redis.set(cacheKey, record.privateKey, 3600);
+    await this.redis.set(cacheKey, record.privateKey, KMS_CONFIG.CACHE_TTL.PRIVATE_KEY);
 
     const jwk = JSON.parse(record.privateKey) as JWK;
     return {
@@ -77,7 +77,7 @@ export class KeyService {
     const record = await this.repo.findById(kid);
     if (!record) throw new BaseError('Public key not found');
 
-    await this.redis.set(cacheKey, record.publicKey, 86400);
+    await this.redis.set(cacheKey, record.publicKey, KMS_CONFIG.CACHE_TTL.PUBLIC_KEY);
     return createPublicKey({
       key: JSON.parse(record.publicKey) as JsonWebKey,
       format: 'jwk',
@@ -92,7 +92,7 @@ export class KeyService {
     const publicKeys = await this.repo.findAllPublicKeys();
     const jwks = { keys: publicKeys.map((pk) => JSON.parse(pk)) };
 
-    await this.redis.set(cacheKey, JSON.stringify(jwks), 3600);
+    await this.redis.set(cacheKey, JSON.stringify(jwks), KMS_CONFIG.CACHE_TTL.JWKS);
     return jwks;
   }
 
@@ -103,11 +103,9 @@ export class KeyService {
       return;
     }
 
-    const rotationIntervalDays = 30;
-
     const diffDays = (Date.now() - new Date(activeKey.createdAt).getTime()) / (1000 * 60 * 60 * 24);
 
-    if (diffDays < rotationIntervalDays) return false;
+    if (diffDays < KMS_CONFIG.ROTATION_INTERVAL_DAYS) return false;
 
     const { privateKey, publicKey } = await generateKeyPair(KeyAlgorithm.EdDSA, {
       extractable: true,
