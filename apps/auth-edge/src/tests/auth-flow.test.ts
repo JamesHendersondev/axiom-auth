@@ -140,4 +140,30 @@ describe('Authentication Flow Integration', () => {
     // @ts-expect-error
     expect(body.user.id).toBe(userA.id);
   });
+
+  it('should reject invalid email formats', async () => {
+    const tenant = await createTestTenant('Validation Corp', `val-${crypto.randomUUID()}`);
+
+    const res = await app.request(
+      '/v1/register',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Tenant-Id': tenant.id,
+        },
+        body: JSON.stringify({
+          email: 'not-an-email',
+          password: 'password123',
+        }),
+      },
+      testEnv,
+    );
+
+    expect(res.status).toBe(400);
+    const body = await res.json();
+
+    // @ts-expect-error
+    expect(body.error).toBe('ApiError');
+  });
 });
