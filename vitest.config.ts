@@ -6,7 +6,9 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   plugins: [tsconfigPaths()],
   test: {
-    pool: 'threads',
+    pool: 'forks',
+    fileParallelism: false,
+    maxConcurrency: 1,
     globalSetup: './tests/global-setup.ts',
     setupFiles: ['./tests/setup-file.ts'],
 

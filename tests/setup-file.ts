@@ -1,7 +1,7 @@
 import { env, logger } from '@axiom/utils';
 import Redis from 'ioredis';
 import { Pool } from 'pg';
-import { afterAll, beforeAll, beforeEach } from 'vitest';
+import { afterAll, beforeAll } from 'vitest';
 
 let pgPool: Pool;
 let redis: Redis;
@@ -19,7 +19,7 @@ beforeAll(async () => {
   logger.info('Database connections established');
 });
 
-beforeEach(async () => {
+beforeAll(async () => {
   await pgPool.query(`
     DO $$ DECLARE
       r RECORD;

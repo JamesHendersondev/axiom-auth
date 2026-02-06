@@ -45,7 +45,7 @@ export class KeyService {
     try {
       cached = await this.redis.get(cacheKey);
     } catch (error) {
-      logger.error(`Redis DB Error ${JSON.stringify(error)}`);
+      logger.error({ err: error }, 'Redis Cache Fetch Failed');
     }
 
     if (cached) {
