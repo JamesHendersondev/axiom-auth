@@ -1,5 +1,5 @@
 # Project Snapshot: C:\Dev\Projects\Axiom
-Generated on: 02/06/2026 07:24:41
+Generated on: 02/06/2026 08:13:45
 Git ignore rules: Applied (including nested .gitignore files)
 ---
 
@@ -390,25 +390,25 @@ commit-msg:
   "license": "ISC",
   "packageManager": "pnpm@10.28.2",
   "dependencies": {
-    "@axiom/utils": "workspace:*",
     "@axiom/core": "workspace:*",
-    "@axiom/database": "workspace:*"
+    "@axiom/database": "workspace:*",
+    "@axiom/utils": "workspace:*"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.3.11",
-    "@commitlint/cli": "^20.3.1",
-    "@commitlint/config-conventional": "^20.3.1",
+    "@biomejs/biome": "^2.3.14",
+    "@commitlint/cli": "^20.4.1",
+    "@commitlint/config-conventional": "^20.4.1",
     "@faker-js/faker": "^10.2.0",
     "@testcontainers/postgresql": "^11.11.0",
     "@types/pg": "^8.16.0",
     "dependency-cruiser": "^17.3.7",
-    "dotenv": "^17.2.3",
+    "dotenv": "^17.2.4",
     "ioredis": "^5.9.2",
-    "knip": "^5.82.1",
-    "lefthook": "^2.0.15",
-    "pg": "^8.17.2",
+    "knip": "^5.83.0",
+    "lefthook": "^2.1.0",
+    "pg": "^8.18.0",
     "testcontainers": "^11.11.0",
-    "turbo": "^2.7.5",
+    "turbo": "^2.8.3",
     "typescript": "^5.9.3",
     "vite-tsconfig-paths": "^6.0.5",
     "vitest": "^4.0.18"
@@ -554,20 +554,20 @@ export default defineConfig({
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@axiom/config": "workspace:*",
     "@axiom/core": "workspace:*",
     "@axiom/database": "workspace:*",
-    "@axiom/config": "workspace:*",
     "@axiom/utils": "workspace:*",
-    "@upstash/redis": "^1.36.1",
-    "drizzle-orm": "^0.38.4",
-    "hono": "^4.6.14",
-    "pino": "^9.14.0",
+    "@upstash/redis": "^1.36.2",
+    "drizzle-orm": "^0.45.1",
+    "hono": "^4.11.7",
+    "pino": "^10.3.0",
     "postgres": "^3.4.8"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^4.20241230.0",
-    "typescript": "^5.7.3",
-    "wrangler": "^3.101.0"
+    "@cloudflare/workers-types": "^4.20260205.0",
+    "typescript": "^5.9.3",
+    "wrangler": "^4.63.0"
   }
 }
 ```
@@ -850,6 +850,7 @@ export const loggerMiddleware = async (c: Context<HonoContext>, next: Next) => {
 
 ```typescript
 import { RATE_LIMIT_CONFIG } from '@axiom/config';
+import { CacheKeys } from '@axiom/core';
 import { ApiError } from '@axiom/utils';
 import { Redis } from '@upstash/redis';
 import type { Context, Next } from 'hono';
@@ -887,7 +888,7 @@ export const rateLimiter = async (c: Context<HonoContext>, next: Next) => {
     window: RATE_LIMIT_CONFIG.DEFAULT.DURATION_SECONDS * 1000,
     now: Date.now(),
     memberId: crypto.randomUUID(),
-    key: `ratelimit:ip:${c.req.header('CF-Connecting-IP') ?? '127.0.0.1'}`,
+    key: CacheKeys.rateLimit.ip(c.req.header('CF-Connecting-IP') ?? '127.0.0.1'),
   };
 
   const res = await redis.eval(
@@ -1432,7 +1433,7 @@ describe("User Service", () => {
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "typescript": "^5.7.3"
+    "typescript": "^5.9.3"
   }
 }
 ```
@@ -1446,10 +1447,7 @@ describe("User Service", () => {
   "extends": "../../tsconfig.json",
   "compilerOptions": {
     "baseUrl": ".",
-    "rootDir": "src",
-    "paths": {
-      "@/*": ["./src/*"]
-    }
+    "rootDir": "src"
   },
   "include": ["src/**/*.ts"],
   "exclude": ["node_modules", "dist"]
@@ -1518,19 +1516,19 @@ export const RATE_LIMIT_CONFIG = {
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@axiom/config": "workspace:*",
     "@axiom/database": "workspace:*",
     "@axiom/utils": "workspace:*",
-    "@axiom/config": "workspace:*",
-    "@upstash/redis": "^1.36.1",
+    "@upstash/redis": "^1.36.2",
     "drizzle-orm": "^0.45.1",
-    "ioredis": "^5.4.2",
+    "ioredis": "^5.9.2",
     "jose": "^6.1.3",
     "paseto": "^3.1.4",
     "postgres": "^3.4.8"
   },
   "devDependencies": {
-    "@types/node": "^22.10.5",
-    "typescript": "^5.7.3"
+    "@types/node": "^25.2.1",
+    "typescript": "^5.9.3"
   }
 }
 ```
@@ -1544,10 +1542,7 @@ export const RATE_LIMIT_CONFIG = {
   "extends": "../../tsconfig.json",
   "compilerOptions": {
     "baseUrl": ".",
-    "rootDir": "src",
-    "paths": {
-      "@/*": ["./src/*"]
-    }
+    "rootDir": "src"
   },
   "include": ["src/**/*.ts"],
   "exclude": ["node_modules", "dist"]
@@ -1585,6 +1580,7 @@ export * from './infrastructure/redis/adapters/upstash.adapter';
 export * from './infrastructure/redis/decorators/cache.decorator';
 // export * from './infrastructure/redis/adapters/ioredis.adapter';
 export * from './infrastructure/redis/services/redis.service';
+export * from './infrastructure/redis/utils/keys';
 ```
 
 ---
@@ -1599,10 +1595,10 @@ import { drizzle } from 'drizzle-orm/postgres-js';
 import Redis from 'ioredis';
 import postgres from 'postgres';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { KeyService } from '@/crypto/key.service';
-import { TokenService } from '@/crypto/token.service';
-import { IoRedisAdapter } from '@/infrastructure/redis/adapters/ioredis.adapter';
-import { RedisService } from '@/infrastructure/redis/services/redis.service';
+import { IoRedisAdapter } from '../infrastructure/redis/adapters/ioredis.adapter';
+import { RedisService } from '../infrastructure/redis/services/redis.service';
+import { KeyService } from './key.service';
+import { TokenService } from './token.service';
 
 describe('Crypto testing', async () => {
   const queryClient = postgres(env.DATABASE_URL);
@@ -1693,13 +1689,15 @@ describe('Crypto testing', async () => {
 ## File: packages\core\src\crypto\key.service.ts
 
 ```typescript
-import { createPrivateKey, createPublicKey, type JsonWebKey, type KeyObject } from 'node:crypto';
+import { createPrivateKey, createPublicKey, type KeyObject } from 'node:crypto';
 import { KeyAlgorithm, KeyStatus, KMS_CONFIG } from '@axiom/config';
 import type { KeyRepository, UnitOfWork } from '@axiom/database';
 import { BaseError, logger } from '@axiom/utils';
 import { exportJWK, generateKeyPair, type JWK } from 'jose';
-import type { RedisService } from '@/infrastructure/redis/services/redis.service';
-import { CacheKeys } from '@/infrastructure/redis/utils/keys';
+import type { RedisService } from '../infrastructure/redis/services/redis.service';
+import { CacheKeys } from '../infrastructure/redis/utils/keys';
+
+type JwkCompat = JWK & { [key: string]: unknown };
 
 export class KeyService {
   constructor(
@@ -1707,7 +1705,7 @@ export class KeyService {
     private readonly redis: RedisService,
   ) {}
 
-  async generateKey(status: 'active' | 'standby' | 'retired' = 'active'): Promise<void> {
+  async generateKey(status: 'active' | 'standby' | 'retired' = KeyStatus.ACTIVE): Promise<void> {
     const { privateKey, publicKey } = await generateKeyPair(KeyAlgorithm.EdDSA, {
       extractable: true,
     });
@@ -1744,7 +1742,7 @@ export class KeyService {
     if (cached) {
       const parsed = JSON.parse(cached) as JWK;
       return {
-        key: createPrivateKey({ key: parsed as JsonWebKey, format: 'jwk' }),
+        key: createPrivateKey({ key: parsed as JwkCompat, format: 'jwk' }),
         kid: parsed.kid as string,
       };
     }
@@ -1760,7 +1758,7 @@ export class KeyService {
     const jwk = JSON.parse(record.privateKey) as JWK;
 
     return {
-      key: createPrivateKey({ key: jwk as JsonWebKey, format: 'jwk' }),
+      key: createPrivateKey({ key: jwk as JwkCompat, format: 'jwk' }),
       kid: record.id,
     };
   }
@@ -1772,7 +1770,7 @@ export class KeyService {
 
     if (cached) {
       return createPublicKey({
-        key: JSON.parse(cached) as JsonWebKey,
+        key: JSON.parse(cached) as JwkCompat,
         format: 'jwk',
       });
     }
@@ -1782,7 +1780,7 @@ export class KeyService {
 
     await this.redis.set(cacheKey, record.publicKey, KMS_CONFIG.CACHE_TTL.PUBLIC_KEY);
     return createPublicKey({
-      key: JSON.parse(record.publicKey) as JsonWebKey,
+      key: JSON.parse(record.publicKey) as JwkCompat,
       format: 'jwk',
     });
   }
@@ -1908,65 +1906,12 @@ export class TokenService {
 
 ---
 
-## File: packages\core\src\infrastructure\redis\cache.test.ts
-
-```typescript
-import { env } from '@axiom/utils';
-import Redis from 'ioredis';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { IoRedisAdapter } from '@/infrastructure/redis/adapters/ioredis.adapter';
-import { Cacheable } from '@/infrastructure/redis/decorators/cache.decorator';
-import { RedisService } from '@/infrastructure/redis/services/redis.service';
-
-let redisClient: Redis;
-let redisService: RedisService;
-
-beforeAll(() => {
-  redisClient = new Redis(env.REDIS_URL);
-  redisService = new RedisService(new IoRedisAdapter(redisClient));
-});
-
-afterAll(async () => {
-  await redisService.quit();
-});
-
-let callCount = 0;
-
-class TestService {
-  redis: RedisService;
-
-  constructor(redis: RedisService) {
-    this.redis = redis;
-  }
-
-  @Cacheable(60)
-  async getData(id: string) {
-    callCount++;
-    await new Promise((resolve) => setTimeout(resolve, 200));
-    return `data-for-id-${id}`;
-  }
-}
-
-describe('Redis Cache Testing', async () => {
-  it('Test Cache Stampede Prevention', async () => {
-    const service = new TestService(redisService);
-
-    const promises = Array.from({ length: 10 }, () => service.getData('123'));
-    const results = await Promise.all(promises);
-    expect(results).toEqual(Array(10).fill('data-for-id-123'));
-    expect(callCount).toEqual(1);
-  });
-});
-```
-
----
-
 ## File: packages\core\src\infrastructure\redis\adapters\ioredis.adapter.ts
 
 ```typescript
 /** biome-ignore-all lint/suspicious/noExplicitAny: It's ok to use in here Any Keyword */
 import type Redis from 'ioredis';
-import type { AxiomRedisAdapter } from '@/infrastructure/redis/services/redis.service';
+import type { AxiomRedisAdapter } from '../services/redis.service';
 
 export class IoRedisAdapter implements AxiomRedisAdapter {
   constructor(private readonly client: Redis) {}
@@ -2107,7 +2052,7 @@ export class UpstashAdapter implements AxiomRedisAdapter {
 ## File: packages\core\src\infrastructure\redis\decorators\cache.decorator.ts
 
 ```typescript
-import type { RedisService } from '@/infrastructure/redis/services/redis.service';
+import type { RedisService } from '../services/redis.service';
 
 export const Cacheable = (ttlSeconds: number, keyPrefix?: string) => {
   const pendingRequests = new Map<string, Promise<unknown>>();
@@ -2174,7 +2119,7 @@ export const Cacheable = (ttlSeconds: number, keyPrefix?: string) => {
 
 ```typescript
 import { logger } from '@axiom/utils';
-import type { RedisService } from '@/infrastructure/redis/services/redis.service';
+import type { RedisService } from '../services/redis.service';
 
 export interface StreamHandler {
   handle(eventName: string, payload: unknown, messageId: string): Promise<void>;
@@ -2266,7 +2211,7 @@ export class StreamConsumer {
 
 ```typescript
 /** biome-ignore-all lint/security/noSecrets: These are not Secrets */
-import type { RedisService } from '@/infrastructure/redis/services/redis.service';
+import type { RedisService } from '../services/redis.service';
 
 export class StreamProducer {
   constructor(private readonly redisService: RedisService) {}
@@ -2315,74 +2260,12 @@ export class StreamProducer {
 
 ---
 
-## File: packages\core\src\infrastructure\redis\messaging\stream.test.ts
-
-```typescript
-import { env } from '@axiom/utils';
-import Redis from 'ioredis';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { IoRedisAdapter } from '@/infrastructure/redis/adapters/ioredis.adapter';
-import { StreamConsumer } from '@/infrastructure/redis/messaging/stream.consumer';
-import { StreamProducer } from '@/infrastructure/redis/messaging/stream.producer';
-import { RedisService } from '@/infrastructure/redis/services/redis.service';
-
-let redisClient: Redis;
-let redisService: RedisService;
-
-beforeAll(() => {
-  redisClient = new Redis(env.REDIS_URL);
-  redisService = new RedisService(new IoRedisAdapter(redisClient));
-});
-
-afterAll(async () => {
-  await redisService.quit();
-});
-
-describe('Redis Stream Testing', async () => {
-  it('should process events published before the consumer started', async () => {
-    const streamKey = 'test:stream:durability';
-    const groupName = 'test:group:durability';
-
-    const streamProducer = new StreamProducer(redisService);
-
-    await streamProducer.publish(streamKey, 'TEST_EVENT', { id: 123 });
-
-    const redisResponse = await redisService.client.xlen(streamKey);
-
-    expect(redisResponse).toBeGreaterThan(0);
-
-    let receivedPayload: any;
-
-    const handler = {
-      async handle(_eventName: string, payload: unknown, _messageId: string) {
-        receivedPayload = payload;
-      },
-    };
-
-    const consumer = new StreamConsumer(
-      redisService,
-      streamKey,
-      groupName,
-      'test-worker-1',
-      handler,
-    );
-
-    await consumer.init();
-    await consumer.process();
-
-    expect(receivedPayload).toEqual({ id: 123 });
-  });
-});
-```
-
----
-
 ## File: packages\core\src\infrastructure\redis\services\rate-limit.service.ts
 
 ```typescript
 import { randomUUID } from 'node:crypto';
-import type { RedisService } from '@/infrastructure/redis/services/redis.service';
-import { SLIDING_WINDOW_LUA } from '@/infrastructure/redis/utils/scripts';
+import type { RedisService } from '../services/redis.service';
+import { SLIDING_WINDOW_LUA } from '../utils/scripts';
 
 export class RateLimitService {
   readonly redisService: RedisService;
@@ -2484,7 +2367,7 @@ export const CacheKeys = {
     },
   },
   rateLimit: {
-    session: (ip: string) => {
+    ip: (ip: string) => {
       return `auth:ratelimit:${ip}`;
     },
   },
@@ -2516,6 +2399,121 @@ export const SLIDING_WINDOW_LUA = `
     return 0 -- Blocked (False)
   end
 `;
+```
+
+---
+
+## File: packages\core\src\infrastructure\redis\__tests__\cache.test.ts
+
+```typescript
+import { env } from '@axiom/utils';
+import Redis from 'ioredis';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { IoRedisAdapter } from '../adapters/ioredis.adapter';
+import { Cacheable } from '../decorators/cache.decorator';
+import { RedisService } from '../services/redis.service';
+
+let redisClient: Redis;
+let redisService: RedisService;
+
+beforeAll(() => {
+  redisClient = new Redis(env.REDIS_URL);
+  redisService = new RedisService(new IoRedisAdapter(redisClient));
+});
+
+afterAll(async () => {
+  await redisService.quit();
+});
+
+let callCount = 0;
+
+class TestService {
+  redis: RedisService;
+
+  constructor(redis: RedisService) {
+    this.redis = redis;
+  }
+
+  @Cacheable(60)
+  async getData(id: string) {
+    callCount++;
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    return `data-for-id-${id}`;
+  }
+}
+
+describe('Redis Cache Testing', async () => {
+  it('Test Cache Stampede Prevention', async () => {
+    const service = new TestService(redisService);
+
+    const promises = Array.from({ length: 10 }, () => service.getData('123'));
+    const results = await Promise.all(promises);
+    expect(results).toEqual(Array(10).fill('data-for-id-123'));
+    expect(callCount).toEqual(1);
+  });
+});
+```
+
+---
+
+## File: packages\core\src\infrastructure\redis\__tests__\stream.test.ts
+
+```typescript
+import { env } from '@axiom/utils';
+import Redis from 'ioredis';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { IoRedisAdapter } from '../adapters/ioredis.adapter';
+import { StreamConsumer } from '../messaging/stream.consumer';
+import { StreamProducer } from '../messaging/stream.producer';
+import { RedisService } from '../services/redis.service';
+
+let redisClient: Redis;
+let redisService: RedisService;
+
+beforeAll(() => {
+  redisClient = new Redis(env.REDIS_URL);
+  redisService = new RedisService(new IoRedisAdapter(redisClient));
+});
+
+afterAll(async () => {
+  await redisService.quit();
+});
+
+describe('Redis Stream Testing', async () => {
+  it('should process events published before the consumer started', async () => {
+    const streamKey = 'test:stream:durability';
+    const groupName = 'test:group:durability';
+
+    const streamProducer = new StreamProducer(redisService);
+
+    await streamProducer.publish(streamKey, 'TEST_EVENT', { id: 123 });
+
+    const redisResponse = await redisService.client.xlen(streamKey);
+
+    expect(redisResponse).toBeGreaterThan(0);
+
+    let receivedPayload: any;
+
+    const handler = {
+      async handle(_eventName: string, payload: unknown, _messageId: string) {
+        receivedPayload = payload;
+      },
+    };
+
+    const consumer = new StreamConsumer(
+      redisService,
+      streamKey,
+      groupName,
+      'test-worker-1',
+      handler,
+    );
+
+    await consumer.init();
+    await consumer.process();
+
+    expect(receivedPayload).toEqual({ id: 123 });
+  });
+});
 ```
 
 ---
@@ -2566,13 +2564,13 @@ export default defineConfig({
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "drizzle-orm": "^0.38.3",
-    "postgres": "^3.4.5",
-    "@axiom/utils": "workspace:*"
+    "@axiom/utils": "workspace:*",
+    "drizzle-orm": "^0.45.1",
+    "postgres": "^3.4.8"
   },
   "devDependencies": {
-    "drizzle-kit": "^0.30.1",
-    "typescript": "^5.7.3"
+    "drizzle-kit": "^0.31.8",
+    "typescript": "^5.9.3"
   }
 }
 ```
@@ -2586,10 +2584,7 @@ export default defineConfig({
   "extends": "../../tsconfig.json",
   "compilerOptions": {
     "baseUrl": ".",
-    "rootDir": "src",
-    "paths": {
-      "@/*": ["./src/*"]
-    }
+    "rootDir": "src"
   },
   "include": ["src/**/*.ts"],
   "exclude": ["node_modules", "dist"]
@@ -3365,9 +3360,9 @@ import { env } from '@axiom/utils';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
-import * as schema from '@/schema';
-import { tenants, users } from '@/schema';
-import { TenantScope } from '@/tenant-access';
+import * as schema from './schema';
+import { tenants, users } from './schema';
+import { TenantScope } from './tenant-access';
 
 describe('Tenant Isolation Layer', () => {
   const connectionString = env.DATABASE_URL;
@@ -3441,8 +3436,8 @@ describe('Tenant Isolation Layer', () => {
 ```typescript
 import * as orm from 'drizzle-orm';
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
-import type * as schema from '@/schema';
-import { users } from '@/schema';
+import type * as schema from './schema';
+import { users } from './schema';
 
 export class TenantScope {
   private postCommitHooks: Array<() => Promise<void>> = [];
@@ -3493,8 +3488,8 @@ export class TenantScope {
 
 ```typescript
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
-import type * as schema from '@/schema';
-import { TenantScope } from '@/tenant-access';
+import type * as schema from './schema';
+import { TenantScope } from './tenant-access';
 
 export class UnitOfWork {
   private db: PostgresJsDatabase<typeof schema>;
@@ -3519,7 +3514,7 @@ export class UnitOfWork {
     if (usedScope) {
       const hooks = usedScope.getHooks();
       if (hooks.length > 0) {
-        await Promise.allSettled(hooks.map((hook) => hook()));
+        await Promise.allSettled(hooks.map((hook: () => Promise<void>) => hook()));
       }
     }
 
@@ -3629,13 +3624,13 @@ export class KeyRepository {
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "pino": "^9.6.0",
+    "pino": "^10.3.0",
     "pino-pretty": "^13.1.3",
-    "zod": "^3.24.1"
+    "zod": "^4.3.6"
   },
   "devDependencies": {
-    "@types/node": "^22.10.5",
-    "typescript": "^5.7.3"
+    "@types/node": "^25.2.1",
+    "typescript": "^5.9.3"
   }
 }
 ```
@@ -3649,10 +3644,7 @@ export class KeyRepository {
   "extends": "../../tsconfig.json",
   "compilerOptions": {
     "baseUrl": ".",
-    "rootDir": "src",
-    "paths": {
-      "@/*": ["./src/*"]
-    }
+    "rootDir": "src"
   },
   "include": ["src/**/*.ts"],
   "exclude": ["node_modules", "dist"]

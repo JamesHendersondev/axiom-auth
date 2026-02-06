@@ -15,18 +15,18 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@axiom/config": "workspace:*",
     "@axiom/database": "workspace:*",
     "@axiom/utils": "workspace:*",
-    "@axiom/config": "workspace:*",
-    "@upstash/redis": "^1.36.1",
+    "@upstash/redis": "^1.36.2",
     "drizzle-orm": "^0.45.1",
-    "ioredis": "^5.4.2",
+    "ioredis": "^5.9.2",
     "jose": "^6.1.3",
     "paseto": "^3.1.4",
     "postgres": "^3.4.8"
   },
   "devDependencies": {
-    "@types/node": "^22.10.5",
-    "typescript": "^5.7.3"
+    "@types/node": "^25.2.1",
+    "typescript": "^5.9.3"
   }
 }
