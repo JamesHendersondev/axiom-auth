@@ -1,6 +1,6 @@
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
-import type * as schema from '@/schema';
-import { TenantScope } from '@/tenant-access';
+import type * as schema from './schema';
+import { TenantScope } from './tenant-access';
 
 export class UnitOfWork {
   private db: PostgresJsDatabase<typeof schema>;
@@ -25,7 +25,7 @@ export class UnitOfWork {
     if (usedScope) {
       const hooks = usedScope.getHooks();
       if (hooks.length > 0) {
-        await Promise.allSettled(hooks.map((hook) => hook()));
+        await Promise.allSettled(hooks.map((hook: () => Promise<void>) => hook()));
       }
     }
 

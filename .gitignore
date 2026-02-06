@@ -140,3 +140,6 @@ vite.config.ts.timestamp-*
 
 # local Files and Folders
 .local
+
+# Turbo Cache
+.turbo
