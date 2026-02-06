@@ -1,5 +1,5 @@
 import { logger } from '@axiom/utils';
-import type { RedisService } from '@/infrastructure/redis/services/redis.service';
+import type { RedisService } from '../services/redis.service';
 
 export interface StreamHandler {
   handle(eventName: string, payload: unknown, messageId: string): Promise<void>;

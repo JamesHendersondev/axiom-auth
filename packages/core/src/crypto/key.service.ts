@@ -1,10 +1,12 @@
-import { createPrivateKey, createPublicKey, type JsonWebKey, type KeyObject } from 'node:crypto';
+import { createPrivateKey, createPublicKey, type KeyObject } from 'node:crypto';
 import { KeyAlgorithm, KeyStatus, KMS_CONFIG } from '@axiom/config';
 import type { KeyRepository, UnitOfWork } from '@axiom/database';
 import { BaseError, logger } from '@axiom/utils';
 import { exportJWK, generateKeyPair, type JWK } from 'jose';
-import type { RedisService } from '@/infrastructure/redis/services/redis.service';
-import { CacheKeys } from '@/infrastructure/redis/utils/keys';
+import type { RedisService } from '../infrastructure/redis/services/redis.service';
+import { CacheKeys } from '../infrastructure/redis/utils/keys';
+
+type JwkCompat = JWK & { [key: string]: any };
 
 export class KeyService {
   constructor(
@@ -49,7 +51,7 @@ export class KeyService {
     if (cached) {
       const parsed = JSON.parse(cached) as JWK;
       return {
-        key: createPrivateKey({ key: parsed as JsonWebKey, format: 'jwk' }),
+        key: createPrivateKey({ key: parsed as JwkCompat, format: 'jwk' }),
         kid: parsed.kid as string,
       };
     }
@@ -65,7 +67,7 @@ export class KeyService {
     const jwk = JSON.parse(record.privateKey) as JWK;
 
     return {
-      key: createPrivateKey({ key: jwk as JsonWebKey, format: 'jwk' }),
+      key: createPrivateKey({ key: jwk as JwkCompat, format: 'jwk' }),
       kid: record.id,
     };
   }
@@ -77,7 +79,7 @@ export class KeyService {
 
     if (cached) {
       return createPublicKey({
-        key: JSON.parse(cached) as JsonWebKey,
+        key: JSON.parse(cached) as JwkCompat,
         format: 'jwk',
       });
     }
@@ -87,7 +89,7 @@ export class KeyService {
 
     await this.redis.set(cacheKey, record.publicKey, KMS_CONFIG.CACHE_TTL.PUBLIC_KEY);
     return createPublicKey({
-      key: JSON.parse(record.publicKey) as JsonWebKey,
+      key: JSON.parse(record.publicKey) as JwkCompat,
       format: 'jwk',
     });
   }

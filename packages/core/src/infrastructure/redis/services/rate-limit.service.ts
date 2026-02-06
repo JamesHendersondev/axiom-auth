@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import type { RedisService } from '@/infrastructure/redis/services/redis.service';
-import { SLIDING_WINDOW_LUA } from '@/infrastructure/redis/utils/scripts';
+import type { RedisService } from '../services/redis.service';
+import { SLIDING_WINDOW_LUA } from '../utils/scripts';
 
 export class RateLimitService {
   readonly redisService: RedisService;

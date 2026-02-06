@@ -5,10 +5,10 @@ import { drizzle } from 'drizzle-orm/postgres-js';
 import Redis from 'ioredis';
 import postgres from 'postgres';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { KeyService } from '@/crypto/key.service';
-import { TokenService } from '@/crypto/token.service';
-import { IoRedisAdapter } from '@/infrastructure/redis/adapters/ioredis.adapter';
-import { RedisService } from '@/infrastructure/redis/services/redis.service';
+import { IoRedisAdapter } from '../infrastructure/redis/adapters/ioredis.adapter';
+import { RedisService } from '../infrastructure/redis/services/redis.service';
+import { KeyService } from './key.service';
+import { TokenService } from './token.service';
 
 describe('Crypto testing', async () => {
   const queryClient = postgres(env.DATABASE_URL);
