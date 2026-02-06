@@ -1,8 +1,8 @@
 import { identities, type UnitOfWork, type users } from '@axiom/database';
 import { ApiError } from '@axiom/utils';
 import { and, eq } from 'drizzle-orm';
-import type { TokenService } from '@/crypto/token.service';
-import type { PasswordService } from '@/security/password.service';
+import type { TokenService } from '../crypto/token.service';
+import type { PasswordService } from '../security/password.service';
 
 interface RegisterSchema {
   email: string;
