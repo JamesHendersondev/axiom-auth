@@ -1,3 +1,4 @@
+import { RATE_LIMIT_CONFIG } from '@axiom/config';
 import { ApiError } from '@axiom/utils';
 import { Redis } from '@upstash/redis';
 import type { Context, Next } from 'hono';
@@ -31,8 +32,8 @@ export const rateLimiter = async (c: Context<HonoContext>, next: Next) => {
   });
 
   const data = {
-    limit: 10,
-    window: 60 * 1000,
+    limit: RATE_LIMIT_CONFIG.DEFAULT.POINTS,
+    window: RATE_LIMIT_CONFIG.DEFAULT.DURATION_SECONDS * 1000,
     now: Date.now(),
     memberId: crypto.randomUUID(),
     key: `ratelimit:ip:${c.req.header('CF-Connecting-IP') ?? '127.0.0.1'}`,

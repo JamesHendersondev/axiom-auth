@@ -20,3 +20,14 @@ export const KMS_CONFIG = {
     JWKS: 3600,
   },
 } as const;
+
+export const RATE_LIMIT_CONFIG = {
+  DEFAULT: {
+    POINTS: 10,
+    DURATION_SECONDS: 60,
+  },
+  STRICT: {
+    POINTS: 5,
+    DURATION_SECONDS: 60,
+  },
+} as const;

@@ -72,6 +72,9 @@ importers:
 
   apps/auth-edge:
     dependencies:
+      '@axiom/config':
+        specifier: workspace:*
+        version: link:../../packages/config
       '@axiom/core':
         specifier: workspace:*
         version: link:../../packages/core
