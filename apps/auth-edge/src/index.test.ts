@@ -22,6 +22,7 @@ describe('edge Redis testing', async () => {
     DATABASE_URL: env.DATABASE_URL,
     EDGE_REDIS_URL: env.EDGE_REDIS_URL,
     EDGE_REDIS_TOKEN: env.EDGE_REDIS_TOKEN,
+    AUTH_PEPPER: 'test-pepper-secret-value-123456',
   };
 
   const client = new Redis({

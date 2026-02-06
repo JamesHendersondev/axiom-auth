@@ -1,6 +1,6 @@
 import { identities, type UnitOfWork, type users } from '@axiom/database';
 import { ApiError } from '@axiom/utils';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import type { TokenService } from '@/crypto/token.service';
 import type { PasswordService } from '@/security/password.service';
 
@@ -17,6 +17,8 @@ interface LoginInput {
   tenantId: string;
 }
 
+const EMAIL_PROVIDER = 'email';
+
 export class AuthService {
   constructor(
     private readonly unitOfWork: UnitOfWork,
@@ -24,43 +26,44 @@ export class AuthService {
     private readonly tokenService: TokenService,
   ) {}
 
-  async register(data: RegisterSchema): Promise<typeof identities.$inferSelect> {
+  async register(data: RegisterSchema): Promise<typeof users.$inferSelect> {
     return this.unitOfWork.execute(async (scope) => {
-      const user = await scope.findUserByEmail(data.email);
-      if (user) throw new ApiError('User already exists', 409);
+      const existingUser = await scope.findUserByEmail(data.email);
+      if (existingUser) throw new ApiError('User already exists', 409);
 
-      const hashedPassword = await this.passwordService.hash(data.password);
+      const passwordHash = await this.passwordService.hash(data.password);
 
-      const [newUser] = await scope.createUser({
+      const [user] = await scope.createUser({
         email: data.email,
         name: data.name,
       });
 
-      const [Identity] = await scope.createIdentity(newUser.id, 'email', data.email, {
-        passwordHash: hashedPassword,
+      await scope.createIdentity(user.id, EMAIL_PROVIDER, data.email, {
+        passwordHash,
       });
 
-      return Identity;
+      return user;
     });
   }
 
   async login(data: LoginInput): Promise<{ user: typeof users.$inferSelect; accessToken: string }> {
     return this.unitOfWork.execute(async (scope) => {
       const user = await scope.findUserByEmail(data.email);
-
       if (!user) throw new ApiError('Invalid credentials', 401);
 
-      const identityEntry = user.identities.find((entry) => entry.provider === data.email);
+      const identity = await scope.db.query.identities.findFirst({
+        where: and(
+          eq(identities.userId, user.id),
+          eq(identities.provider, EMAIL_PROVIDER),
+          eq(identities.providerId, data.email),
+        ),
+      });
 
-      if (!identityEntry || !identityEntry.passwordHash)
-        throw new ApiError('Invalid credentials', 401);
+      if (!identity?.passwordHash) throw new ApiError('Invalid credentials', 401);
 
-      const isValidPassword = await this.passwordService.verify(
-        identityEntry.passwordHash,
-        data.password,
-      );
+      const isValid = await this.passwordService.verify(identity.passwordHash, data.password);
 
-      if (!isValidPassword) throw new ApiError('Invalid credentials', 401);
+      if (!isValid) throw new ApiError('Invalid credentials', 401);
 
       const accessToken = await this.tokenService.signAccessToken({
         sub: user.id,
@@ -72,7 +75,7 @@ export class AuthService {
       await scope.db
         .update(identities)
         .set({ lastSignInAt: new Date() })
-        .where(eq(identities.id, identityEntry.id));
+        .where(eq(identities.id, identity.id));
 
       return { user, accessToken };
     });

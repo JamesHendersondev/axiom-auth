@@ -49,7 +49,7 @@ export const identities = pg.pgTable(
     createdAt: pg.timestamp('created_at').defaultNow().notNull(),
     lastSignInAt: pg.timestamp('last_sign_in_at'),
   },
-  (table) => [pg.uniqueIndex('identities_provider_idx').on(table.provider, table.providerId)],
+  (table) => [pg.uniqueIndex('identities_user_provider_idx').on(table.userId, table.provider)],
 );
 
 // -----------------------------------------------------------------------------
