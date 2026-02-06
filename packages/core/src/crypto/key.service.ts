@@ -6,7 +6,7 @@ import { exportJWK, generateKeyPair, type JWK } from 'jose';
 import type { RedisService } from '../infrastructure/redis/services/redis.service';
 import { CacheKeys } from '../infrastructure/redis/utils/keys';
 
-type JwkCompat = JWK & { [key: string]: any };
+type JwkCompat = JWK & { [key: string]: unknown };
 
 export class KeyService {
   constructor(
