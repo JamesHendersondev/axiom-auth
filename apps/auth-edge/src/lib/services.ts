@@ -8,23 +8,73 @@ import {
 } from '@axiom/core';
 import * as schema from '@axiom/database';
 import { UnitOfWork } from '@axiom/database';
-import type { Context } from 'hono';
-import type { HonoContext } from '@/types';
-import { getConnectionsFromEnv } from './infra';
+import type { Redis } from '@upstash/redis';
+import type { Connections, DatabaseConnection } from './infra';
 
-export const getService = {
-  authService: async (c: Context<HonoContext>, tenetId: string) => {
-    const connection = getConnectionsFromEnv(c);
+let redisServiceInstance: RedisService | null = null;
+let tokenServiceInstance: TokenService | null = null;
 
-    const redisService = new RedisService(new UpstashAdapter(connection.redis));
+const getRedisService = (redis: Redis): RedisService => {
+  if (!redisServiceInstance) {
+    redisServiceInstance = new RedisService(new UpstashAdapter(redis));
+  }
+  return redisServiceInstance;
+};
 
-    const passwordService = new PasswordService(c.env.AUTH_PEPPER);
-    const uof = new UnitOfWork(connection.db, tenetId);
+const getTokenService = (db: DatabaseConnection, redisService: RedisService): TokenService => {
+  if (!tokenServiceInstance) {
+    const keyRepository = new schema.KeyRepository(db);
+    const keyService = new KeyService(keyRepository, redisService);
+    tokenServiceInstance = new TokenService(keyService);
+  }
+  return tokenServiceInstance;
+};
 
-    const tokenService = new TokenService(
-      new KeyService(new schema.KeyRepository(connection.db, uof), redisService),
-    );
+const createPasswordService = (authPepper: string): PasswordService => {
+  if (!authPepper) {
+    throw new Error('AUTH_PEPPER is required');
+  }
+  return new PasswordService(authPepper);
+};
 
-    return new AuthService(uof, passwordService, tokenService);
-  },
+const createUnitOfWork = (db: DatabaseConnection, tenantId: string): UnitOfWork => {
+  return new UnitOfWork(db, tenantId);
+};
+
+const createAuthService = (
+  uof: UnitOfWork,
+  passwordService: PasswordService,
+  tokenService: TokenService,
+): AuthService => {
+  return new AuthService(uof, passwordService, tokenService);
+};
+
+export interface ServiceConfig {
+  tenantId: string;
+  authPepper: string;
+}
+
+export const createServices = (connections: Connections, config: ServiceConfig) => {
+  const redisService = getRedisService(connections.redis);
+  const tokenService = getTokenService(connections.db, redisService);
+  const passwordService = createPasswordService(config.authPepper);
+  const uof = createUnitOfWork(connections.db, config.tenantId);
+
+  return {
+    authService: createAuthService(uof, passwordService, tokenService),
+    redisService,
+    tokenService,
+    passwordService,
+    uof,
+  };
+};
+
+export const getAuthService = (connections: Connections, config: ServiceConfig): AuthService => {
+  const otherServices = createServices(connections, config);
+
+  return createAuthService(
+    otherServices.uof,
+    otherServices.passwordService,
+    otherServices.tokenService,
+  );
 };
