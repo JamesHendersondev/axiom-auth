@@ -15,11 +15,13 @@ export class BaseError extends Error {
 
 export class ApiError extends BaseError {
   public readonly statusCode: number;
+  public readonly code: string;
 
   constructor(key: MessageKey, cause?: unknown) {
     const messageObj = getMessage(key);
     super(messageObj.message, cause);
     this.statusCode = messageObj.status;
+    this.code = messageObj.code;
   }
 }
 

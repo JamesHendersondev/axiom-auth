@@ -12,8 +12,7 @@ export const validate = ({ bodySchema, headerSchema }: ValidatorOptions) => {
     if (headerSchema) {
       const headerResult = safeParse(headerSchema, Object.fromEntries(c.req.raw.headers));
       if (!headerResult.success) {
-        // we will use this in a moment : headerResult.issues[0]?.message
-        throw new ApiError('SYSTEM.INVALID_REQUEST_HEADERS');
+        throw new ApiError('SYSTEM.INVALID_REQUEST_HEADERS', headerResult.issues[0]?.message);
       }
       c.set('validHeaders', headerResult.output);
     }
@@ -23,8 +22,7 @@ export const validate = ({ bodySchema, headerSchema }: ValidatorOptions) => {
       const bodyResult = safeParse(bodySchema, body);
 
       if (!bodyResult.success) {
-        // we will use this in a moment : bodyResult.issues[0]?.message
-        throw new ApiError('SYSTEM.INVALID_REQUEST_BODY');
+        throw new ApiError('SYSTEM.INVALID_REQUEST_BODY', bodyResult.issues[0]?.message);
       }
       c.set('validData', bodyResult.output);
     }
