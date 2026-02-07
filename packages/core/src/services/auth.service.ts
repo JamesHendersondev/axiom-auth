@@ -1,6 +1,5 @@
-import { identities, type UnitOfWork, type users } from '@axiom/database';
+import type { UnitOfWork, users } from '@axiom/database';
 import { ApiError } from '@axiom/utils';
-import { and, eq } from 'drizzle-orm';
 import type { TokenService } from '../crypto/token.service';
 import type { PasswordService } from '../security/password.service';
 
@@ -26,26 +25,29 @@ export class AuthService {
     private readonly tokenService: TokenService,
   ) {}
 
-  private normalizeEmail(email: string): string {
-    return email.toLowerCase().trim();
-  }
-
   async register(data: RegisterSchema): Promise<typeof users.$inferSelect> {
-    const normalizedEmail = this.normalizeEmail(data.email);
+    const email = data.email.toLowerCase().trim();
 
     return this.unitOfWork.execute(async (scope) => {
-      const existingUser = await scope.findUserByEmail(normalizedEmail);
+      const existingUser = await scope.findUserByEmail(email);
       if (existingUser) throw new ApiError('AUTH.USER_ALREADY_EXISTS');
 
       const passwordHash = await this.passwordService.hash(data.password);
 
       const [user] = await scope.createUser({
-        email: normalizedEmail,
+        email,
         name: data.name,
       });
 
-      await scope.createIdentity(user.id, EMAIL_PROVIDER, normalizedEmail, {
+      await scope.createIdentity(user.id, EMAIL_PROVIDER, email, {
         passwordHash,
+      });
+
+      scope.queueEvent('USER.REGISTERED', {
+        userId: user.id,
+        email: user.email,
+        tenantId: data.tenantId,
+        name: user.name,
       });
 
       return user;
@@ -53,33 +55,29 @@ export class AuthService {
   }
 
   async login(data: LoginInput): Promise<{ user: typeof users.$inferSelect; accessToken: string }> {
-    const normalizedEmail = this.normalizeEmail(data.email);
+    const email = data.email.toLowerCase().trim();
 
     return this.unitOfWork.execute(async (scope) => {
-      const user = await scope.findUserByEmail(normalizedEmail);
+      let userExists = false;
 
-      let hashToVerify = this.passwordService.getDummyHash();
-      let identityId: string | null = null;
-      const userExists = !!user;
+      const user = await scope.findUserByEmail(email);
 
-      if (user) {
-        const identity = await scope.db.query.identities.findFirst({
-          where: and(
-            eq(identities.userId, user.id),
-            eq(identities.provider, EMAIL_PROVIDER),
-            eq(identities.providerId, normalizedEmail),
-          ),
-        });
+      const identityRecord = user?.identities.find(
+        (id) => id.provider === EMAIL_PROVIDER && id.providerId === email,
+      );
 
-        if (identity?.passwordHash) {
-          hashToVerify = identity.passwordHash;
-          identityId = identity.id;
-        }
+      if (user && identityRecord) {
+        userExists = true;
       }
+
+      const hashToVerify =
+        userExists && identityRecord?.passwordHash
+          ? identityRecord.passwordHash
+          : this.passwordService.dummyHash;
 
       const isValid = await this.passwordService.verify(hashToVerify, data.password);
 
-      if (!userExists || !isValid || !identityId) {
+      if (!userExists || !isValid || !user || !identityRecord) {
         throw new ApiError('AUTH.INVALID_CREDENTIALS');
       }
 
@@ -90,10 +88,7 @@ export class AuthService {
         role: user.role,
       });
 
-      await scope.db
-        .update(identities)
-        .set({ lastSignInAt: new Date() })
-        .where(eq(identities.id, identityId));
+      await scope.updateIdentitySignIn(identityRecord.id);
 
       return { user, accessToken };
     });

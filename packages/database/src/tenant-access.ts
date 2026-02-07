@@ -75,4 +75,11 @@ export class TenantScope {
       })
       .returning();
   }
+
+  async updateIdentitySignIn(identityId: string) {
+    return this.db
+      .update(identities)
+      .set({ lastSignInAt: new Date() })
+      .where(orm.eq(identities.id, identityId));
+  }
 }
