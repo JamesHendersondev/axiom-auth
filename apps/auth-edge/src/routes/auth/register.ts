@@ -10,7 +10,7 @@ import * as schema from '@axiom/database';
 import { UnitOfWork } from '@axiom/database';
 import { ApiError } from '@axiom/utils';
 import { type Context, Hono } from 'hono';
-import { getConnections } from '@/lib/infra';
+import { getConnectionsFromEnv } from '@/lib/infra';
 import { validateBody } from '@/middleware/validation';
 import { LoginSchema, type LoginType } from '@/schemas/auth';
 import type { HonoContext } from '@/types';
@@ -24,10 +24,7 @@ loginRoute.post('/login', validateBody(LoginSchema), async (c: Context<HonoConte
     throw new ApiError('Missing Tenet ID', 400);
   }
 
-  const connection = getConnections(c.env.DATABASE_URL, {
-    url: c.env.EDGE_REDIS_URL,
-    token: c.env.EDGE_REDIS_TOKEN,
-  });
+  const connection = getConnectionsFromEnv(c);
 
   const redisService = new RedisService(new UpstashAdapter(connection.redis));
 
