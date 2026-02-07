@@ -37,7 +37,7 @@ export const error = (
 
   const message = isError ? err.message : 'An unexpected error occurred';
 
-  const issues = isApiError ? (err as any).issues : undefined;
+  const cause = isApiError ? err.cause : undefined;
 
   return c.json(
     {
@@ -45,7 +45,7 @@ export const error = (
       error: errorName,
       message,
       traceId,
-      issues,
+      cause,
     } satisfies ApiResponse,
     status as ContentfulStatusCode,
   );

@@ -11,5 +11,5 @@ export type ApiResponse<T = unknown> =
       error: string;
       message: string;
       traceId: string;
-      issues?: unknown[];
+      cause?: unknown;
     };
