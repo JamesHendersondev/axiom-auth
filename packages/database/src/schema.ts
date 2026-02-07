@@ -53,6 +53,22 @@ export const identities = pg.pgTable(
 );
 
 // -----------------------------------------------------------------------------
+// Outbox
+// -----------------------------------------------------------------------------
+
+export const outbox = pg.pgTable('outbox', {
+  id: pg.uuid('id').defaultRandom().primaryKey(),
+  tenantId: pg
+    .uuid('tenant_id')
+    .notNull()
+    .references(() => tenants.id, { onDelete: 'cascade' }),
+  eventName: pg.text('event_name').notNull(),
+  payload: pg.jsonb('payload').notNull(),
+  status: pg.varchar('status', { length: 20 }).default('PENDING').notNull(),
+  createdAt: pg.timestamp('created_at').defaultNow().notNull(),
+  processedAt: pg.timestamp('processed_at'),
+});
+// -----------------------------------------------------------------------------
 // Relations
 // -----------------------------------------------------------------------------
 export const usersRelations = relations(users, ({ one, many }) => ({
@@ -67,6 +83,13 @@ export const identitiesRelations = relations(identities, ({ one }) => ({
   user: one(users, {
     fields: [identities.userId],
     references: [users.id],
+  }),
+}));
+
+export const outboxRelations = relations(outbox, ({ one }) => ({
+  tenant: one(tenants, {
+    fields: [outbox.tenantId],
+    references: [tenants.id],
   }),
 }));
 

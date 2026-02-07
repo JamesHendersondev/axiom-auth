@@ -5,9 +5,10 @@ import { identities, users } from './schema';
 
 export class TenantScope {
   private postCommitHooks: Array<() => Promise<void>> = [];
+  private stagedEvents: Array<{ eventName: string; payload: unknown }> = [];
 
   constructor(
-    public readonly db: PostgresJsDatabase<typeof schema>,
+    protected readonly db: PostgresJsDatabase<typeof schema>,
     private readonly tenantId: string,
   ) {}
 
@@ -19,16 +20,23 @@ export class TenantScope {
     return this.postCommitHooks;
   }
 
+  public queueEvent(eventName: string, payload: unknown) {
+    this.stagedEvents.push({ eventName, payload });
+  }
+
+  public getStagedEvents() {
+    return this.stagedEvents;
+  }
+
   async getUsers() {
     return this.db.select().from(users).where(orm.eq(users.tenantId, this.tenantId));
   }
 
   async findUserByEmail(email: string) {
+    const normalizedEmail = email.toLowerCase().trim();
+
     return this.db.query.users.findFirst({
-      where: orm.and(
-        orm.eq(users.tenantId, this.tenantId),
-        orm.eq(users.email, email.toLowerCase()),
-      ),
+      where: orm.and(orm.eq(users.tenantId, this.tenantId), orm.eq(users.email, normalizedEmail)),
       with: {
         identities: true,
       },
@@ -42,6 +50,7 @@ export class TenantScope {
       .insert(users)
       .values({
         ...data,
+        email: data.email.toLowerCase().trim(),
         tenantId: this.tenantId,
       })
       .returning();
@@ -62,7 +71,7 @@ export class TenantScope {
         ...data,
         userId,
         provider,
-        providerId,
+        providerId: providerId.toLowerCase().trim(),
       })
       .returning();
   }
