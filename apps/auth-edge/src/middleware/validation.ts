@@ -1,44 +1,43 @@
 import { ApiError } from '@axiom/utils';
 import type { Context, Next } from 'hono';
-import { type BaseIssue, type BaseSchema, safeParse } from 'valibot';
+import { type BaseIssue, type BaseSchema, type ObjectEntries, safeParse } from 'valibot';
 
-export const validate = (
-  bodySchema: BaseSchema<unknown, unknown, BaseIssue<unknown>>,
-  headerSchema?: BaseSchema<Record<string, unknown>, unknown, BaseIssue<unknown>>,
-) => {
+type ValidatorOptions = {
+  bodySchema?: BaseSchema<unknown, unknown, BaseIssue<unknown>>;
+  headerSchema?: BaseSchema<unknown, unknown, BaseIssue<unknown>>;
+};
+
+export const validate = ({ bodySchema, headerSchema }: ValidatorOptions) => {
   return async (c: Context, next: Next) => {
-    const ParsedHonoBody = await c.req.json();
-    const result = safeParse(bodySchema, ParsedHonoBody);
-
-    if (result.success) {
-      c.set('validData', result.output);
-      await next();
-      return;
-    }
-
     if (headerSchema) {
       const headersObj: Record<string, string | undefined> = {};
 
-      if ('shape' in headerSchema) {
-        const keys = Object.keys((headerSchema as any).shape);
+      if ('entries' in headerSchema) {
+        const keys = Object.keys(headerSchema.entries as ObjectEntries);
         for (const key of keys) {
           headersObj[key] = c.req.header(key);
         }
-      } else {
-        throw new Error('validateHeader expects an object schema');
+      }
+      const headerResult = safeParse(headerSchema, headersObj);
+
+      if (!headerResult.success) {
+        throw new ApiError(headerResult.issues[0]?.message ?? 'Invalid request headers', 400);
       }
 
-      const result = safeParse(headerSchema, headersObj);
-
-      if (result.success) {
-        c.set('validHeaders', result.output);
-        await next();
-        return;
-      }
-
-      throw new ApiError(result.issues ? result.issues[0].message : 'HEADER VALIDATION ERROR', 400);
+      c.set('validHeaders', headerResult.output);
     }
 
-    throw new ApiError(result.issues ? result.issues[0].message : 'VALIDATION ERROR', 400);
+    if (bodySchema) {
+      const body = await c.req.json();
+      const bodyResult = safeParse(bodySchema, body);
+
+      if (!bodyResult.success) {
+        throw new ApiError(bodyResult.issues[0]?.message ?? 'Invalid request body', 400);
+      }
+
+      c.set('validData', bodyResult.output);
+    }
+
+    await next();
   };
 };
