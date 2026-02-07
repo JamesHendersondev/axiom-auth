@@ -13,6 +13,16 @@ export const MESSAGES = {
       message: 'Login successful',
       code: 'LOGIN_SUCCESS',
     },
+    USER_ALREADY_EXISTS: {
+      status: 409,
+      message: 'User already exists',
+      code: 'USER_ALREADY_EXISTS',
+    },
+    INVALID_CREDENTIALS: {
+      status: 401,
+      message: 'Invalid credentials',
+      code: 'INVALID_CREDENTIALS',
+    },
   },
   SYSTEM: {
     INTERNAL_ERROR: {
@@ -37,8 +47,18 @@ export const MESSAGES = {
     },
     RATE_LIMIT_EXCEEDED: {
       status: 429,
-      message: 'Too many requests, please try again later',
+      message: 'Too many requests',
       code: 'RATE_LIMIT_EXCEEDED',
+    },
+    INVALID_REQUEST_HEADERS: {
+      status: 400,
+      message: 'Invalid request headers',
+      code: 'INVALID_REQUEST_HEADERS',
+    },
+    INVALID_REQUEST_BODY: {
+      status: 400,
+      message: 'Invalid request body',
+      code: 'INVALID_REQUEST_BODY',
     },
   },
   JWKS: {
@@ -51,16 +71,6 @@ export const MESSAGES = {
       status: 500,
       message: 'Failed to fetch JWKS',
       code: 'JWKS_FETCH_FAILED',
-    },
-    CACHE_HIT: {
-      status: 200,
-      message: 'JWKS served from cache',
-      code: 'JWKS_CACHE_HIT',
-    },
-    CACHE_MISS: {
-      status: 200,
-      message: 'JWKS cache miss, fetching from database',
-      code: 'JWKS_CACHE_MISS',
     },
   },
 } as const;
