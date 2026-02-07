@@ -1,6 +1,4 @@
 import { type Context, Hono } from 'hono';
-import { getConnectionsFromEnv } from '@/lib/infra';
-import { createServices } from '@/lib/services';
 import { getValidData, getValidHeaders, validate } from '@/middleware/validation';
 import {
   type AuthHeadersType,
@@ -18,16 +16,11 @@ loginRoute.post(
   async (c: Context<HonoContext>) => {
     const body = getValidData<LoginType>(c);
     const headers = getValidHeaders<AuthHeadersType>(c);
-
     const tenantId = headers['x-tenant-id'];
 
-    const connections = getConnectionsFromEnv(c);
-    const services = createServices(connections, {
-      authPepper: c.env.AUTH_PEPPER,
-      tenantId,
-    });
+    const authService = c.get('services').authService;
 
-    const result = await services.authService.login({
+    const result = await authService.login({
       ...body,
       tenantId: tenantId,
     });
