@@ -1,9 +1,8 @@
 /** biome-ignore-all lint/style/useNamingConvention: These are okay for Hono and Env */
 
-import type { AuthService, PasswordService, RedisService, TokenService } from '@axiom/core';
-import type { UnitOfWork } from '@axiom/database';
 import type { logger } from '@axiom/utils';
 import type { success } from '@/lib/response';
+import type { createServices } from '@/lib/services';
 
 export interface AppBindings {
   DATABASE_URL: string;
@@ -14,13 +13,7 @@ export interface AppBindings {
 }
 
 export interface AppVariables {
-  services: {
-    authService: AuthService;
-    redisService: RedisService;
-    tokenService: TokenService;
-    passwordService: PasswordService;
-    uof: UnitOfWork;
-  };
+  services: ReturnType<typeof createServices>;
   tenantId: string;
   traceId: string;
   logger: typeof logger;

@@ -1,5 +1,4 @@
 import { type Context, Hono } from 'hono';
-import { success } from '@/lib/response';
 import { getValidData, getValidHeaders, validate } from '@/middleware/validation';
 import {
   type AuthHeadersType,
@@ -27,7 +26,7 @@ registerRoute.post(
       tenantId: tenantId,
     });
 
-    return success(c, user, 201, 'User registered successfully');
+    return c.get('success')(c, user, 201, 'User registered successfully');
   },
 );
 
