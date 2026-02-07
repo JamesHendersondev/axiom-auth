@@ -11,6 +11,7 @@ export interface AppBindings {
   EDGE_REDIS_TOKEN: string;
   APP_ENV: 'development' | 'production' | 'test';
   AUTH_PEPPER: string;
+  ALLOWED_ORIGINS: string;
 }
 
 export interface AppVariables {
