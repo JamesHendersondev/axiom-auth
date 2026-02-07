@@ -16,7 +16,22 @@ const basePath = '/v1';
 
 app.use('*', requestId());
 app.use('*', secureHeaders());
-app.use('*', cors());
+app.use(
+  '*',
+  cors({
+    origin: (origin, c) => {
+      const allowedOrigins = c.env.ALLOWED_ORIGINS?.split(',') || [];
+
+      if (c.env.APP_ENV === 'development' || allowedOrigins.includes(origin)) {
+        return origin;
+      }
+
+      return null;
+    },
+    allowMethods: ['GET', 'POST', 'OPTIONS'],
+    credentials: true,
+  }),
+);
 
 // Context Injection & Standard Headers
 app.use('*', async (c, next) => {
