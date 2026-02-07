@@ -68,13 +68,3 @@ export const createServices = (connections: Connections, config: ServiceConfig) 
     uof,
   };
 };
-
-export const getAuthService = (connections: Connections, config: ServiceConfig): AuthService => {
-  const otherServices = createServices(connections, config);
-
-  return createAuthService(
-    otherServices.uof,
-    otherServices.passwordService,
-    otherServices.tokenService,
-  );
-};

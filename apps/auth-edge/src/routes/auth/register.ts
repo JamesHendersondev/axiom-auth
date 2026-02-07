@@ -1,16 +1,7 @@
-import {
-  AuthService,
-  KeyService,
-  PasswordService,
-  RedisService,
-  TokenService,
-  UpstashAdapter,
-} from '@axiom/core';
-import * as schema from '@axiom/database';
-import { UnitOfWork } from '@axiom/database';
 import { ApiError } from '@axiom/utils';
 import { type Context, Hono } from 'hono';
 import { getConnectionsFromEnv } from '@/lib/infra';
+import { createServices } from '@/lib/services';
 import { validateBody } from '@/middleware/validation';
 import { LoginSchema, type LoginType } from '@/schemas/auth';
 import type { HonoContext } from '@/types';
@@ -18,30 +9,23 @@ import type { HonoContext } from '@/types';
 const loginRoute = new Hono<HonoContext>();
 
 loginRoute.post('/login', validateBody(LoginSchema), async (c: Context<HonoContext>) => {
-  const tenetId = c.req.header('X-Tenant-Id');
+  const tenantId = c.req.header('X-Tenant-Id');
 
-  if (!tenetId) {
+  if (!tenantId) {
     throw new ApiError('Missing Tenet ID', 400);
   }
 
-  const connection = getConnectionsFromEnv(c);
-
-  const redisService = new RedisService(new UpstashAdapter(connection.redis));
-
-  const passwordService = new PasswordService(c.env.AUTH_PEPPER);
-  const uof = new UnitOfWork(connection.db, tenetId);
-
-  const tokenService = new TokenService(
-    new KeyService(new schema.KeyRepository(connection.db, uof), redisService),
-  );
-
-  const authService = new AuthService(uof, passwordService, tokenService);
+  const connections = getConnectionsFromEnv(c);
+  const services = createServices(connections, {
+    authPepper: c.env.AUTH_PEPPER,
+    tenantId,
+  });
 
   const validatedData = c.get('validData') as LoginType;
 
-  const result = await authService.login({
+  const result = await services.authService.login({
     ...validatedData,
-    tenantId: tenetId,
+    tenantId: tenantId,
   });
 
   return c.json(
