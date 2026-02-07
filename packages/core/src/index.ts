@@ -3,6 +3,7 @@ export * from './crypto/key.service';
 export * from './crypto/token.service';
 export * from './infrastructure/redis/adapters/upstash.adapter';
 export * from './infrastructure/redis/decorators/cache.decorator';
+export * from './infrastructure/redis/services/rate-limit.service';
 export * from './infrastructure/redis/services/redis.service';
 export * from './infrastructure/redis/utils/keys';
 export * from './security/password.service';
