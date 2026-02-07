@@ -1,12 +1,14 @@
 import { createPrivateKey, createPublicKey, type KeyObject } from 'node:crypto';
 import { KeyAlgorithm, KeyStatus, KMS_CONFIG } from '@axiom/config';
-import type { KeyRepository } from '@axiom/database';
+import type { KeyRepository, UnitOfWork } from '@axiom/database';
 import { BaseError, logger } from '@axiom/utils';
 import { exportJWK, generateKeyPair, type JWK } from 'jose';
 import type { RedisService } from '../infrastructure/redis/services/redis.service';
 import { CacheKeys } from '../infrastructure/redis/utils/keys';
 
 type JwkCompat = JWK & { [key: string]: unknown };
+
+type RotatableRepository = KeyRepository & { unitOfWork: UnitOfWork };
 
 export class KeyService {
   constructor(
@@ -63,7 +65,9 @@ export class KeyService {
       throw new BaseError(`KeyService: No key found (${kid || 'active'})`);
     }
 
-    await this.redis.set(cacheKey, record.privateKey, KMS_CONFIG.CACHE_TTL.PRIVATE_KEY);
+    this.redis
+      .set(cacheKey, record.privateKey, KMS_CONFIG.CACHE_TTL.PRIVATE_KEY)
+      .catch((err) => logger.warn({ err }, 'Failed to update private key cache'));
 
     const jwk = JSON.parse(record.privateKey) as JWK;
 
@@ -88,7 +92,10 @@ export class KeyService {
     const record = await this.repo.findById(kid);
     if (!record) throw new BaseError('Public key not found');
 
-    await this.redis.set(cacheKey, record.publicKey, KMS_CONFIG.CACHE_TTL.PUBLIC_KEY);
+    this.redis
+      .set(cacheKey, record.publicKey, KMS_CONFIG.CACHE_TTL.PUBLIC_KEY)
+      .catch((err) => logger.warn({ err }, 'Failed to update public key cache'));
+
     return createPublicKey({
       key: JSON.parse(record.publicKey) as JwkCompat,
       format: 'jwk',
@@ -103,7 +110,10 @@ export class KeyService {
     const publicKeys = await this.repo.findAllPublicKeys();
     const jwks = { keys: publicKeys.map((pk) => JSON.parse(pk)) };
 
-    await this.redis.set(cacheKey, JSON.stringify(jwks), KMS_CONFIG.CACHE_TTL.JWKS);
+    this.redis
+      .set(cacheKey, JSON.stringify(jwks), KMS_CONFIG.CACHE_TTL.JWKS)
+      .catch((err) => logger.warn({ err }, 'Failed to update JWKS cache'));
+
     return jwks;
   }
 
@@ -145,7 +155,9 @@ export class KeyService {
       privateJwk.kid = kid;
       publicJwk.kid = kid;
 
-      const newKey = await (this.repo as any).rotateKey(
+      const rotatableRepo = this.repo as RotatableRepository;
+
+      const newKey = await rotatableRepo.rotateKey(
         {
           id: kid,
           publicKey: JSON.stringify(publicJwk),
@@ -157,7 +169,7 @@ export class KeyService {
         activeKey.id,
       );
 
-      await Promise.all([
+      await Promise.allSettled([
         this.redis.del(CacheKeys.kms.activePrivateKey()),
         this.redis.del(CacheKeys.kms.jwks()),
       ]);
@@ -167,7 +179,9 @@ export class KeyService {
       logger.error({ err }, '[KeyService] Critical failure during key rotation');
       throw err;
     } finally {
-      await this.redis.del(lockKey);
+      await this.redis
+        .del(lockKey)
+        .catch((err) => logger.error({ err }, '[KeyService] Failed to release rotation lock'));
     }
   }
 }
