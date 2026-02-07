@@ -15,6 +15,7 @@ export const CacheKeys = {
     jwks: () => {
       return 'kms:jwks';
     },
+    rotationLock: () => 'kms:rotation:lock',
   },
   auth: {
     session: (sessionId: string) => {

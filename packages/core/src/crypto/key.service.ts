@@ -1,6 +1,6 @@
 import { createPrivateKey, createPublicKey, type KeyObject } from 'node:crypto';
 import { KeyAlgorithm, KeyStatus, KMS_CONFIG } from '@axiom/config';
-import type { KeyRepository, UnitOfWork } from '@axiom/database';
+import type { KeyRepository } from '@axiom/database';
 import { BaseError, logger } from '@axiom/utils';
 import { exportJWK, generateKeyPair, type JWK } from 'jose';
 import type { RedisService } from '../infrastructure/redis/services/redis.service';
@@ -108,42 +108,66 @@ export class KeyService {
   }
 
   async rotateKeys(recordKey?: string): Promise<{ kid: string } | undefined | boolean> {
-    const activeKey = await this.repo.findActiveKey(recordKey);
-    if (!activeKey) {
-      await this.generateKey(KeyStatus.ACTIVE);
-      return;
+    const lockKey = CacheKeys.kms.rotationLock();
+
+    const acquired = await this.redis.setnx(lockKey, 'locked', 30);
+
+    if (!acquired) {
+      logger.debug('[KeyService] Rotation lock held by another instance. Skipping.');
+      return false;
     }
 
-    const diffDays = (Date.now() - new Date(activeKey.createdAt).getTime()) / (1000 * 60 * 60 * 24);
+    try {
+      const activeKey = await this.repo.findActiveKey(recordKey);
 
-    if (diffDays < KMS_CONFIG.ROTATION_INTERVAL_DAYS) return false;
+      if (!activeKey) {
+        await this.generateKey(KeyStatus.ACTIVE);
+        return;
+      }
 
-    const { privateKey, publicKey } = await generateKeyPair(KeyAlgorithm.EdDSA, {
-      extractable: true,
-    });
-    const kid = crypto.randomUUID();
+      const createdAt = new Date(activeKey.createdAt).getTime();
+      const diffDays = (Date.now() - createdAt) / (1000 * 60 * 60 * 24);
 
-    const privateJwk = await exportJWK(privateKey);
-    const publicJwk = await exportJWK(publicKey);
+      if (diffDays < KMS_CONFIG.ROTATION_INTERVAL_DAYS) {
+        return false;
+      }
 
-    privateJwk.kid = kid;
-    publicJwk.kid = kid;
+      logger.info('[KeyService] Rotating active signing key...');
 
-    const newKey = await (this.repo as KeyRepository & { unitOfWork: UnitOfWork }).rotateKey(
-      {
-        id: kid,
-        publicKey: JSON.stringify(publicJwk),
-        privateKey: JSON.stringify(privateJwk),
-        algorithm: KeyAlgorithm.EdDSA,
-        status: 'active',
-        createdAt: new Date(),
-      },
-      activeKey.id,
-    );
+      const { privateKey, publicKey } = await generateKeyPair(KeyAlgorithm.EdDSA, {
+        extractable: true,
+      });
 
-    await this.redis.del(CacheKeys.kms.activePrivateKey());
-    await this.redis.del(CacheKeys.kms.jwks());
+      const kid = crypto.randomUUID();
+      const privateJwk = await exportJWK(privateKey);
+      const publicJwk = await exportJWK(publicKey);
 
-    return { kid: newKey.id };
+      privateJwk.kid = kid;
+      publicJwk.kid = kid;
+
+      const newKey = await (this.repo as any).rotateKey(
+        {
+          id: kid,
+          publicKey: JSON.stringify(publicJwk),
+          privateKey: JSON.stringify(privateJwk),
+          algorithm: KeyAlgorithm.EdDSA,
+          status: 'active',
+          createdAt: new Date(),
+        },
+        activeKey.id,
+      );
+
+      await Promise.all([
+        this.redis.del(CacheKeys.kms.activePrivateKey()),
+        this.redis.del(CacheKeys.kms.jwks()),
+      ]);
+
+      return { kid: newKey.id };
+    } catch (err) {
+      logger.error({ err }, '[KeyService] Critical failure during key rotation');
+      throw err;
+    } finally {
+      await this.redis.del(lockKey);
+    }
   }
 }
