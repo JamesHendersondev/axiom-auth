@@ -43,7 +43,19 @@ export const MESSAGES = {
 } as const;
 
 type Messages = typeof MESSAGES;
+type Category = keyof Messages;
 
-export type MessageType = {
-  [Category in keyof Messages]: Messages[Category][keyof Messages[Category]];
-}[keyof Messages];
+export type MessageKey = {
+  [C in Category]: {
+    [K in keyof Messages[C]]: `${C}.${K & string}`;
+  }[keyof Messages[C]];
+}[Category];
+
+export type CategoryCodes = {
+  [C in Category]: Messages[C][keyof Messages[C]];
+}[Category];
+
+export const getMessage = <K extends MessageKey>(key: K): CategoryCodes => {
+  const [category, messageKey] = key.split('.') as [Category, keyof Messages[Category]];
+  return MESSAGES[category][messageKey] as CategoryCodes;
+};
