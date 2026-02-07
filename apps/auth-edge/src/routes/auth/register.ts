@@ -26,11 +26,7 @@ registerRoute.post(
       tenantId: tenantId,
     });
 
-    return c.get('success')(c, user, {
-      code: 'USER_REGISTERED',
-      message: 'User registered successfully',
-      status: 201,
-    });
+    return c.get('success')(c, user, 'AUTH.REGISTER_SUCCESS');
   },
 );
 

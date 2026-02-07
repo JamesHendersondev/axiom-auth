@@ -51,7 +51,7 @@ export type MessageKey = {
   }[keyof Messages[C]];
 }[Category];
 
-export type CategoryCodes = {
+type CategoryCodes = {
   [C in Category]: Messages[C][keyof Messages[C]];
 }[Category];
 

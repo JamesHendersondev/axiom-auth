@@ -1,17 +1,16 @@
 import { ApiError, type ApiResponse } from '@axiom/utils';
 import type { Context } from 'hono';
 import type { ContentfulStatusCode, StatusCode } from 'hono/utils/http-status';
-import { getMessage, type MESSAGES } from '@/lib/messages';
 import type { HonoContext } from '@/types';
+import { getMessage, type MessageKey } from './messages';
 
-export const success = <T, C extends keyof typeof MESSAGES, K extends keyof (typeof MESSAGES)[C]>(
+export const success = <T, K extends MessageKey>(
   c: Context<HonoContext>,
   data: T,
-  category: C,
-  key: K,
+  res: K,
   meta?: Record<string, unknown>,
 ) => {
-  const message = getMessage(category, key);
+  const message = getMessage(res);
 
   return c.json(
     {

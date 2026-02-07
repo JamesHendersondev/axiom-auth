@@ -31,11 +31,7 @@ loginRoute.post(
         user: result.user,
         accessToken: result.accessToken,
       },
-      {
-        code: 'LOGIN_SUCCESS',
-        message: 'Login successful',
-        status: 200,
-      },
+      'AUTH.LOGIN_SUCCESS',
     );
   },
 );
