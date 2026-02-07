@@ -6,9 +6,10 @@ import { secureHeaders } from 'hono/secure-headers';
 import { globalErrorHandler } from '@/middleware/error-handler';
 import { loggerMiddleware } from '@/middleware/logger';
 import { rateLimiter } from '@/middleware/rate-limiter';
+import { servicesMiddleware } from '@/middleware/services';
 import jwks from '@/routes/.well-known/jwks.json';
-import registerRoute from '@/routes/auth/login';
-import loginRoute from '@/routes/auth/register';
+import loginRoute from '@/routes/auth/login';
+import registerRoute from '@/routes/auth/register';
 import type { HonoContext } from '@/types';
 
 const app = new Hono<HonoContext>();
@@ -33,6 +34,8 @@ app.use('*', async (c, next) => {
 
 app.use('*', loggerMiddleware);
 
+app.use(`${basePath}/auth`, servicesMiddleware);
+
 app.use(`${basePath}/*`, rateLimiter);
 
 app.onError(globalErrorHandler);
@@ -40,8 +43,8 @@ app.onError(globalErrorHandler);
 app.route('/', jwks);
 
 // Auth Routes:
-app.route(`${basePath}/`, registerRoute);
-app.route(`${basePath}/`, loginRoute);
+app.route(`${basePath}/auth`, registerRoute);
+app.route(`${basePath}/auth`, loginRoute);
 
 app.route(`${basePath}`, app);
 

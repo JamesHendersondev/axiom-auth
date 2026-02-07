@@ -5,18 +5,18 @@ import { getValidData, getValidHeaders, validate } from '@/middleware/validation
 import {
   type AuthHeadersType,
   authHeadersSchema,
-  LoginSchema,
-  type LoginType,
+  type RegisterType,
+  registerSchema,
 } from '@/schemas/auth';
 import type { HonoContext } from '@/types';
 
-const loginRoute = new Hono<HonoContext>();
+const registerRoute = new Hono<HonoContext>();
 
-loginRoute.post(
-  '/login',
-  validate({ bodySchema: LoginSchema, headerSchema: authHeadersSchema }),
+registerRoute.post(
+  '/register',
+  validate({ bodySchema: registerSchema, headerSchema: authHeadersSchema }),
   async (c: Context<HonoContext>) => {
-    const body = getValidData<LoginType>(c);
+    const body = getValidData<RegisterType>(c);
     const headers = getValidHeaders<AuthHeadersType>(c);
 
     const tenantId = headers['x-tenant-id'];
@@ -27,19 +27,13 @@ loginRoute.post(
       tenantId,
     });
 
-    const result = await services.authService.login({
+    const user = await services.authService.register({
       ...body,
       tenantId: tenantId,
     });
 
-    return c.json(
-      {
-        user: result.user,
-        accessToken: result.accessToken,
-      },
-      200,
-    );
+    return c.json(user, 201);
   },
 );
 
-export default loginRoute;
+export default registerRoute;
