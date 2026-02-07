@@ -25,7 +25,10 @@ export class TenantScope {
 
   async findUserByEmail(email: string) {
     return this.db.query.users.findFirst({
-      where: orm.and(orm.eq(users.tenantId, this.tenantId), orm.eq(users.email, email)),
+      where: orm.and(
+        orm.eq(users.tenantId, this.tenantId),
+        orm.eq(users.email, email.toLowerCase()),
+      ),
       with: {
         identities: true,
       },
