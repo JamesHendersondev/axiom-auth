@@ -9,10 +9,8 @@ import {
 import * as schema from '@axiom/database';
 import { UnitOfWork } from '@axiom/database';
 import { ApiError } from '@axiom/utils';
-import { Redis } from '@upstash/redis';
-import { drizzle } from 'drizzle-orm/postgres-js';
 import { type Context, Hono } from 'hono';
-import postgres from 'postgres';
+import { getConnections } from '@/lib/infra';
 import { validateBody } from '@/middleware/validation';
 import { LoginSchema, type LoginType } from '@/schemas/auth';
 import type { HonoContext } from '@/types';
@@ -26,22 +24,18 @@ loginRoute.post('/login', validateBody(LoginSchema), async (c: Context<HonoConte
     throw new ApiError('Missing Tenet ID', 400);
   }
 
-  const db = drizzle(postgres(c.env.DATABASE_URL), { schema });
+  const connection = getConnections(c.env.DATABASE_URL, {
+    url: c.env.EDGE_REDIS_URL,
+    token: c.env.EDGE_REDIS_TOKEN,
+  });
 
-  const redisService = new RedisService(
-    new UpstashAdapter(
-      new Redis({
-        url: c.env.EDGE_REDIS_URL,
-        token: c.env.EDGE_REDIS_TOKEN,
-      }),
-    ),
-  );
+  const redisService = new RedisService(new UpstashAdapter(connection.redis));
 
   const passwordService = new PasswordService(c.env.AUTH_PEPPER);
-  const uof = new UnitOfWork(db, tenetId);
+  const uof = new UnitOfWork(connection.db, tenetId);
 
   const tokenService = new TokenService(
-    new KeyService(new schema.KeyRepository(db, uof), redisService),
+    new KeyService(new schema.KeyRepository(connection.db, uof), redisService),
   );
 
   const authService = new AuthService(uof, passwordService, tokenService);

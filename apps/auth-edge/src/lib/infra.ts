@@ -16,3 +16,13 @@ export const getRedis = (url: string, token: string): Redis => {
 
   return redis;
 };
+
+export const getConnections = (
+  databaseUrl: string,
+  redis: { url: string; token: string },
+): { redis: Redis; db: PostgresJsDatabase<typeof schema> } => {
+  return {
+    db: getDb(databaseUrl),
+    redis: getRedis(redis.url, redis.token),
+  };
+};
