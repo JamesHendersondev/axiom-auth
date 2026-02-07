@@ -54,7 +54,7 @@ export const rateLimiter = async (c: Context<HonoContext>, next: Next) => {
 
   if (res === 0) {
     c.header('Retry-After', RATE_LIMIT_CONFIG.DEFAULT.DURATION_SECONDS.toString());
-    throw new ApiError('Too Many Requests', 429);
+    throw new ApiError('SYSTEM.RATE_LIMIT_EXCEEDED');
   }
 
   await next();

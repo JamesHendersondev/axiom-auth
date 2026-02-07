@@ -29,7 +29,7 @@ export class AuthService {
   async register(data: RegisterSchema): Promise<typeof users.$inferSelect> {
     return this.unitOfWork.execute(async (scope) => {
       const existingUser = await scope.findUserByEmail(data.email);
-      if (existingUser) throw new ApiError('User already exists', 409);
+      if (existingUser) throw new ApiError('AUTH.USER_ALREADY_EXISTS');
 
       const passwordHash = await this.passwordService.hash(data.password);
 
@@ -49,7 +49,7 @@ export class AuthService {
   async login(data: LoginInput): Promise<{ user: typeof users.$inferSelect; accessToken: string }> {
     return this.unitOfWork.execute(async (scope) => {
       const user = await scope.findUserByEmail(data.email);
-      if (!user) throw new ApiError('Invalid credentials', 401);
+      if (!user) throw new ApiError('AUTH.INVALID_CREDENTIALS');
 
       const identity = await scope.db.query.identities.findFirst({
         where: and(
@@ -59,11 +59,11 @@ export class AuthService {
         ),
       });
 
-      if (!identity?.passwordHash) throw new ApiError('Invalid credentials', 401);
+      if (!identity?.passwordHash) throw new ApiError('AUTH.INVALID_CREDENTIALS');
 
       const isValid = await this.passwordService.verify(identity.passwordHash, data.password);
 
-      if (!isValid) throw new ApiError('Invalid credentials', 401);
+      if (!isValid) throw new ApiError('AUTH.INVALID_CREDENTIALS');
 
       const accessToken = await this.tokenService.signAccessToken({
         sub: user.id,
