@@ -1,4 +1,5 @@
 import { type Context, Hono } from 'hono';
+import { success } from '@/lib/response';
 import { getValidData, getValidHeaders, validate } from '@/middleware/validation';
 import {
   type AuthHeadersType,
@@ -25,13 +26,10 @@ loginRoute.post(
       tenantId: tenantId,
     });
 
-    return c.json(
-      {
-        user: result.user,
-        accessToken: result.accessToken,
-      },
-      200,
-    );
+    return success(c, {
+      user: result.user,
+      accessToken: result.accessToken,
+    });
   },
 );
 

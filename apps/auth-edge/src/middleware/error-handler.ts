@@ -1,6 +1,7 @@
 import { ApiError } from '@axiom/utils';
 import type { Context } from 'hono';
-import type { ContentfulStatusCode } from 'hono/utils/http-status';
+import type { StatusCode } from 'hono/utils/http-status';
+import { error } from '@/lib/response';
 import type { HonoContext } from '@/types';
 
 export const globalErrorHandler = async (err: unknown, c: Context<HonoContext>) => {
@@ -9,12 +10,13 @@ export const globalErrorHandler = async (err: unknown, c: Context<HonoContext>) 
 
   c.header('X-Trace-Id', traceId);
 
-  const statusCode: number = err instanceof ApiError ? err.statusCode : 500;
+  const statusCode = err instanceof ApiError ? err.statusCode : 500;
 
   if (statusCode >= 500) {
     logger.error(
       {
-        err: err instanceof Error ? { message: err.message, stack: err.stack } : err,
+        err:
+          err instanceof Error ? { message: err.message, stack: err.stack, name: err.name } : err,
         traceId,
       },
       'Critical system error caught by global handler',
@@ -29,12 +31,5 @@ export const globalErrorHandler = async (err: unknown, c: Context<HonoContext>) 
     );
   }
 
-  return c.json(
-    {
-      error: err instanceof Error ? err.name : 'InternalServerError',
-      message: err instanceof Error ? err.message : 'An unexpected error occurred',
-      traceId,
-    },
-    statusCode as ContentfulStatusCode,
-  );
+  return error(c, err, statusCode as StatusCode);
 };
