@@ -41,3 +41,9 @@ export const MESSAGES = {
     },
   },
 } as const;
+
+type Messages = typeof MESSAGES;
+
+export type MessageType = {
+  [Category in keyof Messages]: Messages[Category][keyof Messages[Category]];
+}[keyof Messages];

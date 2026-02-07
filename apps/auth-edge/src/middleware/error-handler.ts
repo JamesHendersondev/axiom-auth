@@ -1,6 +1,6 @@
 import { ApiError } from '@axiom/utils';
 import type { Context } from 'hono';
-import type { StatusCode } from 'hono/utils/http-status';
+import type { ContentfulStatusCode } from 'hono/utils/http-status';
 import { error } from '@/lib/response';
 import type { HonoContext } from '@/types';
 
@@ -31,5 +31,5 @@ export const globalErrorHandler = async (err: unknown, c: Context<HonoContext>) 
     );
   }
 
-  return error(c, err, statusCode as StatusCode);
+  return error(c, err, statusCode as ContentfulStatusCode);
 };
