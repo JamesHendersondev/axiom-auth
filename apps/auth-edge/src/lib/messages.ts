@@ -1,4 +1,5 @@
-/** biome-ignore-all lint/style/useNamingConvention: It's okay to use in here. */
+/** biome-ignore-all lint/style/useNamingConvention: Using this naming convention intentionally for constant keys.
+. */
 
 export const MESSAGES = {
   AUTH: {
@@ -38,6 +39,28 @@ export const MESSAGES = {
       status: 429,
       message: 'Too many requests, please try again later',
       code: 'RATE_LIMIT_EXCEEDED',
+    },
+  },
+  JWKS: {
+    FETCH_SUCCESS: {
+      status: 200,
+      message: 'JWKS fetched successfully',
+      code: 'JWKS_FETCH_SUCCESS',
+    },
+    FETCH_FAILED: {
+      status: 500,
+      message: 'Failed to fetch JWKS',
+      code: 'JWKS_FETCH_FAILED',
+    },
+    CACHE_HIT: {
+      status: 200,
+      message: 'JWKS served from cache',
+      code: 'JWKS_CACHE_HIT',
+    },
+    CACHE_MISS: {
+      status: 200,
+      message: 'JWKS cache miss, fetching from database',
+      code: 'JWKS_CACHE_MISS',
     },
   },
 } as const;

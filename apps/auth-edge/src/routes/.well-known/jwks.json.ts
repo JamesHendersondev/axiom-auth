@@ -29,7 +29,7 @@ jwks.get('/.well-known/jwks.json', async (c) => {
   const data = await keyService.getJwks();
 
   c.header('Cache-Control', 'public, max-age=3600, stale-while-revalidate=600');
-  return c.json(data);
+  return c.get('success')(c, data, 'JWKS.FETCH_SUCCESS');
 });
 
 export default jwks;
