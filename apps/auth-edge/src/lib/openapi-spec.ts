@@ -37,6 +37,21 @@ export const openApiSpec = {
           },
         },
       },
+      AuthResponse: {
+        type: 'object',
+        properties: {
+          user: { $ref: '#/components/schemas/User' },
+          accessToken: { type: 'string', example: 'v4.public.eyJ...' },
+        },
+      },
+      Error: {
+        type: 'object',
+        properties: {
+          error: { type: 'string', example: 'ApiError' },
+          message: { type: 'string', example: 'Invalid credentials' },
+          traceId: { type: 'string', example: 'req_abc123' },
+        },
+      },
     },
   },
 };
