@@ -8,7 +8,7 @@ export class TenantScope {
   private stagedEvents: Array<{ eventName: string; payload: unknown }> = [];
 
   constructor(
-    protected readonly db: PostgresJsDatabase<typeof schema>,
+    public readonly db: PostgresJsDatabase<typeof schema>,
     private readonly tenantId: string,
   ) {}
 

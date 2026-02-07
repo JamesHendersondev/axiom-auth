@@ -16,6 +16,7 @@ const testEnv: AppBindings = {
   EDGE_REDIS_URL: env.EDGE_REDIS_URL,
   EDGE_REDIS_TOKEN: env.EDGE_REDIS_TOKEN,
   AUTH_PEPPER: 'test-pepper-secret-value-123456',
+  ALLOWED_ORIGINS: 'http://localhost:3000/',
 };
 
 const createTestTenant = async (name: string, slug: string) => {
