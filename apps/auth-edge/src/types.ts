@@ -3,6 +3,7 @@
 import type { AuthService, PasswordService, RedisService, TokenService } from '@axiom/core';
 import type { UnitOfWork } from '@axiom/database';
 import type { logger } from '@axiom/utils';
+import type { success } from '@/lib/response';
 
 export interface AppBindings {
   DATABASE_URL: string;
@@ -13,8 +14,6 @@ export interface AppBindings {
 }
 
 export interface AppVariables {
-  traceId: string;
-  logger: typeof logger;
   services: {
     authService: AuthService;
     redisService: RedisService;
@@ -23,6 +22,9 @@ export interface AppVariables {
     uof: UnitOfWork;
   };
   tenantId: string;
+  traceId: string;
+  logger: typeof logger;
+  success: typeof success;
 }
 
 export type HonoContext = {
