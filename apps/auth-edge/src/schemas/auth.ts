@@ -16,20 +16,27 @@ const Password = v.pipe(
 
 const Name = v.pipe(v.string(), v.maxLength(100, 'Name must be at most 100 characters.'));
 
-// Schema
+// ------------------------------ Body Schema------------------------------
 
+// Schemas and types for user login requests
 export const LoginSchema = v.object({
   email: Email,
   password: Password,
 });
+export type RegisterType = v.InferInput<typeof RegisterSchema>;
 
+// Schemas and types for user registration requests
 export const RegisterSchema = v.object({
   name: v.optional(Name),
   email: Email,
   password: Password,
 });
-
-// types
-
-export type RegisterType = v.InferInput<typeof RegisterSchema>;
 export type LoginType = v.InferInput<typeof LoginSchema>;
+
+// ------------------------ Header schema-------------------------------
+
+// Schemas and types for authenticated requests (requires X-Tenant-Id header)
+export const authHeadersSchema = v.object({
+  'x-tenant-id': v.string(),
+});
+export type AuthHeadersType = v.InferInput<typeof authHeadersSchema>;
