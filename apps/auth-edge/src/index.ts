@@ -11,6 +11,8 @@ import jwks from '@/routes/.well-known/jwks.json';
 import loginRoute from '@/routes/auth/login';
 import registerRoute from '@/routes/auth/register';
 import type { HonoContext } from '@/types';
+import { validate } from './middleware/validation';
+import { authHeadersSchema } from './schemas/auth';
 
 const app = new Hono<HonoContext>();
 const basePath = '/v1';
@@ -34,7 +36,7 @@ app.use('*', async (c, next) => {
 
 app.use('*', loggerMiddleware);
 
-app.use(`${basePath}/auth`, servicesMiddleware);
+app.use(`${basePath}/auth`, validate({ headerSchema: authHeadersSchema }), servicesMiddleware);
 
 app.use(`${basePath}/*`, rateLimiter);
 
