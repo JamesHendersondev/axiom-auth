@@ -26,19 +26,25 @@ export class AuthService {
     private readonly tokenService: TokenService,
   ) {}
 
+  private normalizeEmail(email: string): string {
+    return email.toLowerCase().trim();
+  }
+
   async register(data: RegisterSchema): Promise<typeof users.$inferSelect> {
+    const normalizedEmail = this.normalizeEmail(data.email);
+
     return this.unitOfWork.execute(async (scope) => {
-      const existingUser = await scope.findUserByEmail(data.email);
+      const existingUser = await scope.findUserByEmail(normalizedEmail);
       if (existingUser) throw new ApiError('AUTH.USER_ALREADY_EXISTS');
 
       const passwordHash = await this.passwordService.hash(data.password);
 
       const [user] = await scope.createUser({
-        email: data.email,
+        email: normalizedEmail,
         name: data.name,
       });
 
-      await scope.createIdentity(user.id, EMAIL_PROVIDER, data.email, {
+      await scope.createIdentity(user.id, EMAIL_PROVIDER, normalizedEmail, {
         passwordHash,
       });
 
@@ -47,23 +53,35 @@ export class AuthService {
   }
 
   async login(data: LoginInput): Promise<{ user: typeof users.$inferSelect; accessToken: string }> {
+    const normalizedEmail = this.normalizeEmail(data.email);
+
     return this.unitOfWork.execute(async (scope) => {
-      const user = await scope.findUserByEmail(data.email);
-      if (!user) throw new ApiError('AUTH.INVALID_CREDENTIALS');
+      const user = await scope.findUserByEmail(normalizedEmail);
 
-      const identity = await scope.db.query.identities.findFirst({
-        where: and(
-          eq(identities.userId, user.id),
-          eq(identities.provider, EMAIL_PROVIDER),
-          eq(identities.providerId, data.email),
-        ),
-      });
+      let hashToVerify = this.passwordService.getDummyHash();
+      let identityId: string | null = null;
+      const userExists = !!user;
 
-      if (!identity?.passwordHash) throw new ApiError('AUTH.INVALID_CREDENTIALS');
+      if (user) {
+        const identity = await scope.db.query.identities.findFirst({
+          where: and(
+            eq(identities.userId, user.id),
+            eq(identities.provider, EMAIL_PROVIDER),
+            eq(identities.providerId, normalizedEmail),
+          ),
+        });
 
-      const isValid = await this.passwordService.verify(identity.passwordHash, data.password);
+        if (identity?.passwordHash) {
+          hashToVerify = identity.passwordHash;
+          identityId = identity.id;
+        }
+      }
 
-      if (!isValid) throw new ApiError('AUTH.INVALID_CREDENTIALS');
+      const isValid = await this.passwordService.verify(hashToVerify, data.password);
+
+      if (!userExists || !isValid || !identityId) {
+        throw new ApiError('AUTH.INVALID_CREDENTIALS');
+      }
 
       const accessToken = await this.tokenService.signAccessToken({
         sub: user.id,
@@ -75,7 +93,7 @@ export class AuthService {
       await scope.db
         .update(identities)
         .set({ lastSignInAt: new Date() })
-        .where(eq(identities.id, identity.id));
+        .where(eq(identities.id, identityId));
 
       return { user, accessToken };
     });

@@ -8,6 +8,7 @@ import { loggerMiddleware } from '@/middleware/logger';
 import { rateLimiter } from '@/middleware/rate-limiter';
 import jwks from '@/routes/.well-known/jwks.json';
 import authRouter from '@/routes/auth';
+import docs from '@/routes/docs';
 import type { HonoContext } from '@/types';
 
 const app = new Hono<HonoContext>();
@@ -31,6 +32,8 @@ app.use('*', async (c, next) => {
 });
 
 app.use('*', loggerMiddleware);
+
+app.route('/', docs);
 
 app.use(`${basePath}/*`, rateLimiter);
 
