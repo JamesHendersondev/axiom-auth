@@ -65,9 +65,11 @@ export class KeyService {
       throw new BaseError(`KeyService: No key found (${kid || 'active'})`);
     }
 
-    this.redis
-      .set(cacheKey, record.privateKey, KMS_CONFIG.CACHE_TTL.PRIVATE_KEY)
-      .catch((err) => logger.warn({ err }, 'Failed to update private key cache'));
+    try {
+      await this.redis.set(cacheKey, record.privateKey, KMS_CONFIG.CACHE_TTL.PRIVATE_KEY);
+    } catch (err) {
+      logger.warn({ err }, 'Failed to update private key cache');
+    }
 
     const jwk = JSON.parse(record.privateKey) as JWK;
 
@@ -92,9 +94,11 @@ export class KeyService {
     const record = await this.repo.findById(kid);
     if (!record) throw new BaseError('Public key not found');
 
-    this.redis
-      .set(cacheKey, record.publicKey, KMS_CONFIG.CACHE_TTL.PUBLIC_KEY)
-      .catch((err) => logger.warn({ err }, 'Failed to update public key cache'));
+    try {
+      await this.redis.set(cacheKey, record.publicKey, KMS_CONFIG.CACHE_TTL.PUBLIC_KEY);
+    } catch (err) {
+      logger.warn({ err }, 'Failed to update public key cache');
+    }
 
     return createPublicKey({
       key: JSON.parse(record.publicKey) as JwkCompat,
@@ -110,9 +114,11 @@ export class KeyService {
     const publicKeys = await this.repo.findAllPublicKeys();
     const jwks = { keys: publicKeys.map((pk) => JSON.parse(pk)) };
 
-    this.redis
-      .set(cacheKey, JSON.stringify(jwks), KMS_CONFIG.CACHE_TTL.JWKS)
-      .catch((err) => logger.warn({ err }, 'Failed to update JWKS cache'));
+    try {
+      await this.redis.set(cacheKey, JSON.stringify(jwks), KMS_CONFIG.CACHE_TTL.JWKS);
+    } catch (err) {
+      logger.warn({ err }, 'Failed to update JWKS cache');
+    }
 
     return jwks;
   }

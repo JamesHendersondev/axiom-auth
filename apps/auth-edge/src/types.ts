@@ -3,6 +3,7 @@
 import type { logger } from '@axiom/utils';
 import type { success } from '@/lib/response';
 import type { createServices } from '@/lib/services';
+import type { getConnectionsFromEnv } from './lib/infra';
 
 export interface AppBindings {
   DATABASE_URL: string;
@@ -14,6 +15,7 @@ export interface AppBindings {
 
 export interface AppVariables {
   services: ReturnType<typeof createServices>;
+  connections: typeof getConnectionsFromEnv;
   tenantId: string;
   traceId: string;
   logger: typeof logger;

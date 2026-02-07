@@ -1,7 +1,6 @@
 import { RATE_LIMIT_CONFIG } from '@axiom/config';
 import { CacheKeys } from '@axiom/core';
 import { ApiError } from '@axiom/utils';
-import { Redis } from '@upstash/redis';
 import type { Context, Next } from 'hono';
 import type { HonoContext } from '@/types';
 
@@ -33,10 +32,7 @@ export const rateLimiter = async (c: Context<HonoContext>, next: Next) => {
     return await next();
   }
 
-  const redis = new Redis({
-    url: c.env.EDGE_REDIS_URL,
-    token: c.env.EDGE_REDIS_TOKEN,
-  });
+  const connection = c.get('connections')(c);
 
   const data = {
     limit: RATE_LIMIT_CONFIG.DEFAULT.POINTS,
@@ -46,7 +42,7 @@ export const rateLimiter = async (c: Context<HonoContext>, next: Next) => {
     key: CacheKeys.rateLimit.ip(ip),
   };
 
-  const res = await redis.eval(
+  const res = await connection.redis.eval(
     SLIDING_WINDOW_LUA,
     [data.key],
     [data.limit, data.window, data.now, data.memberId],

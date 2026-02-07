@@ -13,6 +13,7 @@ import type { Connections, DatabaseConnection } from './infra';
 
 let redisServiceInstance: RedisService | null = null;
 let tokenServiceInstance: TokenService | null = null;
+let passwordServiceInstance: PasswordService | null = null;
 
 const getRedisService = (redis: Redis): RedisService => {
   if (!redisServiceInstance) {
@@ -30,23 +31,14 @@ const getTokenService = (db: DatabaseConnection, redisService: RedisService): To
   return tokenServiceInstance;
 };
 
-const createPasswordService = (authPepper: string): PasswordService => {
-  if (!authPepper) {
-    throw new Error('AUTH_PEPPER is required');
+const getPasswordService = (authPepper: string): PasswordService => {
+  if (!passwordServiceInstance) {
+    if (!authPepper) {
+      throw new Error('AUTH_PEPPER is required');
+    }
+    passwordServiceInstance = new PasswordService(authPepper);
   }
-  return new PasswordService(authPepper);
-};
-
-const createUnitOfWork = (db: DatabaseConnection, tenantId: string): UnitOfWork => {
-  return new UnitOfWork(db, tenantId);
-};
-
-const createAuthService = (
-  uof: UnitOfWork,
-  passwordService: PasswordService,
-  tokenService: TokenService,
-): AuthService => {
-  return new AuthService(uof, passwordService, tokenService);
+  return passwordServiceInstance;
 };
 
 export interface ServiceConfig {
@@ -57,11 +49,11 @@ export interface ServiceConfig {
 export const createServices = (connections: Connections, config: ServiceConfig) => {
   const redisService = getRedisService(connections.redis);
   const tokenService = getTokenService(connections.db, redisService);
-  const passwordService = createPasswordService(config.authPepper);
-  const uof = createUnitOfWork(connections.db, config.tenantId);
+  const passwordService = getPasswordService(config.authPepper);
+  const uof = new UnitOfWork(connections.db, config.tenantId);
 
   return {
-    authService: createAuthService(uof, passwordService, tokenService),
+    authService: new AuthService(uof, passwordService, tokenService),
     redisService,
     tokenService,
     passwordService,
