@@ -1,23 +1,24 @@
 import { ApiError, type ApiResponse } from '@axiom/utils';
 import type { Context } from 'hono';
 import type { ContentfulStatusCode, StatusCode } from 'hono/utils/http-status';
+import type { MessageType } from '@/lib/messages';
 import type { HonoContext } from '@/types';
 
 export const success = <T>(
   c: Context<HonoContext>,
   data: T,
-  status: ContentfulStatusCode = 200,
-  message?: string,
+  res: MessageType,
   meta?: Record<string, unknown>,
 ) => {
   return c.json(
     {
       success: true,
       data,
-      message,
+      message: res.message,
+      code: res.code,
       meta,
     } satisfies ApiResponse<T>,
-    status,
+    res.status,
   );
 };
 

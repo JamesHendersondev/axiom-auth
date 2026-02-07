@@ -25,10 +25,18 @@ loginRoute.post(
       tenantId: tenantId,
     });
 
-    return c.get('success')(c, {
-      user: result.user,
-      accessToken: result.accessToken,
-    });
+    return c.get('success')(
+      c,
+      {
+        user: result.user,
+        accessToken: result.accessToken,
+      },
+      {
+        code: 'LOGIN_SUCCESS',
+        message: 'Login successful',
+        status: 200,
+      },
+    );
   },
 );
 

@@ -2,7 +2,8 @@ export type ApiResponse<T = unknown> =
   | {
       success: true;
       data: T;
-      message?: string;
+      message: string;
+      code: string;
       meta?: Record<string, unknown>;
     }
   | {
