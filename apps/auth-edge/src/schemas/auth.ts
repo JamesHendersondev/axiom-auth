@@ -23,15 +23,15 @@ export const LoginSchema = v.object({
   email: Email,
   password: Password,
 });
-export type RegisterType = v.InferInput<typeof RegisterSchema>;
+export type LoginType = v.InferInput<typeof LoginSchema>;
 
 // Schemas and types for user registration requests
-export const RegisterSchema = v.object({
+export const registerSchema = v.object({
   name: v.optional(Name),
   email: Email,
   password: Password,
 });
-export type LoginType = v.InferInput<typeof LoginSchema>;
+export type RegisterType = v.InferInput<typeof registerSchema>;
 
 // ------------------------ Header schema-------------------------------
 

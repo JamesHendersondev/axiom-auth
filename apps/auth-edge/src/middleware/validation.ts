@@ -29,3 +29,11 @@ export const validate = ({ bodySchema, headerSchema }: ValidatorOptions) => {
     await next();
   };
 };
+
+export const getValidData = <T>(c: Context): T => {
+  return c.get('validData') as T;
+};
+
+export const getValidHeaders = <T>(c: Context): T => {
+  return c.get('validHeaders') as T;
+};

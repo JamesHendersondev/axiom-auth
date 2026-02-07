@@ -1,9 +1,13 @@
-import { ApiError } from '@axiom/utils';
 import { type Context, Hono } from 'hono';
 import { getConnectionsFromEnv } from '@/lib/infra';
 import { createServices } from '@/lib/services';
-import { validate } from '@/middleware/validation';
-import { authHeadersSchema, LoginSchema, type LoginType } from '@/schemas/auth';
+import { getValidData, getValidHeaders, validate } from '@/middleware/validation';
+import {
+  type AuthHeadersType,
+  authHeadersSchema,
+  LoginSchema,
+  type LoginType,
+} from '@/schemas/auth';
 import type { HonoContext } from '@/types';
 
 const loginRoute = new Hono<HonoContext>();
@@ -12,11 +16,10 @@ loginRoute.post(
   '/login',
   validate({ bodySchema: LoginSchema, headerSchema: authHeadersSchema }),
   async (c: Context<HonoContext>) => {
-    const tenantId = c.req.header('X-Tenant-Id');
+    const body = getValidData<LoginType>(c);
+    const headers = getValidHeaders<AuthHeadersType>(c);
 
-    if (!tenantId) {
-      throw new ApiError('Missing Tenet ID', 400);
-    }
+    const tenantId = headers['x-tenant-id'];
 
     const connections = getConnectionsFromEnv(c);
     const services = createServices(connections, {
@@ -24,10 +27,8 @@ loginRoute.post(
       tenantId,
     });
 
-    const validatedData = c.get('validData') as LoginType;
-
     const result = await services.authService.login({
-      ...validatedData,
+      ...body,
       tenantId: tenantId,
     });
 

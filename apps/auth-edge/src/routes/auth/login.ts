@@ -1,22 +1,25 @@
-import { ApiError } from '@axiom/utils';
 import { type Context, Hono } from 'hono';
 import { getConnectionsFromEnv } from '@/lib/infra';
 import { createServices } from '@/lib/services';
-import { validate } from '@/middleware/validation';
-import { authHeadersSchema, RegisterSchema, type RegisterType } from '@/schemas/auth';
+import { getValidData, getValidHeaders, validate } from '@/middleware/validation';
+import {
+  type AuthHeadersType,
+  authHeadersSchema,
+  type RegisterType,
+  registerSchema,
+} from '@/schemas/auth';
 import type { HonoContext } from '@/types';
 
 const registerRoute = new Hono<HonoContext>();
 
 registerRoute.post(
   '/register',
-  validate({ bodySchema: RegisterSchema, headerSchema: authHeadersSchema }),
+  validate({ bodySchema: registerSchema, headerSchema: authHeadersSchema }),
   async (c: Context<HonoContext>) => {
-    const tenantId = c.req.header('X-Tenant-Id');
+    const body = getValidData<RegisterType>(c);
+    const headers = getValidHeaders<AuthHeadersType>(c);
 
-    if (!tenantId) {
-      throw new ApiError('Missing Tenet ID', 400);
-    }
+    const tenantId = headers['x-tenant-id'];
 
     const connections = getConnectionsFromEnv(c);
     const services = createServices(connections, {
@@ -24,10 +27,8 @@ registerRoute.post(
       tenantId,
     });
 
-    const validatedData = c.get('validData') as RegisterType;
-
     const user = await services.authService.register({
-      ...validatedData,
+      ...body,
       tenantId: tenantId,
     });
 

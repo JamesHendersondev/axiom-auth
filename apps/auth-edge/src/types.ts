@@ -12,7 +12,6 @@ export interface AppBindings {
 export interface AppVariables {
   traceId: string;
   logger: typeof logger;
-  validData: unknown;
 }
 
 export type HonoContext = {
