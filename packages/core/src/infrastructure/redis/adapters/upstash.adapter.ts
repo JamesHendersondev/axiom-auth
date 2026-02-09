@@ -26,6 +26,14 @@ export class UpstashAdapter implements AxiomRedisAdapter {
     return this.client.eval(script, keys, args);
   }
 
+  async setnx(key: string, value: string, ttl: number): Promise<boolean> {
+    const result = await this.client.set(key, value, {
+      ex: ttl,
+      nx: true,
+    });
+    return result === 'OK';
+  }
+
   async xadd(key: string, id: string, fields: Record<string, unknown>) {
     return this.client.xadd(key, id, fields);
   }

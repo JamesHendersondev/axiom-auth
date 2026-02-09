@@ -7,5 +7,9 @@
       "@/*": ["./src/*"]
     }
   },
-  "include": ["src", "src/routes/.well-known/jwks.json.ts"]
+  "include": [
+    "src",
+    "src/routes/.well-known/jwks.json.ts",
+    "../../packages/utils/src/lib/messages.ts"
+  ]
 }

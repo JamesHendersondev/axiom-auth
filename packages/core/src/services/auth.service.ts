@@ -1,6 +1,5 @@
-import { identities, type UnitOfWork, type users } from '@axiom/database';
+import type { UnitOfWork, users } from '@axiom/database';
 import { ApiError } from '@axiom/utils';
-import { and, eq } from 'drizzle-orm';
 import type { TokenService } from '../crypto/token.service';
 import type { PasswordService } from '../security/password.service';
 
@@ -17,6 +16,13 @@ interface LoginInput {
   tenantId: string;
 }
 
+interface PostgresError {
+  code?: string;
+  cause?: {
+    code?: string;
+  };
+}
+
 const EMAIL_PROVIDER = 'email';
 
 export class AuthService {
@@ -27,43 +33,75 @@ export class AuthService {
   ) {}
 
   async register(data: RegisterSchema): Promise<typeof users.$inferSelect> {
-    return this.unitOfWork.execute(async (scope) => {
-      const existingUser = await scope.findUserByEmail(data.email);
-      if (existingUser) throw new ApiError('User already exists', 409);
+    const email = data.email.toLowerCase().trim();
 
-      const passwordHash = await this.passwordService.hash(data.password);
+    try {
+      return await this.unitOfWork.execute(async (scope) => {
+        const existingUser = await scope.findUserByEmail(email);
+        if (existingUser) throw new ApiError('AUTH.USER_ALREADY_EXISTS');
 
-      const [user] = await scope.createUser({
-        email: data.email,
-        name: data.name,
+        const passwordHash = await this.passwordService.hash(data.password);
+
+        const [user] = await scope.createUser({
+          email,
+          name: data.name,
+        });
+
+        await scope.createIdentity(user.id, EMAIL_PROVIDER, email, {
+          passwordHash,
+        });
+
+        scope.queueEvent('USER.REGISTERED', {
+          userId: user.id,
+          email: user.email,
+          tenantId: data.tenantId,
+          name: user.name,
+        });
+
+        return user;
       });
+    } catch (err) {
+      const errorString = String(err);
+      const pgError = err as PostgresError;
+      const errorCode = pgError?.code || pgError?.cause?.code;
 
-      await scope.createIdentity(user.id, EMAIL_PROVIDER, data.email, {
-        passwordHash,
-      });
-
-      return user;
-    });
+      if (
+        errorCode === '23505' ||
+        errorString.includes('23505') ||
+        errorString.toLowerCase().includes('unique constraint')
+      ) {
+        throw new ApiError('AUTH.USER_ALREADY_EXISTS');
+      }
+      throw err;
+    }
   }
 
   async login(data: LoginInput): Promise<{ user: typeof users.$inferSelect; accessToken: string }> {
+    const email = data.email.toLowerCase().trim();
+
     return this.unitOfWork.execute(async (scope) => {
-      const user = await scope.findUserByEmail(data.email);
-      if (!user) throw new ApiError('Invalid credentials', 401);
+      let userExists = false;
 
-      const identity = await scope.db.query.identities.findFirst({
-        where: and(
-          eq(identities.userId, user.id),
-          eq(identities.provider, EMAIL_PROVIDER),
-          eq(identities.providerId, data.email),
-        ),
-      });
+      const user = await scope.findUserByEmail(email);
 
-      if (!identity?.passwordHash) throw new ApiError('Invalid credentials', 401);
+      const identityRecord = user?.identities.find(
+        (id) => id.provider === EMAIL_PROVIDER && id.providerId === email,
+      );
 
-      const isValid = await this.passwordService.verify(identity.passwordHash, data.password);
+      if (user && identityRecord) {
+        userExists = true;
+      }
 
-      if (!isValid) throw new ApiError('Invalid credentials', 401);
+      const hashToVerify =
+        userExists && identityRecord?.passwordHash
+          ? identityRecord.passwordHash
+          : this.passwordService.dummyHash;
+
+      const isValid = await this.passwordService.verify(hashToVerify, data.password);
+
+      if (!userExists || !isValid || !user || !identityRecord) {
+        throw new ApiError('AUTH.INVALID_CREDENTIALS');
+      }
 
       const accessToken = await this.tokenService.signAccessToken({
         sub: user.id,
@@ -72,10 +110,7 @@ export class AuthService {
         role: user.role,
       });
 
-      await scope.db
-        .update(identities)
-        .set({ lastSignInAt: new Date() })
-        .where(eq(identities.id, identity.id));
+      await scope.updateIdentitySignIn(identityRecord.id);
 
       return { user, accessToken };
     });

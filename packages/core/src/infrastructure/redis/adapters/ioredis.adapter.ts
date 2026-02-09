@@ -22,6 +22,11 @@ export class IoRedisAdapter implements AxiomRedisAdapter {
     return this.client.eval(script, keys.length, ...keys, ...args);
   }
 
+  async setnx(key: string, value: string, ttl: number): Promise<boolean> {
+    const result = await this.client.set(key, value, 'EX', ttl, 'NX');
+    return result === 'OK';
+  }
+
   async xadd(key: string, id: string, fields: Record<string, string>) {
     const args = Object.entries(fields).flat();
     return this.client.xadd(key, id, ...args) as Promise<string>;

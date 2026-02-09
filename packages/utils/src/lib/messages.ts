@@ -1,0 +1,94 @@
+/** biome-ignore-all lint/style/useNamingConvention: Using this naming convention intentionally for constant keys.
+. */
+
+export const MESSAGES = {
+  AUTH: {
+    REGISTER_SUCCESS: {
+      status: 201,
+      message: 'User registered successfully',
+      code: 'USER_REGISTERED',
+    },
+    LOGIN_SUCCESS: {
+      status: 200,
+      message: 'Login successful',
+      code: 'LOGIN_SUCCESS',
+    },
+    USER_ALREADY_EXISTS: {
+      status: 409,
+      message: 'User already exists',
+      code: 'USER_ALREADY_EXISTS',
+    },
+    INVALID_CREDENTIALS: {
+      status: 401,
+      message: 'Invalid credentials',
+      code: 'INVALID_CREDENTIALS',
+    },
+  },
+  SYSTEM: {
+    INTERNAL_ERROR: {
+      status: 500,
+      message: 'Internal server error',
+      code: 'INTERNAL_ERROR',
+    },
+    SERVICE_UNAVAILABLE: {
+      status: 503,
+      message: 'Service is temporarily unavailable',
+      code: 'SERVICE_UNAVAILABLE',
+    },
+    BAD_GATEWAY: {
+      status: 502,
+      message: 'Bad gateway',
+      code: 'BAD_GATEWAY',
+    },
+    TIMEOUT: {
+      status: 504,
+      message: 'Request timed out',
+      code: 'TIMEOUT',
+    },
+    RATE_LIMIT_EXCEEDED: {
+      status: 429,
+      message: 'Too many requests',
+      code: 'RATE_LIMIT_EXCEEDED',
+    },
+    INVALID_REQUEST_HEADERS: {
+      status: 400,
+      message: 'Invalid request headers',
+      code: 'INVALID_REQUEST_HEADERS',
+    },
+    INVALID_REQUEST_BODY: {
+      status: 400,
+      message: 'Invalid request body',
+      code: 'INVALID_REQUEST_BODY',
+    },
+  },
+  JWKS: {
+    FETCH_SUCCESS: {
+      status: 200,
+      message: 'JWKS fetched successfully',
+      code: 'JWKS_FETCH_SUCCESS',
+    },
+    FETCH_FAILED: {
+      status: 500,
+      message: 'Failed to fetch JWKS',
+      code: 'JWKS_FETCH_FAILED',
+    },
+  },
+} as const;
+
+type Messages = typeof MESSAGES;
+type Category = keyof Messages;
+
+export type MessageKey = {
+  [C in Category]: {
+    [K in keyof Messages[C]]: `${C}.${K & string}`;
+  }[keyof Messages[C]];
+}[Category];
+
+type CategoryCodes = {
+  [C in Category]: Messages[C][keyof Messages[C]];
+}[Category];
+
+export const getMessage = <K extends MessageKey>(key: K): CategoryCodes => {
+  const [category, messageKey] = key.split('.') as [Category, keyof Messages[Category]];
+  return MESSAGES[category][messageKey] as CategoryCodes;
+};

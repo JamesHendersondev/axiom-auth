@@ -1,22 +1,9 @@
-import { env } from '@axiom/utils';
-import Redis from 'ioredis';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { IoRedisAdapter } from '../adapters/ioredis.adapter';
+import { TestContext } from '../../../testing/test-context';
 import { Cacheable } from '../decorators/cache.decorator';
-import { RedisService } from '../services/redis.service';
+import type { RedisService } from '../services/redis.service';
 
-let redisClient: Redis;
-let redisService: RedisService;
-
-beforeAll(() => {
-  redisClient = new Redis(env.REDIS_URL);
-  redisService = new RedisService(new IoRedisAdapter(redisClient));
-});
-
-afterAll(async () => {
-  await redisService.quit();
-});
-
+let ctx: TestContext;
 let callCount = 0;
 
 class TestService {
@@ -34,9 +21,17 @@ class TestService {
   }
 }
 
-describe('Redis Cache Testing', async () => {
+describe('Redis Cache Testing', () => {
+  beforeAll(async () => {
+    ctx = await TestContext.create();
+  });
+
+  afterAll(async () => {
+    await ctx.teardown();
+  });
+
   it('Test Cache Stampede Prevention', async () => {
-    const service = new TestService(redisService);
+    const service = new TestService(ctx.redis);
 
     const promises = Array.from({ length: 10 }, () => service.getData('123'));
     const results = await Promise.all(promises);

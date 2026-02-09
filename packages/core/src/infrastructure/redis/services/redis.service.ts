@@ -13,6 +13,7 @@ export interface AxiomRedisAdapter {
   xack(key: string, group: string, id: string): Promise<void>;
   xgroupCreate(key: string, group: string): Promise<void>;
   xlen(key: string): Promise<number>;
+  setnx(key: string, value: string, ttl: number): Promise<boolean>;
 
   quit(): Promise<void>;
 }
@@ -33,25 +34,24 @@ export class RedisService {
   }
 
   async get(key: string) {
-    const finalKey = this.getKey(key);
-    return this.adapter.get(finalKey);
+    return this.adapter.get(this.getKey(key));
   }
 
   async set(key: string, value: string, ttl?: number) {
-    const finalKey = this.getKey(key);
-    return this.adapter.set(finalKey, value, ttl);
+    return this.adapter.set(this.getKey(key), value, ttl);
+  }
+
+  async setnx(key: string, value: string, ttl: number): Promise<boolean> {
+    return this.adapter.setnx(this.getKey(key), value, ttl);
   }
 
   async del(key: string) {
-    const finalKey = this.getKey(key);
-    return this.adapter.del(finalKey);
+    return this.adapter.del(this.getKey(key));
   }
 
   async eval(script: string, keys: string[], args: (string | number)[]) {
-    if (keys.length > 0) {
-      keys[0] = this.getKey(keys[0]);
-    }
-    return this.adapter.eval(script, keys, args);
+    const prefixedKeys = keys.map((k) => this.getKey(k));
+    return this.adapter.eval(script, prefixedKeys, args);
   }
 
   async xadd(key: string, id: string, fields: Record<string, string>) {
