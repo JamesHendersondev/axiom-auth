@@ -61,6 +61,7 @@ export class StreamConsumer {
         await this.ack(messageId);
       } catch (err) {
         logger.error({ err }, `Failed to process message ${messageId}`);
+        await this.ack(messageId);
       }
     }
   }

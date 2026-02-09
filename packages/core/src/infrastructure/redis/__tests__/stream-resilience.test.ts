@@ -41,6 +41,6 @@ describe('ModuleName', () => {
       [streamKey],
       [groupName],
     );
-    expect(pendingData).toBe(0);
+    expect(pendingData[0]).toBe(0);
   });
 });
