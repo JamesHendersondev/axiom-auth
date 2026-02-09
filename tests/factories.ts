@@ -2,19 +2,6 @@ import * as schema from '@axiom/database';
 import { faker } from '@faker-js/faker';
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
 
-export interface Tenant {
-  id: string;
-  name: string;
-  slug: string;
-}
-
-export interface User {
-  id: string;
-  email: string;
-  tenantId: string;
-  passwordHash: string;
-}
-
 export const createTenantData = (overrides?: Partial<typeof schema.tenants.$inferInsert>) => {
   const name = faker.company.name();
   return {
@@ -52,5 +39,23 @@ export const insertUser = async (
 ) => {
   const data = createUserData(tenantId, overrides);
   const [record] = await db.insert(schema.users).values(data).returning();
+  return record;
+};
+
+export const insertIdentity = async (
+  db: PostgresJsDatabase<typeof schema>,
+  userId: string,
+  overrides?: Partial<typeof schema.identities.$inferInsert>,
+) => {
+  const [record] = await db
+    .insert(schema.identities)
+    .values({
+      userId,
+      provider: 'email',
+      providerId: faker.internet.email().toLowerCase(),
+      passwordHash: faker.string.alphanumeric(60),
+      ...overrides,
+    })
+    .returning();
   return record;
 };
