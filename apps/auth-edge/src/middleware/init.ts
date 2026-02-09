@@ -6,13 +6,10 @@ import type { HonoContext } from '@/types';
 
 export const initMiddleware = async (c: Context<HonoContext>, next: Next) => {
   const traceId = c.get('requestId') || crypto.randomUUID();
-
   c.set('success', success);
   c.set('connections', getConnectionsFromEnv);
   c.set('traceId', traceId);
   c.set('logger', logger.child({ traceId }));
-
   c.header('X-Trace-Id', traceId);
-
-  await next();
+  return await next();
 };

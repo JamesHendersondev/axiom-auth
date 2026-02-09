@@ -1,6 +1,5 @@
 /** biome-ignore-all lint/style/useNamingConvention: ENV */
 /** biome-ignore-all lint/security/noSecrets: Testing */
-
 import {
   AuthService,
   createTestRedis,
@@ -13,28 +12,25 @@ import { UnitOfWork } from '@axiom/database';
 import { env } from '@axiom/utils';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
-import { describe, expect, it, vi } from 'vitest';
+import { afterAll, describe, expect, it, vi } from 'vitest';
+import { closeConnections } from '../lib/infra';
 
-// Mock the services to use ioredis (local) instead of Upstash (Edge/HTTP)
+let testRedisService: any = null;
+
 vi.mock('@/lib/services', async (importOriginal) => {
   const mod = await importOriginal<typeof import('@/lib/services')>();
   return {
     ...mod,
     createServices: (connections: any, config: any) => {
-      // Create valid services backed by local ioredis
-      const redisService = createTestRedis();
+      if (!testRedisService) testRedisService = createTestRedis();
       const uof = new UnitOfWork(connections.db, config.tenantId);
       const passwordService = new PasswordService(config.authPepper);
-
       const keyRepo = new schema.KeyRepository(connections.db);
-      const keyService = new KeyService(keyRepo, redisService);
+      const keyService = new KeyService(keyRepo, testRedisService);
       const tokenService = new TokenService(keyService);
-
-      const authService = new AuthService(uof, passwordService, tokenService);
-
       return {
-        authService,
-        redisService,
+        authService: new AuthService(uof, passwordService, tokenService),
+        redisService: testRedisService,
         tokenService,
         passwordService,
         uof,
@@ -64,9 +60,10 @@ const createTestTenant = async (name: string, slug: string) => {
 };
 
 describe('Authentication Flow Integration', () => {
-  const clientService = createTestRedis();
-  const repo = new schema.KeyRepository(drizzle(postgres(testEnv.DATABASE_URL)));
-  const keyService = new KeyService(repo, clientService);
+  afterAll(async () => {
+    if (testRedisService) await testRedisService.quit();
+    await closeConnections();
+  });
 
   it('should enforce tenant isolation for same email', async () => {
     const tenantA = await createTestTenant('Acme Corp', `acme-${crypto.randomUUID()}`);
@@ -86,7 +83,6 @@ describe('Authentication Flow Integration', () => {
       },
       testEnv,
     );
-
     expect(regResA.status).toBe(201);
 
     const regResB = await app.request(
@@ -107,6 +103,11 @@ describe('Authentication Flow Integration', () => {
     );
     expect(regResB.status).toBe(201);
 
+    if (!testRedisService) testRedisService = createTestRedis();
+    const keyService = new KeyService(
+      new schema.KeyRepository(drizzle(postgres(testEnv.DATABASE_URL))),
+      testRedisService,
+    );
     await keyService.generateKey('active');
 
     const loginRes = await app.request(
@@ -121,7 +122,6 @@ describe('Authentication Flow Integration', () => {
       },
       testEnv,
     );
-
     expect(loginRes.status).toBe(200);
     const body = (await loginRes.json()) as any;
     expect(body.data.user.email).toBe(email);

@@ -37,14 +37,13 @@ describe('edge Redis testing', async () => {
   it('should return valid JWKS', async () => {
     await keyService.generateKey('active');
     const res = await app.request('/.well-known/jwks.json', {}, testEnv);
-
     expect(res.status).toBe(200);
     const body = (await res.json()) as any;
     expect(body.data.keys.length).toBeGreaterThan(0);
   });
 
   it('should rate limit after 10 requests', async () => {
-    const uniqueIp = `10.0.0.${crypto.randomUUID().slice(0, 8)}`;
+    const uniqueIp = `172.16.0.${Math.floor(Math.random() * 254)}`;
 
     for (let i = 1; i <= 10; i++) {
       const res = await app.request(
@@ -69,7 +68,6 @@ describe('edge Redis testing', async () => {
       { headers: { 'X-Request-Id': 'my-custom-trace-id' } },
       testEnv,
     );
-
     expect(res.status).toBe(200);
     expect(res.headers.get('X-Trace-Id')).toBe('my-custom-trace-id');
   });

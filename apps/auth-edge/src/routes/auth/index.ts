@@ -9,8 +9,7 @@ import type { HonoContext } from '@/types';
 const authRouter = new Hono<HonoContext>();
 
 authRouter.use('*', validate({ headerSchema: authHeadersSchema }), servicesMiddleware);
-
-authRouter.route('/', loginRoute);
-authRouter.route('/', registerRoute);
+authRouter.route('/login', loginRoute);
+authRouter.route('/register', registerRoute);
 
 export default authRouter;

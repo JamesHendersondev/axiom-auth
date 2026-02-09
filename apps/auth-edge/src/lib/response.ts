@@ -10,7 +10,6 @@ export const success = <T, K extends MessageKey>(
   meta?: Record<string, unknown>,
 ) => {
   const message = getMessage(res);
-
   return c.json(
     {
       success: true,
@@ -19,7 +18,7 @@ export const success = <T, K extends MessageKey>(
       code: message.code,
       meta,
     } satisfies ApiResponse<T>,
-    message.status,
+    message.status as ContentfulStatusCode,
   );
 };
 
@@ -30,15 +29,9 @@ export const error = (
 ) => {
   const traceId = c.get('traceId') || 'unknown-trace-id';
   const isApiError = err instanceof ApiError;
-  const isError = err instanceof Error;
-
-  const errorName = isApiError ? err.name : isError ? err.name : 'InternalServerError';
-
-  const message = isError ? err.message : 'An unexpected error occurred';
-
+  const errorName = isApiError ? err.name : err instanceof Error ? err.name : 'InternalServerError';
+  const message = err instanceof Error ? err.message : 'An unexpected error occurred';
   const code = isApiError ? err.code : 'AN_UNEXPECTED_ERROR_OCCURRED';
-
-  const cause = isApiError ? err.cause : undefined;
 
   return c.json(
     {
@@ -47,7 +40,6 @@ export const error = (
       message,
       traceId,
       code,
-      cause,
     } satisfies ApiResponse,
     status as ContentfulStatusCode,
   );

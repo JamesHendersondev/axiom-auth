@@ -13,8 +13,6 @@ export const servicesMiddleware = async (c: Context<HonoContext>, next: Next) =>
     authPepper: c.env.AUTH_PEPPER,
     tenantId,
   });
-
   c.set('services', services);
-
-  next();
+  return await next();
 };

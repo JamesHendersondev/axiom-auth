@@ -1,5 +1,3 @@
-/** biome-ignore-all lint/style/useNamingConvention: we can't make changes because those are came from postgres package. */
-
 import * as schema from '@axiom/database';
 import { Redis } from '@upstash/redis';
 import { drizzle, type PostgresJsDatabase } from 'drizzle-orm/postgres-js';
@@ -21,21 +19,23 @@ export interface Connections {
 
 let dbInstance: DatabaseConnection | null = null;
 let redisInstance: Redis | null = null;
+let sqlClient: postgres.Sql | null = null;
 
 export const getDb = (
   url: string,
   options?: postgres.Options<Record<string, never>>,
 ): DatabaseConnection => {
   if (!dbInstance) {
-    const client = postgres(url, {
-      max: 1,
+    sqlClient = postgres(url, {
+      max: 10,
+      // biome-ignore lint/style/useNamingConvention: Library requirement
       idle_timeout: 20,
+      // biome-ignore lint/style/useNamingConvention: Library requirement
       connect_timeout: 10,
       ...options,
     });
-    dbInstance = drizzle(client, { schema });
+    dbInstance = drizzle(sqlClient, { schema });
   }
-
   return dbInstance;
 };
 
@@ -50,7 +50,6 @@ export const getRedis = (url: string, token: string): Redis => {
       },
     });
   }
-
   return redisInstance;
 };
 
@@ -62,17 +61,12 @@ export const getConnections = (databaseUrl: string, redis: RedisConfig): Connect
 };
 
 export const closeConnections = async (): Promise<void> => {
-  const promises: Promise<void>[] = [];
-
-  if (dbInstance) {
-    dbInstance = null;
+  if (sqlClient) {
+    await sqlClient.end();
+    sqlClient = null;
   }
-
-  if (redisInstance) {
-    redisInstance = null;
-  }
-
-  await Promise.all(promises);
+  dbInstance = null;
+  redisInstance = null;
 };
 
 export const getConnectionsFromEnv = (c: Context<HonoContext>): Connections => {
@@ -84,8 +78,5 @@ export const getConnectionsFromEnv = (c: Context<HonoContext>): Connections => {
     throw new Error('Missing required environment variables');
   }
 
-  return getConnections(databaseUrl, {
-    url: redisUrl,
-    token: redisToken,
-  });
+  return getConnections(databaseUrl, { url: redisUrl, token: redisToken });
 };

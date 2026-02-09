@@ -13,7 +13,6 @@ import docs from '@/routes/docs';
 import type { HonoContext } from '@/types';
 
 const app = new Hono<HonoContext>();
-const basePath = '/v1';
 
 app.use('*', requestId());
 app.use('*', initMiddleware);
@@ -34,15 +33,14 @@ app.use('*', (c, next) => {
 });
 
 app.use('*', loggerMiddleware);
-
-app.route('/', docs);
-app.use(`${basePath}/*`, rateLimiter);
+app.use('/v1/*', rateLimiter);
 
 app.onError(globalErrorHandler);
 
+app.route('/v1/docs', docs);
 app.route('/.well-known/jwks.json', jwks);
 app.route('/v1/auth', authRouter);
 
-app.get(`${basePath}/health`, (c) => c.json({ status: 'ok', env: c.env.APP_ENV }));
+app.get('/v1/health', (c) => c.json({ status: 'ok', env: c.env.APP_ENV }));
 
 export default app;
