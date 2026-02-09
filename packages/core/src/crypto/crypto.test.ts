@@ -1,45 +1,26 @@
 import { KeyStatus } from '@axiom/config';
-import * as schema from '@axiom/database';
-import { KeyRepository, UnitOfWork } from '@axiom/database';
-import { env } from '@axiom/utils';
-import { drizzle } from 'drizzle-orm/postgres-js';
-import Redis from 'ioredis';
-import postgres from 'postgres';
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { IoRedisAdapter } from '../infrastructure/redis/adapters/ioredis.adapter';
-import { RedisService } from '../infrastructure/redis/services/redis.service';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CacheKeys } from '../infrastructure/redis/utils/keys';
-import { KeyService } from './key.service';
-import { TokenService } from './token.service';
+import { TestContext } from '../testing/test-context';
 
-describe('Crypto testing', async () => {
-  const filePrefix = crypto.randomUUID();
-
-  const queryClient = postgres(env.DATABASE_URL);
-  const db = drizzle(queryClient, { schema }) as any;
-  const unitOfWork = new UnitOfWork(db, filePrefix);
-  const keyRepository = new KeyRepository(db, unitOfWork);
-  const redisClient = new Redis(env.REDIS_URL);
-  const adapter = new IoRedisAdapter(redisClient);
-  const redisService = new RedisService(adapter, filePrefix);
-  const keyService = new KeyService(keyRepository, redisService);
-  const tokenService = new TokenService(keyService);
+describe('Crypto testing', () => {
+  let ctx: TestContext;
 
   beforeEach(async () => {
+    ctx = await TestContext.create();
     vi.useRealTimers();
   });
 
-  afterAll(async () => {
-    await queryClient.end();
-    await redisClient.quit();
+  afterEach(async () => {
+    await ctx.teardown();
   });
 
   it('The Happy Path (Sign & Verify)', async () => {
     const payload = { userId: 'user_123', role: 'admin' };
-    await keyService.generateKey(KeyStatus.ACTIVE);
-    const token = await tokenService.signAccessToken(payload);
+    await ctx.keyService.generateKey(KeyStatus.ACTIVE);
+    const token = await ctx.tokenService.signAccessToken(payload);
     expect(token).toBeDefined();
-    const verified = await tokenService.verifyToken(token);
+    const verified = await ctx.tokenService.verifyToken(token);
     expect(verified.userId).toBe(payload.userId);
   });
 
@@ -48,69 +29,60 @@ describe('Crypto testing', async () => {
     const startTime = new Date('2026-01-01T10:00:00Z');
     vi.setSystemTime(startTime);
 
-    await keyService.generateKey(KeyStatus.ACTIVE);
+    await ctx.keyService.generateKey(KeyStatus.ACTIVE);
 
-    const aliceToken = await tokenService.signAccessToken(
+    const aliceToken = await ctx.tokenService.signAccessToken(
       { userId: 'alice' },
       { expiresIn: '60d' },
     );
 
     vi.advanceTimersByTime(40 * 24 * 60 * 60 * 1000);
-    await keyService.rotateKeys();
+    await ctx.keyService.rotateKeys();
 
-    const verified = await tokenService.verifyToken(aliceToken);
+    const verified = await ctx.tokenService.verifyToken(aliceToken);
     expect(verified.userId).toBe('alice');
-
-    vi.useRealTimers();
   });
 
   it('The Retirement (Security Enforcement)', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     const startTime = new Date('2026-01-01T10:00:00Z');
-
     vi.setSystemTime(startTime);
 
-    const keyA = await keyService.generateKey(KeyStatus.ACTIVE);
+    const keyA = await ctx.keyService.generateKey(KeyStatus.ACTIVE);
 
-    const aliceToken = await tokenService.signAccessToken(
+    const aliceToken = await ctx.tokenService.signAccessToken(
       { userId: 'alice' },
       { expiresIn: '100d' },
       keyA.kid,
     );
 
     const parts = aliceToken.split('.');
-
     const footerRaw = Buffer.from(parts[3], 'base64url').toString();
-
     const { kid } = JSON.parse(footerRaw);
 
     vi.advanceTimersByTime(40 * 24 * 60 * 60 * 1000);
 
-    const keyB = await keyService.rotateKeys(keyA.kid);
-    new Date();
+    const keyB = await ctx.keyService.rotateKeys(keyA.kid);
 
     if (!keyB || typeof keyB === 'boolean') {
       throw new Error('KeyB is not generated');
     }
 
-    const verified = await tokenService.verifyToken(aliceToken);
-
+    const verified = await ctx.tokenService.verifyToken(aliceToken);
     expect(verified.userId).toBe('alice');
 
     vi.advanceTimersByTime(40 * 24 * 60 * 60 * 1000);
 
-    const keyC = await keyService.rotateKeys(keyB.kid);
+    const keyC = await ctx.keyService.rotateKeys(keyB.kid);
 
     if (!keyC || typeof keyC === 'boolean') {
       throw new Error('keyC is not generated');
     }
 
-    await redisService.del(CacheKeys.kms.publicKey(kid));
-    await redisService.del(CacheKeys.kms.jwks());
-    await redisService.del(CacheKeys.kms.activePrivateKey());
+    await ctx.redis.del(CacheKeys.kms.publicKey(kid));
+    await ctx.redis.del(CacheKeys.kms.jwks());
+    await ctx.redis.del(CacheKeys.kms.activePrivateKey());
 
-    await expect(tokenService.verifyToken(aliceToken)).rejects.toThrow();
-
-    vi.useRealTimers();
+    await expect(ctx.tokenService.verifyToken(aliceToken)).rejects.toThrow();
   });
 });

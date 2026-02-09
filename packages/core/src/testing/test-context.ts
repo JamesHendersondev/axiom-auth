@@ -18,29 +18,32 @@ export class TestContext {
   public keyService: KeyService;
   public tokenService: TokenService;
   public passwordService: PasswordService;
-  private sql: any;
+  public uow: UnitOfWork;
+  private sql: postgres.Sql;
   private redisClient: Redis;
 
   private constructor(tenantId: string, pepper: string) {
-    this.sql = postgres(env.DATABASE_URL);
+    this.sql = postgres(env.DATABASE_URL, { max: 1 });
     this.db = drizzle(this.sql, { schema });
     this.redisClient = new Redis(env.REDIS_URL);
-    this.redis = new RedisService(new IoRedisAdapter(this.redisClient), crypto.randomUUID());
+    this.redis = new RedisService(
+      new IoRedisAdapter(this.redisClient),
+      `test-${crypto.randomUUID()}`,
+    );
 
-    const uow = new UnitOfWork(this.db, tenantId);
-    const keyRepo = new KeyRepository(this.db, uow);
+    this.uow = new UnitOfWork(this.db, tenantId);
+    const keyRepo = new KeyRepository(this.db, this.uow);
     this.keyService = new KeyService(keyRepo, this.redis);
     this.tokenService = new TokenService(this.keyService);
     this.passwordService = new PasswordService(pepper);
-    this.authService = new AuthService(uow, this.passwordService, this.tokenService);
+    this.authService = new AuthService(this.uow, this.passwordService, this.tokenService);
   }
 
-  static async create(tenantId = crypto.randomUUID(), pepper = 'test-pepper') {
+  static async create(tenantId = crypto.randomUUID(), pepper = 'test-pepper-secret-value-123456') {
     return new TestContext(tenantId, pepper);
   }
 
   async teardown() {
-    await this.sql.end();
-    await this.redis.quit();
+    await Promise.allSettled([this.sql.end(), this.redisClient.quit()]);
   }
 }
