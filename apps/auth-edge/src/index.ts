@@ -41,7 +41,7 @@ app.use(`${basePath}/*`, rateLimiter);
 app.onError(globalErrorHandler);
 
 app.route('/.well-known/jwks.json', jwks);
-app.route('/', authRouter);
+app.route('/v1/auth', authRouter);
 
 app.get(`${basePath}/health`, (c) => c.json({ status: 'ok', env: c.env.APP_ENV }));
 

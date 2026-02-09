@@ -7,14 +7,10 @@ import { authHeadersSchema } from '@/schemas/auth';
 import type { HonoContext } from '@/types';
 
 const authRouter = new Hono<HonoContext>();
-const basePath = '/v1';
 
-authRouter.use(
-  `${basePath}/auth`,
-  validate({ headerSchema: authHeadersSchema }),
-  servicesMiddleware,
-);
-authRouter.route('/login', loginRoute);
-authRouter.route('/register', registerRoute);
+authRouter.use('*', validate({ headerSchema: authHeadersSchema }), servicesMiddleware);
+
+authRouter.route('/', loginRoute);
+authRouter.route('/', registerRoute);
 
 export default authRouter;

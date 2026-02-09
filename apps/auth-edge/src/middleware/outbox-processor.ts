@@ -55,7 +55,7 @@ export const outboxProcessor = async (c: Context<HonoContext>, next: Next) => {
     }
   };
 
-  // biome-ignore lint/suspicious/noImplicitAnyLet: Fixing it
+  // biome-ignore lint/suspicious/noImplicitAnyLet: Hono ExecutionContext type is complex to import here
   let executionCtx;
   try {
     executionCtx = c.executionCtx;
