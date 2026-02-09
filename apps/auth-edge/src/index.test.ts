@@ -1,4 +1,5 @@
 /** biome-ignore-all lint/style/useNamingConvention: ENV */
+
 import { createTestRedis, KeyService } from '@axiom/core';
 import { KeyRepository } from '@axiom/database';
 import { env } from '@axiom/utils';
@@ -47,6 +48,7 @@ describe('edge Redis testing', async () => {
     expect(res.headers.get('X-Content-Type-Options')).toBe('nosniff');
     expect(res.headers.get('X-Frame-Options')).toBe('DENY');
     expect(res.headers.get('Referrer-Policy')).toBe('no-referrer');
+    expect(res.headers.get('Content-Security-Policy')).toContain("default-src 'none'");
   });
 
   it('should handle CORS correctly', async () => {
