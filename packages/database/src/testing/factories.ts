@@ -1,6 +1,6 @@
-import * as schema from '@axiom/database';
 import { faker } from '@faker-js/faker';
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
+import * as schema from '../schema';
 
 export const createTenantData = (overrides?: Partial<typeof schema.tenants.$inferInsert>) => {
   const name = faker.company.name();

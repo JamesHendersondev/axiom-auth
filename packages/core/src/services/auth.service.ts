@@ -53,8 +53,15 @@ export class AuthService {
 
         return user;
       });
-    } catch (err: any) {
-      if (err.code === '23505' || err.message?.includes('unique constraint')) {
+    } catch (err) {
+      const errorString = String(err);
+      const errorCode = (err as any)?.code || (err as any)?.cause?.code;
+
+      if (
+        errorCode === '23505' ||
+        errorString.includes('23505') ||
+        errorString.toLowerCase().includes('unique constraint')
+      ) {
         throw new ApiError('AUTH.USER_ALREADY_EXISTS');
       }
       throw err;

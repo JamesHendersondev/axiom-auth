@@ -1,7 +1,7 @@
 import * as schema from '@axiom/database';
 import { KeyRepository, UnitOfWork } from '@axiom/database';
 import { env } from '@axiom/utils';
-import { drizzle } from 'drizzle-orm/postgres-js';
+import { drizzle, type PostgresJsDatabase } from 'drizzle-orm/postgres-js';
 import Redis from 'ioredis';
 import postgres from 'postgres';
 import { KeyService } from '../crypto/key.service';
@@ -12,18 +12,20 @@ import { PasswordService } from '../security/password.service';
 import { AuthService } from '../services/auth.service';
 
 export class TestContext {
-  public db: any;
+  public db: PostgresJsDatabase<typeof schema>;
   public redis: RedisService;
   public authService: AuthService;
   public keyService: KeyService;
   public tokenService: TokenService;
   public passwordService: PasswordService;
   public uow: UnitOfWork;
+  public readonly tenantId: string;
   private sql: postgres.Sql;
   private redisClient: Redis;
 
   private constructor(tenantId: string, pepper: string) {
-    this.sql = postgres(env.DATABASE_URL, { max: 1 });
+    this.tenantId = tenantId;
+    this.sql = postgres(env.DATABASE_URL, { max: 10 });
     this.db = drizzle(this.sql, { schema });
     this.redisClient = new Redis(env.REDIS_URL);
     this.redis = new RedisService(
@@ -31,7 +33,7 @@ export class TestContext {
       `test-${crypto.randomUUID()}`,
     );
 
-    this.uow = new UnitOfWork(this.db, tenantId);
+    this.uow = new UnitOfWork(this.db, this.tenantId);
     const keyRepo = new KeyRepository(this.db, this.uow);
     this.keyService = new KeyService(keyRepo, this.redis);
     this.tokenService = new TokenService(this.keyService);

@@ -2,9 +2,9 @@
 /** biome-ignore-all lint/security/noSecrets: Testing */
 
 import { TestContext } from '@axiom/core';
+import { insertTenant } from '@axiom/database';
 import { env } from '@axiom/utils';
 import { describe, expect, it } from 'vitest';
-import { insertTenant } from '../../../../tests/factories';
 import app from '../index';
 import type { AppBindings } from '../types';
 

@@ -13,9 +13,11 @@ export const rateLimiter = async (c: Context<HonoContext>, next: Next) => {
   const limit = RATE_LIMIT_CONFIG.DEFAULT.POINTS;
   const windowMs = RATE_LIMIT_CONFIG.DEFAULT.DURATION_SECONDS * 1000;
   const allowed = await rateLimitService.checkLimit(key, limit, windowMs);
+
   if (!allowed) {
     c.header('Retry-After', RATE_LIMIT_CONFIG.DEFAULT.DURATION_SECONDS.toString());
     throw new ApiError('SYSTEM.RATE_LIMIT_EXCEEDED');
   }
+
   return await next();
 };
