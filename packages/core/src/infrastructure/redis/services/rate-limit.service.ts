@@ -3,22 +3,14 @@ import type { RedisService } from '../services/redis.service';
 import { SLIDING_WINDOW_LUA } from '../utils/scripts';
 
 export class RateLimitService {
-  readonly redisService: RedisService;
-  constructor(redisService: RedisService) {
-    this.redisService = redisService;
-  }
+  constructor(private readonly redisService: RedisService) {}
 
-  async checkLimit(key: string, limit: number, windowSeconds: number): Promise<boolean> {
-    const windowMs: number = windowSeconds * 1000;
-    const now = Date.now();
-    const memberId: string = randomUUID();
-
-    const result = await this.redisService.client.eval(
+  async checkLimit(key: string, limit: number, windowMs: number): Promise<boolean> {
+    const result = await this.redisService.eval(
       SLIDING_WINDOW_LUA,
       [key],
-      [limit.toString(), windowMs.toString(), now.toString(), memberId],
+      [limit.toString(), windowMs.toString(), Date.now().toString(), randomUUID()],
     );
-
     return result === 1;
   }
 }

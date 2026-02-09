@@ -11,26 +11,17 @@ import type { HonoContext } from '@/types';
 const loginRoute = new Hono<HonoContext>();
 
 loginRoute.post(
-  '/login',
+  '/',
   validate({ bodySchema: LoginSchema, headerSchema: authHeadersSchema }),
   async (c: Context<HonoContext>) => {
     const body = getValidData<LoginType>(c);
     const headers = getValidHeaders<AuthHeadersType>(c);
-    const tenantId = headers['x-tenant-id'];
-
-    const authService = c.get('services').authService;
-
-    const result = await authService.login({
-      ...body,
-      tenantId: tenantId,
-    });
-
+    const result = await c
+      .get('services')
+      .authService.login({ ...body, tenantId: headers['x-tenant-id'] });
     return c.get('success')(
       c,
-      {
-        user: result.user,
-        accessToken: result.accessToken,
-      },
+      { user: result.user, accessToken: result.accessToken },
       'AUTH.LOGIN_SUCCESS',
     );
   },

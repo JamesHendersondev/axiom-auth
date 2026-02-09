@@ -9,7 +9,7 @@ import type { HonoContext } from '@/types';
 
 const jwks = new Hono<HonoContext>();
 
-jwks.get('/.well-known/jwks.json', async (c) => {
+jwks.get('*', async (c) => {
   const { DATABASE_URL, EDGE_REDIS_URL, EDGE_REDIS_TOKEN } = c.env;
 
   const redisClient = new Redis({
@@ -20,7 +20,6 @@ jwks.get('/.well-known/jwks.json', async (c) => {
   const redisService = new RedisService(adapter);
 
   const queryClient = postgres(DATABASE_URL);
-
   const db = drizzle(queryClient, { schema });
 
   const keyRepo = new KeyRepository(db);
