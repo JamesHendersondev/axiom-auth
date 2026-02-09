@@ -14,7 +14,14 @@ export const initMiddleware = async (c: Context<HonoContext>, next: Next) => {
 
   c.header('X-Trace-Id', traceId);
 
-  if (!c.executionCtx) {
+  let hasContext = false;
+  try {
+    if (c.executionCtx) hasContext = true;
+  } catch {
+    hasContext = false;
+  }
+
+  if (!hasContext) {
     // @ts-expect-error - Polyfill for testing environment
     c.executionCtx = {
       waitUntil: async (promise: Promise<unknown>) => {
