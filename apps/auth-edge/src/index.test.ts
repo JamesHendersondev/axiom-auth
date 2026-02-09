@@ -19,7 +19,7 @@ describe('edge Redis testing', async () => {
     EDGE_REDIS_URL: env.EDGE_REDIS_URL,
     EDGE_REDIS_TOKEN: env.EDGE_REDIS_TOKEN,
     AUTH_PEPPER: 'test-pepper-secret-value-123456',
-    ALLOWED_ORIGINS: 'http://localhost:3000/',
+    ALLOWED_ORIGINS: 'http://localhost:3000',
   };
 
   const clientService = createTestRedis();
@@ -40,6 +40,25 @@ describe('edge Redis testing', async () => {
     expect(res.status).toBe(200);
     const body = (await res.json()) as any;
     expect(body.data.keys.length).toBeGreaterThan(0);
+  });
+
+  it('should set strict security headers', async () => {
+    const res = await app.request('/v1/health', {}, testEnv);
+    expect(res.headers.get('X-Content-Type-Options')).toBe('nosniff');
+    expect(res.headers.get('X-Frame-Options')).toBe('DENY');
+    expect(res.headers.get('Referrer-Policy')).toBe('no-referrer');
+  });
+
+  it('should handle CORS correctly', async () => {
+    const res = await app.request(
+      '/v1/health',
+      {
+        headers: { Origin: 'http://localhost:3000' },
+      },
+      testEnv,
+    );
+    expect(res.headers.get('Access-Control-Allow-Origin')).toBe('http://localhost:3000');
+    expect(res.headers.get('Access-Control-Allow-Credentials')).toBe('true');
   });
 
   it('should rate limit after 10 requests', async () => {

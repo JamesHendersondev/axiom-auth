@@ -42,6 +42,9 @@ importers:
       dotenv:
         specifier: ^17.2.4
         version: 17.2.4
+      drizzle-orm:
+        specifier: ^0.45.1
+        version: 0.45.1(@cloudflare/workers-types@4.20260205.0)(@types/pg@8.16.0)(@upstash/redis@1.36.2)(gel@2.2.0)(pg@8.18.0)(postgres@3.4.8)
       ioredis:
         specifier: ^5.9.2
         version: 5.9.2
@@ -54,6 +57,9 @@ importers:
       pg:
         specifier: ^8.18.0
         version: 8.18.0
+      postgres:
+        specifier: ^3.4.8
+        version: 3.4.8
       testcontainers:
         specifier: ^11.11.0
         version: 11.11.0
@@ -180,9 +186,6 @@ importers:
 
   packages/utils:
     dependencies:
-      '@axiom/core':
-        specifier: workspace:*
-        version: link:../core
       pino:
         specifier: ^10.3.0
         version: 10.3.0

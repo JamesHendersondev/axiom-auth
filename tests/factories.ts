@@ -1,4 +1,6 @@
+import * as schema from '@axiom/database';
 import { faker } from '@faker-js/faker';
+import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
 
 export interface Tenant {
   id: string;
@@ -13,22 +15,42 @@ export interface User {
   passwordHash: string;
 }
 
-const createTenant = (): Tenant => {
+export const createTenantData = (overrides?: Partial<typeof schema.tenants.$inferInsert>) => {
   const name = faker.company.name();
   return {
-    id: faker.string.uuid(),
     name,
-    slug: faker.helpers.slugify(name).toLowerCase(),
+    slug: faker.helpers.slugify(name).toLowerCase() + faker.string.alphanumeric(5),
+    ...overrides,
   };
 };
 
-const createUser = (tenantId: string): User => {
+export const createUserData = (
+  tenantId: string,
+  overrides?: Partial<typeof schema.users.$inferInsert>,
+) => {
   return {
-    id: faker.string.uuid(),
-    email: faker.internet.email(),
+    email: faker.internet.email().toLowerCase(),
+    name: faker.person.fullName(),
     tenantId,
-    passwordHash: faker.string.alphanumeric(60),
+    ...overrides,
   };
 };
 
-export { createTenant, createUser };
+export const insertTenant = async (
+  db: PostgresJsDatabase<typeof schema>,
+  overrides?: Partial<typeof schema.tenants.$inferInsert>,
+) => {
+  const data = createTenantData(overrides);
+  const [record] = await db.insert(schema.tenants).values(data).returning();
+  return record;
+};
+
+export const insertUser = async (
+  db: PostgresJsDatabase<typeof schema>,
+  tenantId: string,
+  overrides?: Partial<typeof schema.users.$inferInsert>,
+) => {
+  const data = createUserData(tenantId, overrides);
+  const [record] = await db.insert(schema.users).values(data).returning();
+  return record;
+};

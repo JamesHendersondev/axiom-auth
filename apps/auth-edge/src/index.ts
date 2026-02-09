@@ -17,7 +17,14 @@ const app = new Hono<HonoContext>();
 app.use('*', requestId());
 app.use('*', initMiddleware);
 app.use('*', outboxProcessor);
-app.use('*', secureHeaders());
+app.use(
+  '*',
+  secureHeaders({
+    xFrameOptions: 'DENY',
+    xContentTypeOptions: 'nosniff',
+    referrerPolicy: 'no-referrer',
+  }),
+);
 
 app.use('*', (c, next) => {
   const corsMiddleware = cors({
