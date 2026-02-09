@@ -4,6 +4,7 @@ import { cors } from 'hono/cors';
 import { requestId } from 'hono/request-id';
 import { secureHeaders } from 'hono/secure-headers';
 import { globalErrorHandler } from '@/middleware/error-handler';
+import { initMiddleware } from '@/middleware/init';
 import { loggerMiddleware } from '@/middleware/logger';
 import { outboxProcessor } from '@/middleware/outbox-processor';
 import { rateLimiter } from '@/middleware/rate-limiter';
@@ -18,6 +19,8 @@ const basePath = '/v1';
 // 1. Basic Security & Identity
 app.use('*', requestId());
 app.use('*', secureHeaders());
+
+app.use(initMiddleware);
 
 // 2. Context Injection
 app.use('*', async (c, next) => {
