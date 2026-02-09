@@ -24,6 +24,7 @@ export const validate = ({ bodySchema, headerSchema }: ValidatorOptions) => {
       if (!bodyResult.success) {
         throw new ApiError('SYSTEM.INVALID_REQUEST_BODY', bodyResult.issues[0]?.message);
       }
+
       c.set('validData', bodyResult.output);
     }
     await next();
