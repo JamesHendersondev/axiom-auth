@@ -12,7 +12,43 @@ describe('Crypto testing', () => {
   });
 
   afterEach(async () => {
+    vi.useRealTimers();
     await ctx.teardown();
+  });
+
+  it('should skip rotation if another instance holds the lock', async () => {
+    const lockKey = CacheKeys.kms.rotationLock();
+    await ctx.redis.set(lockKey, 'locked', 30);
+
+    const result = await ctx.keyService.rotateKeys();
+
+    expect(result).toBe(false);
+    await ctx.redis.del(lockKey);
+  });
+
+  it('should allow token reuse within validity window', async () => {
+    await ctx.keyService.generateKey(KeyStatus.ACTIVE);
+    const payload = { sub: 'user_123' };
+    const token = await ctx.tokenService.signAccessToken(payload);
+
+    const firstVerify = await ctx.tokenService.verifyToken(token);
+    const secondVerify = await ctx.tokenService.verifyToken(token);
+
+    expect(firstVerify.sub).toBe(payload.sub);
+    expect(secondVerify.sub).toBe(payload.sub);
+  });
+
+  it('should reject expired tokens', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    const startTime = new Date('2026-01-01T10:00:00Z');
+    vi.setSystemTime(startTime);
+
+    await ctx.keyService.generateKey(KeyStatus.ACTIVE);
+    const token = await ctx.tokenService.signAccessToken({ sub: 'user_123' }, { expiresIn: '1s' });
+
+    vi.setSystemTime(new Date(startTime.getTime() + 120000));
+
+    await expect(ctx.tokenService.verifyToken(token)).rejects.toThrow();
   });
 
   it('The Happy Path (Sign & Verify)', async () => {
@@ -36,7 +72,7 @@ describe('Crypto testing', () => {
       { expiresIn: '60d' },
     );
 
-    vi.advanceTimersByTime(40 * 24 * 60 * 60 * 1000);
+    vi.setSystemTime(new Date(startTime.getTime() + 40 * 24 * 60 * 60 * 1000));
     await ctx.keyService.rotateKeys();
 
     const verified = await ctx.tokenService.verifyToken(aliceToken);
@@ -60,7 +96,7 @@ describe('Crypto testing', () => {
     const footerRaw = Buffer.from(parts[3], 'base64url').toString();
     const { kid } = JSON.parse(footerRaw);
 
-    vi.advanceTimersByTime(40 * 24 * 60 * 60 * 1000);
+    vi.setSystemTime(new Date(startTime.getTime() + 40 * 24 * 60 * 60 * 1000));
 
     const keyB = await ctx.keyService.rotateKeys(keyA.kid);
 
@@ -71,7 +107,7 @@ describe('Crypto testing', () => {
     const verified = await ctx.tokenService.verifyToken(aliceToken);
     expect(verified.userId).toBe('alice');
 
-    vi.advanceTimersByTime(40 * 24 * 60 * 60 * 1000);
+    vi.setSystemTime(new Date(startTime.getTime() + 80 * 24 * 60 * 60 * 1000));
 
     const keyC = await ctx.keyService.rotateKeys(keyB.kid);
 
