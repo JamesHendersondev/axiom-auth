@@ -16,6 +16,13 @@ interface LoginInput {
   tenantId: string;
 }
 
+interface PostgresError {
+  code?: string;
+  cause?: {
+    code?: string;
+  };
+}
+
 const EMAIL_PROVIDER = 'email';
 
 export class AuthService {
@@ -55,7 +62,8 @@ export class AuthService {
       });
     } catch (err) {
       const errorString = String(err);
-      const errorCode = (err as any)?.code || (err as any)?.cause?.code;
+      const pgError = err as PostgresError;
+      const errorCode = pgError?.code || pgError?.cause?.code;
 
       if (
         errorCode === '23505' ||

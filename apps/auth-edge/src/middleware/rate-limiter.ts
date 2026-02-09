@@ -5,6 +5,10 @@ import type { Context, Next } from 'hono';
 import type { HonoContext } from '@/types';
 
 export const rateLimiter = async (c: Context<HonoContext>, next: Next) => {
+  if (c.env.APP_ENV === 'test') {
+    return await next();
+  }
+
   const ip = c.req.header('CF-Connecting-IP') || c.req.header('x-forwarded-for') || '127.0.0.1';
   const connection = c.get('connections')(c);
   const redisService = new RedisService(new UpstashAdapter(connection.redis));

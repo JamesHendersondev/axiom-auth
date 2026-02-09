@@ -65,12 +65,13 @@ describe('edge Redis testing', async () => {
 
   it('should rate limit after 10 requests', async () => {
     const uniqueIp = `172.16.0.${Math.floor(Math.random() * 254)}`;
+    const rateLimitEnv = { ...testEnv, APP_ENV: 'production' as const };
 
     for (let i = 1; i <= 10; i++) {
       const res = await app.request(
         '/v1/health',
         { headers: { 'CF-Connecting-IP': uniqueIp } },
-        testEnv,
+        rateLimitEnv,
       );
       expect(res.status).toBe(200);
     }
@@ -78,7 +79,7 @@ describe('edge Redis testing', async () => {
     const res = await app.request(
       '/v1/health',
       { headers: { 'CF-Connecting-IP': uniqueIp } },
-      testEnv,
+      rateLimitEnv,
     );
     expect(res.status).toBe(429);
   });
