@@ -4,10 +4,8 @@ pre-commit:
     biome-check:
       glob: "*.{js,ts,cjs,mjs,d.cts,d.mts,json,jsonc}"
       run: pnpm biome check --write {staged_files} && git add {staged_files}
-
-    # We will enable these later when we have actual code
-    # dep-cruise:
-    #   run: pnpm dep:check
+    dep-cruise:
+      run: pnpm dep:check
 
 commit-msg:
   commands:

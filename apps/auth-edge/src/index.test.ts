@@ -1,4 +1,5 @@
 /** biome-ignore-all lint/style/useNamingConvention: ENV */
+
 import { createTestRedis, KeyService } from '@axiom/core';
 import { KeyRepository } from '@axiom/database';
 import { env } from '@axiom/utils';
@@ -19,7 +20,7 @@ describe('edge Redis testing', async () => {
     EDGE_REDIS_URL: env.EDGE_REDIS_URL,
     EDGE_REDIS_TOKEN: env.EDGE_REDIS_TOKEN,
     AUTH_PEPPER: 'test-pepper-secret-value-123456',
-    ALLOWED_ORIGINS: 'http://localhost:3000/',
+    ALLOWED_ORIGINS: 'http://localhost:3000',
   };
 
   const clientService = createTestRedis();
@@ -42,14 +43,35 @@ describe('edge Redis testing', async () => {
     expect(body.data.keys.length).toBeGreaterThan(0);
   });
 
+  it('should set strict security headers', async () => {
+    const res = await app.request('/v1/health', {}, testEnv);
+    expect(res.headers.get('X-Content-Type-Options')).toBe('nosniff');
+    expect(res.headers.get('X-Frame-Options')).toBe('DENY');
+    expect(res.headers.get('Referrer-Policy')).toBe('no-referrer');
+    expect(res.headers.get('Content-Security-Policy')).toContain("default-src 'none'");
+  });
+
+  it('should handle CORS correctly', async () => {
+    const res = await app.request(
+      '/v1/health',
+      {
+        headers: { Origin: 'http://localhost:3000' },
+      },
+      testEnv,
+    );
+    expect(res.headers.get('Access-Control-Allow-Origin')).toBe('http://localhost:3000');
+    expect(res.headers.get('Access-Control-Allow-Credentials')).toBe('true');
+  });
+
   it('should rate limit after 10 requests', async () => {
     const uniqueIp = `172.16.0.${Math.floor(Math.random() * 254)}`;
+    const rateLimitEnv = { ...testEnv, APP_ENV: 'production' as const };
 
     for (let i = 1; i <= 10; i++) {
       const res = await app.request(
         '/v1/health',
         { headers: { 'CF-Connecting-IP': uniqueIp } },
-        testEnv,
+        rateLimitEnv,
       );
       expect(res.status).toBe(200);
     }
@@ -57,7 +79,7 @@ describe('edge Redis testing', async () => {
     const res = await app.request(
       '/v1/health',
       { headers: { 'CF-Connecting-IP': uniqueIp } },
-      testEnv,
+      rateLimitEnv,
     );
     expect(res.status).toBe(429);
   });

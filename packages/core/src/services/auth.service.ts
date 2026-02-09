@@ -16,6 +16,13 @@ interface LoginInput {
   tenantId: string;
 }
 
+interface PostgresError {
+  code?: string;
+  cause?: {
+    code?: string;
+  };
+}
+
 const EMAIL_PROVIDER = 'email';
 
 export class AuthService {
@@ -28,30 +35,45 @@ export class AuthService {
   async register(data: RegisterSchema): Promise<typeof users.$inferSelect> {
     const email = data.email.toLowerCase().trim();
 
-    return this.unitOfWork.execute(async (scope) => {
-      const existingUser = await scope.findUserByEmail(email);
-      if (existingUser) throw new ApiError('AUTH.USER_ALREADY_EXISTS');
+    try {
+      return await this.unitOfWork.execute(async (scope) => {
+        const existingUser = await scope.findUserByEmail(email);
+        if (existingUser) throw new ApiError('AUTH.USER_ALREADY_EXISTS');
 
-      const passwordHash = await this.passwordService.hash(data.password);
+        const passwordHash = await this.passwordService.hash(data.password);
 
-      const [user] = await scope.createUser({
-        email,
-        name: data.name,
+        const [user] = await scope.createUser({
+          email,
+          name: data.name,
+        });
+
+        await scope.createIdentity(user.id, EMAIL_PROVIDER, email, {
+          passwordHash,
+        });
+
+        scope.queueEvent('USER.REGISTERED', {
+          userId: user.id,
+          email: user.email,
+          tenantId: data.tenantId,
+          name: user.name,
+        });
+
+        return user;
       });
+    } catch (err) {
+      const errorString = String(err);
+      const pgError = err as PostgresError;
+      const errorCode = pgError?.code || pgError?.cause?.code;
 
-      await scope.createIdentity(user.id, EMAIL_PROVIDER, email, {
-        passwordHash,
-      });
-
-      scope.queueEvent('USER.REGISTERED', {
-        userId: user.id,
-        email: user.email,
-        tenantId: data.tenantId,
-        name: user.name,
-      });
-
-      return user;
-    });
+      if (
+        errorCode === '23505' ||
+        errorString.includes('23505') ||
+        errorString.toLowerCase().includes('unique constraint')
+      ) {
+        throw new ApiError('AUTH.USER_ALREADY_EXISTS');
+      }
+      throw err;
+    }
   }
 
   async login(data: LoginInput): Promise<{ user: typeof users.$inferSelect; accessToken: string }> {
