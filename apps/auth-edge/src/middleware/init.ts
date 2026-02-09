@@ -1,12 +1,18 @@
+import { logger } from '@axiom/utils';
 import type { Context, Next } from 'hono';
 import { getConnectionsFromEnv } from '@/lib/infra';
 import { success } from '@/lib/response';
 import type { HonoContext } from '@/types';
 
 export const initMiddleware = async (c: Context<HonoContext>, next: Next) => {
-  c.set('success', success);
+  const traceId = c.get('requestId') || crypto.randomUUID();
 
+  c.set('success', success);
   c.set('connections', getConnectionsFromEnv);
+  c.set('traceId', traceId);
+  c.set('logger', logger.child({ traceId }));
+
+  c.header('X-Trace-Id', traceId);
 
   if (!c.executionCtx) {
     // @ts-expect-error - Polyfill for testing environment
@@ -15,7 +21,7 @@ export const initMiddleware = async (c: Context<HonoContext>, next: Next) => {
         await promise;
       },
       passThroughOnException: () => {
-        // null
+        //
       },
     };
   }
