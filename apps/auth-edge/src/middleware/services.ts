@@ -15,5 +15,6 @@ export const servicesMiddleware = async (c: Context<HonoContext>, next: Next) =>
   });
 
   c.set('services', services);
+
   next();
 };

@@ -1,12 +1,48 @@
 /** biome-ignore-all lint/style/useNamingConvention: ENV */
 /** biome-ignore-all lint/security/noSecrets: Testing */
 
-import { createTestRedis, KeyService } from '@axiom/core';
+import {
+  AuthService,
+  createTestRedis,
+  KeyService,
+  PasswordService,
+  TokenService,
+} from '@axiom/core';
 import * as schema from '@axiom/database';
+import { UnitOfWork } from '@axiom/database';
 import { env } from '@axiom/utils';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+
+// Mock the services to use ioredis (local) instead of Upstash (Edge/HTTP)
+vi.mock('@/lib/services', async (importOriginal) => {
+  const mod = await importOriginal<typeof import('@/lib/services')>();
+  return {
+    ...mod,
+    createServices: (connections: any, config: any) => {
+      // Create valid services backed by local ioredis
+      const redisService = createTestRedis();
+      const uof = new UnitOfWork(connections.db, config.tenantId);
+      const passwordService = new PasswordService(config.authPepper);
+
+      const keyRepo = new schema.KeyRepository(connections.db);
+      const keyService = new KeyService(keyRepo, redisService);
+      const tokenService = new TokenService(keyService);
+
+      const authService = new AuthService(uof, passwordService, tokenService);
+
+      return {
+        authService,
+        redisService,
+        tokenService,
+        passwordService,
+        uof,
+      };
+    },
+  };
+});
+
 import app from '../index';
 import type { AppBindings } from '../types';
 
@@ -50,6 +86,7 @@ describe('Authentication Flow Integration', () => {
       },
       testEnv,
     );
+
     expect(regResA.status).toBe(201);
 
     const regResB = await app.request(
