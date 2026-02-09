@@ -1,0 +1,153 @@
+openapi: 3.0.3
+info:
+  title: Axiom Auth API
+  version: 1.0.0
+  description: >
+    The Edge-native authentication API for Axiom.
+    Handles registration, login, and token issuance.
+servers:
+  - url: https://auth.axiom.com/v1
+    description: Production Edge
+  - url: http://localhost:8787/v1
+    description: Local Development
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: PASETO
+
+  schemas:
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: "user_01HGP..."
+        email:
+          type: string
+          format: email
+          example: "alex@example.com"
+        name:
+          type: string
+          nullable: true
+          example: "Alex Chen"
+        role:
+          type: string
+          enum: [member, admin, owner]
+          example: "member"
+
+    AuthResponse:
+      type: object
+      properties:
+        user:
+          $ref: '#/components/schemas/User'
+        accessToken:
+          type: string
+          description: Short-lived PASETO v4 token
+          example: "v4.public.eyJ..."
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "ApiError"
+        message:
+          type: string
+          example: "Invalid credentials"
+        traceId:
+          type: string
+          example: "req_abc123"
+
+paths:
+  /register:
+    post:
+      summary: Register a new user
+      description: Creates a new User and Identity within the specified Tenant.
+      parameters:
+        - in: header
+          name: X-Tenant-Id
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: The ID of the workspace/tenant.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - password
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  minLength: 8
+                  description: Plain text password.
+                name:
+                  type: string
+      responses:
+        '201':
+          description: User created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          description: Validation Error (Invalid email, weak password)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict (User already exists in this tenant)
+
+  /login:
+    post:
+      summary: Authenticate a user
+      description: Verifies credentials and returns an Access Token.
+      parameters:
+        - in: header
+          name: X-Tenant-Id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - password
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '401':
+          description: Unauthorized (Invalid credentials)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Too Many Requests (Rate Limit Exceeded)

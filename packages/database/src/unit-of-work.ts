@@ -1,5 +1,7 @@
+import { logger } from '@axiom/utils';
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
 import type * as schema from './schema';
+import { outbox } from './schema';
 import { TenantScope } from './tenant-access';
 
 export class UnitOfWork {
@@ -16,16 +18,31 @@ export class UnitOfWork {
 
     const result = await this.db.transaction(async (tx) => {
       const scope = new TenantScope(tx, this.tenantId);
-
       usedScope = scope;
 
-      return await callback(scope);
+      const data = await callback(scope);
+
+      const events = scope.getStagedEvents();
+      if (events.length > 0) {
+        await tx.insert(outbox).values(
+          events.map((e) => ({
+            tenantId: this.tenantId,
+            eventName: e.eventName,
+            payload: e.payload,
+            status: 'PENDING',
+          })),
+        );
+      }
+
+      return data;
     });
 
     if (usedScope) {
       const hooks = usedScope.getHooks();
       if (hooks.length > 0) {
-        await Promise.allSettled(hooks.map((hook: () => Promise<void>) => hook()));
+        Promise.allSettled(hooks.map((hook) => hook())).catch((err) => {
+          logger.error('Post-commit hook failed', err);
+        });
       }
     }
 

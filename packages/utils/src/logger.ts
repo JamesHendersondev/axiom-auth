@@ -1,11 +1,13 @@
 import pino, { type LoggerOptions } from 'pino';
 
-const isDev = typeof process !== 'undefined' && process.env?.NODE_ENV === 'development';
 const logLevel = (typeof process !== 'undefined' && process.env?.LOG_LEVEL) || 'info';
+
+const env = process.env?.NODE_ENV;
+const isPretty = env === 'development' || env === 'test';
 
 const options: LoggerOptions = {
   level: logLevel,
-  ...(isDev && {
+  ...(isPretty && {
     transport: {
       target: 'pino-pretty',
       options: {

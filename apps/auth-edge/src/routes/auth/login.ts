@@ -1,0 +1,30 @@
+import { type Context, Hono } from 'hono';
+import { getValidData, getValidHeaders, validate } from '@/middleware/validation';
+import {
+  type AuthHeadersType,
+  authHeadersSchema,
+  LoginSchema,
+  type LoginType,
+} from '@/schemas/auth';
+import type { HonoContext } from '@/types';
+
+const loginRoute = new Hono<HonoContext>();
+
+loginRoute.post(
+  '/',
+  validate({ bodySchema: LoginSchema, headerSchema: authHeadersSchema }),
+  async (c: Context<HonoContext>) => {
+    const body = getValidData<LoginType>(c);
+    const headers = getValidHeaders<AuthHeadersType>(c);
+    const result = await c
+      .get('services')
+      .authService.login({ ...body, tenantId: headers['x-tenant-id'] });
+    return c.get('success')(
+      c,
+      { user: result.user, accessToken: result.accessToken },
+      'AUTH.LOGIN_SUCCESS',
+    );
+  },
+);
+
+export default loginRoute;
