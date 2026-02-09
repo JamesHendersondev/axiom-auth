@@ -11,3 +11,4 @@ export * from './infrastructure/redis/services/redis.service';
 export * from './infrastructure/redis/utils/keys';
 export * from './security/password.service';
 export * from './services/auth.service';
+export * from './testing';
