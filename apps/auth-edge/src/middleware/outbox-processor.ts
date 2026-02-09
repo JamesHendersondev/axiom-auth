@@ -1,7 +1,6 @@
 import { redisConstants, StreamProducer } from '@axiom/core';
-import { outbox } from '@axiom/database';
+import { OutboxRepository } from '@axiom/database';
 import { logger } from '@axiom/utils';
-import { and, eq, inArray } from 'drizzle-orm';
 import type { Context, Next } from 'hono';
 import { getConnectionsFromEnv } from '@/lib/infra';
 import type { HonoContext } from '@/types';
@@ -14,13 +13,10 @@ export const outboxProcessor = async (c: Context<HonoContext>, next: Next) => {
     if (!services?.redisService) return;
 
     const { db } = getConnectionsFromEnv(c);
+    const repo = new OutboxRepository(db);
     const producer = new StreamProducer(services.redisService);
 
-    const pending = await db
-      .select()
-      .from(outbox)
-      .where(and(eq(outbox.status, 'PENDING'), eq(outbox.tenantId, tenantId)))
-      .limit(50);
+    const pending = await repo.findPendingByTenant(tenantId);
     if (pending.length === 0) return;
 
     const processedIds: string[] = [];
@@ -38,10 +34,7 @@ export const outboxProcessor = async (c: Context<HonoContext>, next: Next) => {
     }
 
     if (processedIds.length > 0) {
-      await db
-        .update(outbox)
-        .set({ status: 'PROCESSED', processedAt: new Date() })
-        .where(inArray(outbox.id, processedIds));
+      await repo.markProcessed(processedIds);
     }
   };
 
