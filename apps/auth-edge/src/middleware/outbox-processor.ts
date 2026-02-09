@@ -55,8 +55,16 @@ export const outboxProcessor = async (c: Context<HonoContext>, next: Next) => {
     }
   };
 
-  if (c.executionCtx) {
-    c.executionCtx.waitUntil(task());
+  // biome-ignore lint/suspicious/noImplicitAnyLet: Fixing it
+  let executionCtx;
+  try {
+    executionCtx = c.executionCtx;
+  } catch {
+    //
+  }
+
+  if (executionCtx) {
+    executionCtx.waitUntil(task());
   } else {
     await task();
   }
