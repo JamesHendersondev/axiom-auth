@@ -10,6 +10,7 @@ export type ApiResponse<T = unknown> =
       success: false;
       error: string;
       message: string;
+      code: string;
       traceId: string;
       cause?: unknown;
     };

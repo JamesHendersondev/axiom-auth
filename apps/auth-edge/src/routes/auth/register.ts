@@ -11,21 +11,14 @@ import type { HonoContext } from '@/types';
 const registerRoute = new Hono<HonoContext>();
 
 registerRoute.post(
-  '/register',
+  '/',
   validate({ bodySchema: registerSchema, headerSchema: authHeadersSchema }),
   async (c: Context<HonoContext>) => {
     const body = getValidData<RegisterType>(c);
     const headers = getValidHeaders<AuthHeadersType>(c);
-
-    const tenantId = headers['x-tenant-id'];
-
-    const authService = c.get('services').authService;
-
-    const user = await authService.register({
-      ...body,
-      tenantId: tenantId,
-    });
-
+    const user = await c
+      .get('services')
+      .authService.register({ ...body, tenantId: headers['x-tenant-id'] });
     return c.get('success')(c, user, 'AUTH.REGISTER_SUCCESS');
   },
 );
