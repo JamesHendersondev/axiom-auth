@@ -13,20 +13,19 @@ describe('ModuleName', () => {
 
   it('should verify a correct password', async () => {
     const hash = await service.hash('password123');
-    expect(service.verify(hash, 'password123')).toBe(true);
+    expect(await service.verify(hash, 'password123')).toBe(true);
   });
 
   it('should reject an incorrect password', async () => {
     const hash = await service.hash('password123');
-    expect(service.verify(hash, 'password12')).toBe(false);
+    expect(await service.verify(hash, 'password12')).toBe(false);
   });
 
   it('should return false for malformed or corrupted hashes', async () => {
-    expect(service.verify('not-a-valid-argon-hash', 'some-password')).toBe(false);
+    expect(await service.verify('not-a-valid-argon-hash', 'some-password')).toBe(false);
   });
 
   it('should handle empty password strings', async () => {
-    const hash = await service.hash('');
-    expect(service.verify(hash, '')).toBe(true);
+    await expect(service.hash('')).rejects.toThrow('Password must be specified');
   });
 });
