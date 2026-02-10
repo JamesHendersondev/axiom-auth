@@ -31,3 +31,14 @@ export const RATE_LIMIT_CONFIG = {
     DURATION_SECONDS: 60,
   },
 } as const;
+
+export const SESSION_CONFIG = {
+  REFRESH_TOKEN: {
+    EXPIRY_DAYS: 30,
+    BYTES: 32,
+  },
+  COOKIE: {
+    NAME: 'axiom_refresh',
+    MAX_AGE_SECONDS: 2592000,
+  },
+} as const;
