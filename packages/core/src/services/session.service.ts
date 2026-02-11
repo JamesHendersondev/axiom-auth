@@ -15,27 +15,27 @@ export class SessionService {
     userAgent: string | null,
     ip: string | null,
     deviceFingerprint?: string,
-  ): Promise<SessionType> {
+  ): Promise<{ session: SessionType; refreshToken: string }> {
     const refreshToken = crypto.randomBytes(32).toString('hex');
     const tokenHash = this.hashToken(refreshToken);
     const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
 
     return await this.unitOfWork.execute(async (scope) => {
-      return (
-        await scope.db
-          .insert(sessions)
-          .values({
-            tokenHash,
-            userAgent,
-            ipAddress: ip,
-            expiresAt,
-            userId,
-            deviceFingerprint: deviceFingerprint
-              ? deviceFingerprint
-              : this.hashToken(userAgent && ip ? userAgent + ip : userId),
-          })
-          .returning()
-      )[0];
+      const [session] = await scope.db
+        .insert(sessions)
+        .values({
+          tokenHash,
+          userAgent,
+          ipAddress: ip,
+          expiresAt,
+          userId,
+          deviceFingerprint: deviceFingerprint
+            ? deviceFingerprint
+            : this.hashToken(userAgent && ip ? userAgent + ip : userId),
+        })
+        .returning();
+
+      return { session, refreshToken };
     });
   }
 
