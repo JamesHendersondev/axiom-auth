@@ -2,8 +2,6 @@ import crypto from 'node:crypto';
 import { sessions, type UnitOfWork } from '@axiom/database';
 import { eq } from 'drizzle-orm';
 
-// import { ApiError } from "@axiom/utils";
-
 type SessionType = typeof sessions.$inferSelect;
 
 export class SessionService {
@@ -62,6 +60,12 @@ export class SessionService {
         .where(eq(sessions.id, session.id));
 
       return session;
+    });
+  }
+
+  public async revokeSession(sessionId: string): Promise<void> {
+    await this.unitOfWork.execute(async (scope) => {
+      await scope.db.delete(sessions).where(eq(sessions.id, sessionId));
     });
   }
 }
