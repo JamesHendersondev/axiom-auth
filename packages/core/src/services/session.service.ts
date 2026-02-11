@@ -1,6 +1,10 @@
 import crypto from 'node:crypto';
 import { sessions, type UnitOfWork } from '@axiom/database';
+import { eq } from 'drizzle-orm';
+
 // import { ApiError } from "@axiom/utils";
+
+type SessionType = typeof sessions.$inferSelect;
 
 export class SessionService {
   constructor(private readonly unitOfWork: UnitOfWork) {}
@@ -13,23 +17,51 @@ export class SessionService {
     userAgent: string | null,
     ip: string | null,
     deviceFingerprint?: string,
-  ) {
+  ): Promise<SessionType> {
     const refreshToken = crypto.randomBytes(32).toString('hex');
-    const hashedRefreshToken = this.hashToken(refreshToken);
+    const tokenHash = this.hashToken(refreshToken);
     const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
 
     return await this.unitOfWork.execute(async (scope) => {
-      return await scope.db.insert(sessions).values({
-        tokenHash: hashedRefreshToken,
-        userAgent,
-        ipAddress: ip,
-        expiresAt,
-        createdAt: new Date(),
-        userId,
-        deviceFingerprint: deviceFingerprint
-          ? deviceFingerprint
-          : this.hashToken(ip && userAgent ? userAgent + ip : userId),
-      });
+      return (
+        await scope.db
+          .insert(sessions)
+          .values({
+            tokenHash,
+            userAgent,
+            ipAddress: ip,
+            expiresAt,
+            userId,
+            deviceFingerprint: deviceFingerprint
+              ? deviceFingerprint
+              : this.hashToken(userAgent && ip ? userAgent + ip : userId),
+          })
+          .returning()
+      )[0];
+    });
+  }
+
+  public async validateSession(refreshToken: string): Promise<null | SessionType> {
+    const hashedToken = this.hashToken(refreshToken);
+
+    return await this.unitOfWork.execute(async (scope) => {
+      const session = (
+        await scope.db.select().from(sessions).where(eq(sessions.tokenHash, hashedToken))
+      )[0];
+
+      if (!session) return null;
+
+      if (session.expiresAt < new Date()) {
+        await scope.db.delete(sessions).where(eq(sessions.id, session.id));
+        return null;
+      }
+
+      await scope.db
+        .update(sessions)
+        .set({ lastActiveAt: new Date() })
+        .where(eq(sessions.id, session.id));
+
+      return session;
     });
   }
 }
