@@ -1,6 +1,7 @@
 /** biome-ignore-all lint/style/useNamingConvention: ENV */
 
-import { assertApiResponse, env } from '@axiom/utils';
+import { env } from '@axiom/utils';
+import { assertApiResponse } from '@axiom/utils/testing';
 import { Hono } from 'hono';
 import { requestId } from 'hono/request-id';
 import * as v from 'valibot';

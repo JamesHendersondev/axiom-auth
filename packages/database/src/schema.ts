@@ -68,6 +68,47 @@ export const outbox = pg.pgTable('outbox', {
   createdAt: pg.timestamp('created_at').defaultNow().notNull(),
   processedAt: pg.timestamp('processed_at'),
 });
+
+// -----------------------------------------------------------------------------
+// KMS Management
+// -----------------------------------------------------------------------------
+
+export const keys = pg.pgTable('keys', {
+  id: pg.text('id').primaryKey(),
+  publicKey: pg.text('public_key').notNull(),
+  privateKey: pg.text('private_key').notNull(),
+  algorithm: pg.text('algorithm').notNull().default('EdDSA'),
+  status: pg.varchar('status', { length: 20 }).notNull().default('active'),
+  createdAt: pg.timestamp('created_at').defaultNow().notNull(),
+  expiresAt: pg.timestamp('expires_at'),
+});
+
+// -----------------------------------------------------------------------------
+// Sessions
+// -----------------------------------------------------------------------------
+
+export const sessions = pg.pgTable(
+  'sessions',
+  {
+    id: pg.uuid('id').defaultRandom().primaryKey(),
+    userId: pg
+      .uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    tokenHash: pg.text('token_hash').notNull(),
+    deviceFingerprint: pg.text('device_fingerprint').notNull(),
+    ipAddress: pg.text('ip_address'),
+    userAgent: pg.text('user_agent'),
+    expiresAt: pg.timestamp('expires_at').notNull(),
+    createdAt: pg.timestamp('created_at').defaultNow().notNull(),
+    lastActiveAt: pg.timestamp('last_active_at').defaultNow().notNull(),
+  },
+  (table) => [
+    pg.uniqueIndex('sessions_token_hash_idx').on(table.tokenHash),
+    pg.index('sessions_user_id_idx').on(table.userId),
+  ],
+);
+
 // -----------------------------------------------------------------------------
 // Relations
 // -----------------------------------------------------------------------------
@@ -93,16 +134,9 @@ export const outboxRelations = relations(outbox, ({ one }) => ({
   }),
 }));
 
-// -----------------------------------------------------------------------------
-// KMS Management
-// -----------------------------------------------------------------------------
-
-export const keys = pg.pgTable('keys', {
-  id: pg.text('id').primaryKey(),
-  publicKey: pg.text('public_key').notNull(),
-  privateKey: pg.text('private_key').notNull(),
-  algorithm: pg.text('algorithm').notNull().default('EdDSA'),
-  status: pg.varchar('status', { length: 20 }).notNull().default('active'),
-  createdAt: pg.timestamp('created_at').defaultNow().notNull(),
-  expiresAt: pg.timestamp('expires_at'),
-});
+export const sessionsRelations = relations(sessions, ({ one }) => ({
+  user: one(users, {
+    fields: [sessions.userId],
+    references: [users.id],
+  }),
+}));
