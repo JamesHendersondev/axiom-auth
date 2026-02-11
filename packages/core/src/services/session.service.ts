@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { AUTH_CONFIG } from '@axiom/config';
 import { sessions, type UnitOfWork } from '@axiom/database';
 import { eq } from 'drizzle-orm';
 
@@ -18,7 +19,7 @@ export class SessionService {
   ): Promise<{ session: SessionType; refreshToken: string }> {
     const refreshToken = crypto.randomBytes(32).toString('hex');
     const tokenHash = this.hashToken(refreshToken);
-    const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+    const expiresAt = new Date(Date.now() + AUTH_CONFIG.SESSION_EXPIRY_SECONDS * 1000);
 
     return await this.unitOfWork.execute(async (scope) => {
       const [session] = await scope.db

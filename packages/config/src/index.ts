@@ -42,3 +42,8 @@ export const SESSION_CONFIG = {
     MAX_AGE_SECONDS: 2592000,
   },
 } as const;
+
+export const AUTH_CONFIG = {
+  COOKIE_NAME: '__Host-refresh_token',
+  SESSION_EXPIRY_SECONDS: 30 * 24 * 60 * 60,
+};
