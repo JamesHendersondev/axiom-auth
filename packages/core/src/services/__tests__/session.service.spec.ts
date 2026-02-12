@@ -37,4 +37,17 @@ describe('ModuleName', async () => {
     expect(token.session.id).toBe(sessions.id);
     expect(sessions.ipAddress).toBe(ip);
   });
+
+  it('should return the session if the token is valid and not expired.', async () => {
+    const ip = schema.getFakeIp();
+    const token = await ctx.sessionService.createSession(user.id, schema.getFakeUserAgent(), ip);
+
+    const isValid = await ctx.sessionService.validateSession(token.refreshToken);
+    if (!isValid) throw new Error('Token Is not Valid');
+
+    expect(token.refreshToken).toBeDefined();
+    expect(token.session.id).toBeDefined();
+    expect(isValid).toBeDefined();
+    expect(token.session.id).toBe(isValid.id);
+  });
 });
