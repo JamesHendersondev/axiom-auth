@@ -5,7 +5,7 @@ import type { ApiResponse } from './types';
 export const assertApiResponse = async (
   res: Response,
   expectedKey: MessageKey,
-): Promise<ApiResponse> => {
+): Promise<ApiResponse & { status: number; headers: Record<string, string> }> => {
   const expected = getMessage(expectedKey);
 
   const body = (await res.json()) as ApiResponse;
@@ -22,5 +22,10 @@ export const assertApiResponse = async (
     expect(body.error).toBeDefined();
   }
 
-  return body;
+  const headers: Record<string, string> = {};
+  res.headers.forEach((value, key) => {
+    headers[key] = value;
+  });
+
+  return { ...body, status: res.status, headers };
 };
