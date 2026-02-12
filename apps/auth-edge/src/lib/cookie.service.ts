@@ -6,9 +6,10 @@ const COOKIE_NAME = '__Host-refresh_token';
 export class CookieService {
   async setSessionCookie(c: Context, token: string, expiresAt: Date) {
     const maxAge = Math.floor((expiresAt.getTime() - Date.now()) / 1000);
+
     setCookie(c, COOKIE_NAME, token, {
       httpOnly: true,
-      secure: c.env.APP_ENV === 'production',
+      secure: true,
       sameSite: 'Lax',
       path: '/',
       maxAge,
@@ -22,7 +23,7 @@ export class CookieService {
   clearSessionCookie(c: Context) {
     deleteCookie(c, COOKIE_NAME, {
       path: '/',
-      secure: c.env.APP_ENV === 'production',
+      secure: true,
     });
   }
 }
