@@ -4,7 +4,7 @@ import { eq } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { TestContext } from '@/testing/test-context';
 
-describe('ModuleName', async () => {
+describe('Session Service Unit Testing', async () => {
   let ctx: TestContext;
   let tenant: Omit<typeof schema.tenants.$inferInsert, 'id'> & { id: string };
   let user: Omit<typeof schema.users.$inferInsert, 'id'> & { id: string };
