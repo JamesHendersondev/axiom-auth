@@ -15,6 +15,8 @@ interface LoginInput {
   email: string;
   password: string;
   tenantId: string;
+  ip: string;
+  userAgent: string;
 }
 
 interface PostgresError {
@@ -78,7 +80,12 @@ export class AuthService {
     }
   }
 
-  async login(data: LoginInput): Promise<{ user: typeof users.$inferSelect; accessToken: string }> {
+  async login(data: LoginInput): Promise<{
+    user: typeof users.$inferSelect;
+    accessToken: string;
+    refreshToken: string;
+    session: typeof sessions.$inferSelect;
+  }> {
     const email = data.email.toLowerCase().trim();
 
     return this.unitOfWork.execute(async (scope) => {
@@ -105,6 +112,13 @@ export class AuthService {
         throw new ApiError('AUTH.INVALID_CREDENTIALS');
       }
 
+      const session = await this.sessionService.createSession(
+        user.id,
+        data.userAgent,
+        data.ip,
+        generateFingerprint(data.ip, data.userAgent),
+      );
+
       const accessToken = await this.tokenService.signAccessToken({
         sub: user.id,
         tid: user.tenantId,
@@ -114,7 +128,12 @@ export class AuthService {
 
       await scope.updateIdentitySignIn(identityRecord.id);
 
-      return { user, accessToken };
+      return {
+        user,
+        accessToken,
+        refreshToken: session.refreshToken,
+        session: session.session,
+      };
     });
   }
 
