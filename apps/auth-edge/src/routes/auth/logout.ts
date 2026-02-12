@@ -6,14 +6,18 @@ import type { HonoContext } from '@/types';
 const logOut = new Hono<HonoContext>();
 
 logOut.post('/', async (c: Context<HonoContext>) => {
-  const cookieService = c.get('services').cookieService;
+  const { cookieService, authService } = c.get('services');
   const cookie = cookieService.getSessionCookie(c);
 
   if (!cookie) {
     throw new ApiError('AUTH.INVALID_SESSION');
   }
 
-  await c.get('services').authService.logout(cookie);
+  try {
+    await authService.logout(cookie);
+  } catch (_error) {
+    // Ignore errors here. The user wants to leave; let them leave.
+  }
   cookieService.clearSessionCookie(c);
 
   return c.get('success')(c, {}, 'AUTH.LOGOUT_SUCCESS');
