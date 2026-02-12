@@ -1,13 +1,12 @@
 import { ApiError } from '@axiom/utils';
 import { type Context, Hono } from 'hono';
-import { CookieService } from '@/lib/cookie.service';
 
 import type { HonoContext } from '@/types';
 
 const logOut = new Hono<HonoContext>();
 
 logOut.post('/', async (c: Context<HonoContext>) => {
-  const cookie = new CookieService().getSessionCookie(c);
+  const cookie = c.get('services').cookieService.getSessionCookie(c);
 
   if (!cookie) {
     throw new ApiError('AUTH.INVALID_SESSION');

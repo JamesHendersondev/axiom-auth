@@ -10,6 +10,8 @@ import * as schema from '@axiom/database';
 import { UnitOfWork } from '@axiom/database';
 import type { Redis } from '@upstash/redis';
 import { SessionService } from 'node_modules/@axiom/core/src/services/session.service';
+import { ClientService } from '@/lib/client.service';
+import { CookieService } from '@/lib/cookie.service';
 import type { Connections, DatabaseConnection } from './infra';
 
 let redisServiceInstance: RedisService | null = null;
@@ -53,6 +55,8 @@ export const createServices = (connections: Connections, config: ServiceConfig) 
   const passwordService = getPasswordService(config.authPepper);
   const uof = new UnitOfWork(connections.db, config.tenantId);
   const sessionService = new SessionService(uof);
+  const cookieService = new CookieService();
+  const clientService = new ClientService();
 
   return {
     authService: new AuthService(uof, passwordService, tokenService, sessionService),
@@ -60,5 +64,7 @@ export const createServices = (connections: Connections, config: ServiceConfig) 
     tokenService,
     passwordService,
     uof,
+    cookieService,
+    clientService,
   };
 };

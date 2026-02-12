@@ -1,6 +1,4 @@
 import { type Context, Hono } from 'hono';
-import { ClientService } from '@/lib/client.service';
-import { CookieService } from '@/lib/cookie.service';
 import { getValidData, getValidHeaders, validate } from '@/middleware/validation';
 import {
   type AuthHeadersType,
@@ -19,8 +17,7 @@ loginRoute.post(
     const body = getValidData<LoginType>(c);
     const headers = getValidHeaders<AuthHeadersType>(c);
 
-    const clientService = new ClientService();
-    const { ip, userAgent } = clientService.getClientInfo(c);
+    const { ip, userAgent } = c.get('services').clientService.getClientInfo(c);
 
     const result = await c.get('services').authService.login({
       ...body,
@@ -29,8 +26,11 @@ loginRoute.post(
       userAgent,
     });
 
-    const cookieService = new CookieService();
-    cookieService.setSessionCookie(c, result.refreshToken, result.session.expiresAt);
+    c.get('services').cookieService.setSessionCookie(
+      c,
+      result.refreshToken,
+      result.session.expiresAt,
+    );
 
     return c.get('success')(
       c,
