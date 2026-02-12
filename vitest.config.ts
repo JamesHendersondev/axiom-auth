@@ -1,5 +1,4 @@
 import { resolve } from 'node:path';
-
 import tsconfigPaths from 'vite-tsconfig-paths';
 import { defineConfig } from 'vitest/config';
 
@@ -10,7 +9,6 @@ export default defineConfig({
     fileParallelism: true,
     globalSetup: './tests/global-setup.ts',
     setupFiles: ['./tests/setup-file.ts'],
-
     include: [
       'apps/**/*.{test,spec}.ts',
       'packages/**/*.{test,spec}.ts',
@@ -27,6 +25,7 @@ export default defineConfig({
   resolve: {
     alias: {
       '@axiom/core': resolve(__dirname, './packages/core/src/index.ts'),
+      '@axiom/utils/testing': resolve(__dirname, './packages/utils/src/testing.ts'),
       '@axiom/utils': resolve(__dirname, './packages/utils/src/index.ts'),
       '@axiom/types': resolve(__dirname, './packages/types/src/index.ts'),
       '@axiom/config': resolve(__dirname, './packages/config/src/index.ts'),

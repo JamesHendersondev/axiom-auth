@@ -7,8 +7,8 @@
     "baseUrl": ".",
     "paths": {
       "@axiom/core": ["./packages/core/src/index.ts"],
-      "@axiom/utils": ["./packages/utils/src/index.ts"],
       "@axiom/utils/testing": ["./packages/utils/src/testing.ts"],
+      "@axiom/utils": ["./packages/utils/src/index.ts"],
       "@axiom/types": ["./packages/types/src/index.ts"],
       "@axiom/config": ["./packages/config/src/index.ts"],
       "@axiom/database": ["./packages/database/src/index.ts"],
