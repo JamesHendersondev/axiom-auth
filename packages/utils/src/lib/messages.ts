@@ -23,6 +23,16 @@ export const MESSAGES = {
       message: 'Invalid credentials',
       code: 'INVALID_CREDENTIALS',
     },
+    INVALID_SESSION: {
+      status: 403,
+      message: 'Session is invalid or expired',
+      code: 'INVALID_SESSION',
+    },
+    SESSION_HIJACKED: {
+      status: 403,
+      message: 'Session hijacking detected. Session revoked.',
+      code: 'SESSION_HIJACKED',
+    },
   },
   SYSTEM: {
     INTERNAL_ERROR: {

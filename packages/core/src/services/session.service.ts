@@ -1,9 +1,11 @@
 import crypto from 'node:crypto';
 import { AUTH_CONFIG } from '@axiom/config';
-import { sessions, type UnitOfWork } from '@axiom/database';
+import { sessions, type UnitOfWork, type users } from '@axiom/database';
 import { eq } from 'drizzle-orm';
 
-type SessionType = typeof sessions.$inferSelect;
+type SessionType = typeof sessions.$inferSelect & {
+  user: typeof users.$inferSelect;
+};
 
 export class SessionService {
   constructor(private readonly unitOfWork: UnitOfWork) {}
@@ -11,7 +13,7 @@ export class SessionService {
     return crypto.createHash('sha256').update(token).digest('hex');
   }
 
-  public async createSession(
+  async createSession(
     userId: string,
     userAgent: string | null,
     ip: string | null,
@@ -22,7 +24,7 @@ export class SessionService {
     const expiresAt = new Date(Date.now() + AUTH_CONFIG.SESSION_EXPIRY_SECONDS * 1000);
 
     return await this.unitOfWork.execute(async (scope) => {
-      const [session] = await scope.db
+      const [createdSession] = await scope.db
         .insert(sessions)
         .values({
           tokenHash,
@@ -36,17 +38,31 @@ export class SessionService {
         })
         .returning();
 
+      const session = await scope.db.query.sessions.findFirst({
+        where: eq(sessions.id, createdSession.id),
+        with: {
+          user: true,
+        },
+      });
+
+      if (!session) {
+        throw new Error('Failed to create session');
+      }
+
       return { session, refreshToken };
     });
   }
 
-  public async validateSession(refreshToken: string): Promise<null | SessionType> {
+  async validateSession(refreshToken: string): Promise<null | SessionType> {
     const hashedToken = this.hashToken(refreshToken);
 
     return await this.unitOfWork.execute(async (scope) => {
-      const session = (
-        await scope.db.select().from(sessions).where(eq(sessions.tokenHash, hashedToken))
-      )[0];
+      const session = await scope.db.query.sessions.findFirst({
+        where: eq(sessions.tokenHash, hashedToken),
+        with: {
+          user: true,
+        },
+      });
 
       if (!session) return null;
 
@@ -64,7 +80,7 @@ export class SessionService {
     });
   }
 
-  public async revokeSession(sessionId: string): Promise<void> {
+  async revokeSession(sessionId: string): Promise<void> {
     await this.unitOfWork.execute(async (scope) => {
       await scope.db.delete(sessions).where(eq(sessions.id, sessionId));
     });
