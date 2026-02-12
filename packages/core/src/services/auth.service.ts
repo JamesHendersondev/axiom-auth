@@ -183,4 +183,14 @@ export class AuthService {
       refreshToken: newSession.refreshToken,
     };
   }
+
+  async logout(refreshToken: string): Promise<void> {
+    const session = await this.sessionService.validateSession(refreshToken);
+
+    if (!session) {
+      throw new ApiError('AUTH.INVALID_SESSION');
+    }
+
+    await this.sessionService.revokeSession(session.id);
+  }
 }

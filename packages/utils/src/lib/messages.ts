@@ -18,6 +18,11 @@ export const MESSAGES = {
       message: 'Access and refresh tokens rotated successfully',
       code: 'REFRESH_SUCCESS',
     },
+    LOGOUT_SUCCESS: {
+      status: 200,
+      message: 'Logout successful',
+      code: 'LOGOUT_SUCCESS',
+    },
     USER_ALREADY_EXISTS: {
       status: 409,
       message: 'User already exists',
