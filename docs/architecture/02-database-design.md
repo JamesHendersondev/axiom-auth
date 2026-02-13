@@ -2,46 +2,33 @@
 
 ## 1. Overview
 
-Axiom uses **PostgreSQL** as the primary data store, managed via **Drizzle ORM**. The database design prioritizes strict multi-tenancy, data integrity via foreign keys, and transactional atomicity using the Unit of Work pattern.
+Axiom uses **PostgreSQL** (via Neon/Drizzle) as its primary relational store. The architecture is designed to enforce strict multi-tenancy at the query level and ensure transactional integrity for complex business operations.
 
-## 2. Schema Definitions
+## 2. Key Components
 
-### Core Tables
+- **`UnitOfWork`**: Manages database transactions and ensures atomic side effects.
+- **`TenantScope`**: A logical wrapper that injects `tenant_id` into all queries to prevent cross-tenant data leaks.
+- **`OutboxRepository`**: Manages the persistence of events that must be published to Redis.
 
-- **`tenants`**: The root entity. Contains `slug` and `name`. All user data flows from a tenant.
-- **`users`**: Represents a human entity.
-  - **Constraint**: Scoped to `tenant_id`.
-  - **Indices**: Composite index on `(tenant_id, email)` for fast login lookups.
-- **`identities`**: Handles authentication credentials.
-  - **Fields**: `provider` (e.g., 'email'), `provider_id` (email address), `password_hash`.
-  - **Relation**: One-to-Many with Users (A user can theoretically have multiple auth methods).
-- **`sessions`**: Stateful session tracking.
-  - **Fields**: `token_hash` (Refresh Token), `device_fingerprint`, `expires_at`.
-- **`keys`**: Key Management System (KMS) storage.
-  - **Fields**: `public_key`, `private_key` (Ed25519), `status` (active/standby/retired).
-- **`outbox`**: Transactional Outbox pattern.
-  - **Fields**: `event_name`, `payload`, `status` (PENDING/PROCESSED).
+## 3. Architecture & Data Flow
 
-## 3. Access Patterns
+### The Transactional Outbox Pattern
 
-### The Unit of Work (UoW)
+1. **Transaction Start**: The `UnitOfWork` opens a Postgres transaction.
+2. **Business Logic**: The `AuthService` creates a User and an Identity.
+3. **Event Staging**: A `USER.REGISTERED` event is queued in the `TenantScope`.
+4. **Commit**: The UoW writes the event to the `outbox` table and commits the transaction simultaneously.
+5. **Publishing**: The `outboxProcessor` middleware reads the table and publishes to Redis _after_ the DB commit is successful.
 
-To ensure data consistency, we implement a `UnitOfWork` class (`packages/database/src/unit-of-work.ts`).
+## 4. Implementation Details
 
-- **Atomic Transactions**: All operations within `uow.execute()` run inside a single database transaction.
-- **Tenant Scoping**: The UoW initializes a `TenantScope`. This scope automatically injects the `tenant_id` into queries, preventing cross-tenant data leaks.
-- **Transactional Outbox**: Side effects (like `USER_REGISTERED` events) are written to the `outbox` table _within_ the same transaction as the user creation. This guarantees that events are never lost even if the process crashes immediately after commit.
+- **ORM**: Drizzle ORM is used for type-safe SQL and schema relations.
+- **Migrations**: Managed via `drizzle-kit` with SQL files stored in `packages/database/drizzle`.
+- **Repository Pattern**: All data access is abstracted into repositories (e.g., `KeyRepository`) to keep the `TenantScope` and `AuthService` clean.
 
-### Repository Pattern
+## 5. Security Considerations
 
-We utilize repositories (`KeyRepository`, `OutboxRepository`) to abstract raw Drizzle queries.
-
-- Repositories accept a `PostgresJsDatabase` instance.
-- They encapsulate complex `WHERE` clauses (e.g., filtering active keys).
-
-## 4. Migration Strategy
-
-Database changes are managed via `drizzle-kit`.
-
-- **Generation**: `pnpm db:generate` creates SQL files based on TypeScript schema changes.
-- **Execution**: `pnpm db:migrate` applies pending migrations.
+- **Logical Isolation**: Every table contains a `tenant_id`. The `TenantScope` ensures that developers cannot easily query data without a tenant filter.
+- **Outbox Sweeper Resilience**: The `OutboxSweeperService` exists to pick up and publish any "stale" events that failed to publish during the initial request.
+  - _Deployment Note_: The Sweeper is intended to run as a background Cron job in the `apps/control-plane` environment, ensuring the Edge runtime remains lightweight.
+- **Key Grace Periods**: The `keys` table supports a `retired` status. The `KeyRepository` allows verification against `retired` keys to prevent authentication downtime during rotation.
