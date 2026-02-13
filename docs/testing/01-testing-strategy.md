@@ -47,3 +47,25 @@ describe('Auth Flow', () => {
   });
 });
 ```
+
+## 4. Testing Layers
+
+### 1. Core Logic Tests (`packages/core`)
+
+- **Focus**: Business rules, Database interactions, Cryptography.
+- **Location**: `packages/core/src/**/*.test.ts`.
+- **Example**: `auth.service.test.ts` verifies that duplicate emails throw `AUTH.USER_ALREADY_EXISTS`.
+
+### 2. Edge App Tests (`apps/auth-edge`)
+
+- **Focus**: HTTP Contract, Middleware, Routing, Headers.
+- **Location**: `apps/auth-edge/src/**/*.test.ts`.
+- **Example**: `index.test.ts` verifies that the `/v1/health` endpoint returns 200 and security headers (`X-Content-Type-Options`).
+
+## 5. Path Aliases
+
+Tests use the same path aliases as the source code, defined in `tsconfig.json` and `vitest.config.ts`:
+
+- `@/*` -> `./src/*`
+- `@axiom/core` -> `packages/core/src/index.ts`
+- `@axiom/utils/testing` -> `packages/utils/src/testing.ts` (Contains `assertApiResponse` helper).
