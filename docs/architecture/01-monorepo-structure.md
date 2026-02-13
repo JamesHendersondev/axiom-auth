@@ -30,3 +30,26 @@ The repository is divided into two primary workspace categories:
   - Shared utilities, logging (`pino`), custom error classes (`ApiError`), and environment loaders.
 - **`packages/config`**:
   - Shared constants (Enums, Configuration objects) to prevent magic strings.
+
+## 3. Governance & Enforcement
+
+### Dependency Rules
+
+We enforce strict dependency rules via `.dependency-cruiser.js`:
+
+1.  **Edge Isolation**: `apps/auth-edge` cannot import modules that rely on Node.js runtime specificities (e.g., `ioredis` is wrapped/adapted, `pg` is replaced by `postgres-js`).
+2.  **Upstream Protection**: Shared packages (`packages/*`) cannot import from Applications (`apps/*`). Logic flows strictly downwards.
+
+### Tooling Standard
+
+- **Package Manager**: `pnpm` (v10+) for strict hoisting and workspace management.
+- **Linter/Formatter**: `Biome.js` replaces ESLint/Prettier for speed and unified configuration (`biome.json`).
+- **Dead Code Elimination**: `Knip` runs in CI to detect unused exports and dependencies across workspaces.
+
+## 4. Build Pipeline
+
+Turborepo (`turbo.json`) orchestrates the build:
+
+- **`build`**: Runs in parallel. Depends on `^build` (dependencies must build first).
+- **`typecheck`**: Runs `tsc --noEmit` across all workspaces.
+- **`dev`**: Starts the Wrangler dev server for Edge and other local watchers.
