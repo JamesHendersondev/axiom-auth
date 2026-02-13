@@ -23,3 +23,21 @@ Axiom implements **Refresh Token Rotation** to detect token theft.
 4.  A new Access Token is issued.
 
 _Note: If a previously used refresh token is presented, the system detects a replay attack and revokes all sessions associated with that user family._
+
+## 4. Device Fingerprinting
+
+To prevent session hijacking (where a cookie is stolen and used on a different machine), we bind sessions to a device fingerprint.
+
+- **Generation**: `SHA256(IP_Address + User_Agent)`.
+- **Validation**:
+  - On Login, the fingerprint is stored in the `sessions` table.
+  - On Refresh, the current request's fingerprint is calculated.
+  - If the current fingerprint does not match the stored fingerprint, the session is immediately revoked and a `AUTH.SESSION_HIJACKED` error is thrown.
+
+## 5. Logout
+
+- **Endpoint**: `/v1/auth/logout`.
+- **Action**:
+  - Validates the current Refresh Token.
+  - Deletes the session record from the database.
+  - Clears the cookie (sets `Max-Age=0`).
