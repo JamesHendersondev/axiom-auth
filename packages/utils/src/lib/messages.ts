@@ -13,6 +13,16 @@ export const MESSAGES = {
       message: 'Login successful',
       code: 'LOGIN_SUCCESS',
     },
+    REFRESH_SUCCESS: {
+      status: 200,
+      message: 'Access and refresh tokens rotated successfully',
+      code: 'REFRESH_SUCCESS',
+    },
+    LOGOUT_SUCCESS: {
+      status: 200,
+      message: 'Logout successful',
+      code: 'LOGOUT_SUCCESS',
+    },
     USER_ALREADY_EXISTS: {
       status: 409,
       message: 'User already exists',
@@ -22,6 +32,16 @@ export const MESSAGES = {
       status: 401,
       message: 'Invalid credentials',
       code: 'INVALID_CREDENTIALS',
+    },
+    INVALID_SESSION: {
+      status: 401,
+      message: 'Session is invalid or expired',
+      code: 'INVALID_SESSION',
+    },
+    SESSION_HIJACKED: {
+      status: 403,
+      message: 'Session hijacking detected. Session revoked.',
+      code: 'SESSION_HIJACKED',
     },
   },
   SYSTEM: {

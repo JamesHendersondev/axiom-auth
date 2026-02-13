@@ -1,7 +1,8 @@
-import type { UnitOfWork, users } from '@axiom/database';
-import { ApiError } from '@axiom/utils';
+import type { sessions, UnitOfWork, users } from '@axiom/database';
+import { ApiError, generateFingerprint } from '@axiom/utils';
 import type { TokenService } from '../crypto/token.service';
 import type { PasswordService } from '../security/password.service';
+import type { SessionService } from './session.service';
 
 interface RegisterSchema {
   email: string;
@@ -14,6 +15,8 @@ interface LoginInput {
   email: string;
   password: string;
   tenantId: string;
+  ip: string;
+  userAgent: string;
 }
 
 interface PostgresError {
@@ -30,6 +33,7 @@ export class AuthService {
     private readonly unitOfWork: UnitOfWork,
     private readonly passwordService: PasswordService,
     private readonly tokenService: TokenService,
+    private readonly sessionService: SessionService,
   ) {}
 
   async register(data: RegisterSchema): Promise<typeof users.$inferSelect> {
@@ -76,7 +80,12 @@ export class AuthService {
     }
   }
 
-  async login(data: LoginInput): Promise<{ user: typeof users.$inferSelect; accessToken: string }> {
+  async login(data: LoginInput): Promise<{
+    user: typeof users.$inferSelect;
+    accessToken: string;
+    refreshToken: string;
+    session: typeof sessions.$inferSelect;
+  }> {
     const email = data.email.toLowerCase().trim();
 
     return this.unitOfWork.execute(async (scope) => {
@@ -103,6 +112,13 @@ export class AuthService {
         throw new ApiError('AUTH.INVALID_CREDENTIALS');
       }
 
+      const session = await this.sessionService.createSession(
+        user.id,
+        data.userAgent,
+        data.ip,
+        generateFingerprint(data.ip, data.userAgent),
+      );
+
       const accessToken = await this.tokenService.signAccessToken({
         sub: user.id,
         tid: user.tenantId,
@@ -112,7 +128,69 @@ export class AuthService {
 
       await scope.updateIdentitySignIn(identityRecord.id);
 
-      return { user, accessToken };
+      return {
+        user,
+        accessToken,
+        refreshToken: session.refreshToken,
+        session: session.session,
+      };
     });
+  }
+
+  async refreshSession(
+    refreshToken: string,
+    ip: string,
+    userAgent: string,
+  ): Promise<{
+    session: typeof sessions.$inferSelect;
+    refreshToken: string;
+    accessToken: string;
+  }> {
+    const session = await this.sessionService.validateSession(refreshToken);
+
+    if (!session || !session.user) {
+      throw new ApiError('AUTH.INVALID_SESSION');
+    }
+
+    const currentFingerprint = generateFingerprint(ip, userAgent);
+
+    if (session.deviceFingerprint !== currentFingerprint) {
+      await this.sessionService.revokeSession(session.id);
+      throw new ApiError('AUTH.SESSION_HIJACKED');
+    }
+
+    await this.sessionService.revokeSession(session.id);
+
+    const newSession = await this.sessionService.createSession(
+      session.userId,
+      userAgent,
+      ip,
+      currentFingerprint,
+    );
+
+    const { user } = session;
+
+    const accessToken = await this.tokenService.signAccessToken({
+      sub: user.id,
+      tid: user.tenantId,
+      email: user.email,
+      role: user.role,
+    });
+
+    return {
+      accessToken,
+      session: newSession.session,
+      refreshToken: newSession.refreshToken,
+    };
+  }
+
+  async logout(refreshToken: string): Promise<void> {
+    const session = await this.sessionService.validateSession(refreshToken);
+
+    if (!session) {
+      throw new ApiError('AUTH.INVALID_SESSION');
+    }
+
+    await this.sessionService.revokeSession(session.id);
   }
 }

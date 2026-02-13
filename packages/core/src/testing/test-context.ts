@@ -4,6 +4,7 @@ import { env } from '@axiom/utils';
 import { drizzle, type PostgresJsDatabase } from 'drizzle-orm/postgres-js';
 import Redis from 'ioredis';
 import postgres from 'postgres';
+import { SessionService } from '@/services/session.service';
 import { KeyService } from '../crypto/key.service';
 import { TokenService } from '../crypto/token.service';
 import { IoRedisAdapter } from '../infrastructure/redis/adapters/ioredis.adapter';
@@ -19,6 +20,7 @@ export class TestContext {
   public tokenService: TokenService;
   public passwordService: PasswordService;
   public uow: UnitOfWork;
+  public sessionService: SessionService;
   public readonly tenantId: string;
   private sql: postgres.Sql;
   private redisClient: Redis;
@@ -34,11 +36,17 @@ export class TestContext {
     );
 
     this.uow = new UnitOfWork(this.db, this.tenantId);
+    this.sessionService = new SessionService(this.uow);
     const keyRepo = new KeyRepository(this.db, this.uow);
     this.keyService = new KeyService(keyRepo, this.redis);
     this.tokenService = new TokenService(this.keyService);
     this.passwordService = new PasswordService(pepper);
-    this.authService = new AuthService(this.uow, this.passwordService, this.tokenService);
+    this.authService = new AuthService(
+      this.uow,
+      this.passwordService,
+      this.tokenService,
+      this.sessionService,
+    );
   }
 
   static async create(tenantId = crypto.randomUUID(), pepper = 'test-pepper-secret-value-123456') {

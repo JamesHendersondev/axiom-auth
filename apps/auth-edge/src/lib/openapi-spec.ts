@@ -55,7 +55,13 @@ export const openApiSpec = {
     },
   },
   paths: {
-    '/register': {
+    '/health': {
+      get: {
+        summary: 'Health Check',
+        responses: { '200': { description: 'OK' } },
+      },
+    },
+    '/auth/register': {
       post: {
         summary: 'Register a new user',
         parameters: [
@@ -74,8 +80,8 @@ export const openApiSpec = {
                 type: 'object',
                 required: ['email', 'password'],
                 properties: {
-                  email: { type: 'string', format: 'email' },
-                  password: { type: 'string', minLength: 8 },
+                  email: { type: 'string' },
+                  password: { type: 'string' },
                   name: { type: 'string' },
                 },
               },
@@ -84,28 +90,19 @@ export const openApiSpec = {
         },
         responses: {
           '201': {
-            description: 'User created',
+            description: 'Created',
             content: {
               'application/json': {
                 schema: { $ref: '#/components/schemas/User' },
               },
             },
           },
-          '400': {
-            description: 'Validation Error',
-            content: {
-              'application/json': {
-                schema: { $ref: '#/components/schemas/Error' },
-              },
-            },
-          },
-          '409': { description: 'Conflict' },
         },
       },
     },
-    '/login': {
+    '/auth/login': {
       post: {
-        summary: 'Authenticate a user',
+        summary: 'Login',
         parameters: [
           {
             in: 'header',
@@ -122,7 +119,7 @@ export const openApiSpec = {
                 type: 'object',
                 required: ['email', 'password'],
                 properties: {
-                  email: { type: 'string', format: 'email' },
+                  email: { type: 'string' },
                   password: { type: 'string' },
                 },
               },
@@ -131,23 +128,57 @@ export const openApiSpec = {
         },
         responses: {
           '200': {
-            description: 'Login successful',
+            description: 'OK',
             content: {
               'application/json': {
                 schema: { $ref: '#/components/schemas/AuthResponse' },
               },
             },
           },
-          '401': {
-            description: 'Unauthorized',
+        },
+      },
+    },
+    '/auth/refresh': {
+      post: {
+        summary: 'Refresh Access Token',
+        security: [{ CookieAuth: [] }],
+        parameters: [
+          {
+            in: 'header',
+            name: 'X-Tenant-Id',
+            required: true,
+            schema: { type: 'string', format: 'uuid' },
+          },
+        ],
+        responses: {
+          '200': {
+            description: 'OK',
             content: {
               'application/json': {
-                schema: { $ref: '#/components/schemas/Error' },
+                schema: {
+                  type: 'object',
+                  properties: { accessToken: { type: 'string' } },
+                },
               },
             },
           },
-          '429': { description: 'Too Many Requests' },
+          '401': { description: 'Invalid Session' },
         },
+      },
+    },
+    '/auth/logout': {
+      post: {
+        summary: 'Logout',
+        security: [{ CookieAuth: [] }],
+        parameters: [
+          {
+            in: 'header',
+            name: 'X-Tenant-Id',
+            required: true,
+            schema: { type: 'string', format: 'uuid' },
+          },
+        ],
+        responses: { '200': { description: 'Logged out' } },
       },
     },
   },

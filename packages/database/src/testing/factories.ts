@@ -59,3 +59,7 @@ export const insertIdentity = async (
     .returning();
   return record;
 };
+
+export const getFakeIp = (): string => faker.internet.ip();
+
+export const getFakeUserAgent = (): string => faker.internet.userAgent();

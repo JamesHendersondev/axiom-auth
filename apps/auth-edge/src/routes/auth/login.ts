@@ -16,9 +16,22 @@ loginRoute.post(
   async (c: Context<HonoContext>) => {
     const body = getValidData<LoginType>(c);
     const headers = getValidHeaders<AuthHeadersType>(c);
-    const result = await c
-      .get('services')
-      .authService.login({ ...body, tenantId: headers['x-tenant-id'] });
+
+    const { ip, userAgent } = c.get('services').clientService.getClientInfo(c);
+
+    const result = await c.get('services').authService.login({
+      ...body,
+      tenantId: headers['x-tenant-id'],
+      ip,
+      userAgent,
+    });
+
+    c.get('services').cookieService.setSessionCookie(
+      c,
+      result.refreshToken,
+      result.session.expiresAt,
+    );
+
     return c.get('success')(
       c,
       { user: result.user, accessToken: result.accessToken },
