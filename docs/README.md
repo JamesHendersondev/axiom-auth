@@ -54,3 +54,29 @@ _Practical details for backend developers building features._
 _Standards for quality assurance and CI/CD._
 
 - **[Testing Strategy](./testing/01-testing-strategy.md)**: Integration patterns, `TestContext`, and isolation.
+
+---
+
+## 🛠️ Repository Structure
+
+```text
+.
+├── apps/
+│   └── auth-edge/       # Hono API running on Cloudflare Workers.
+├── packages/
+│   ├── config/          # System-wide constants and Enums.
+│   ├── core/            # Business logic, Services, and Cryptography.
+│   ├── database/        # Drizzle Schema, Repositories, and UoW.
+│   └── utils/           # Shared Logger, Errors, and Environment validation.
+├── docs/                # Architectural and Technical documentation.
+└── tests/               # Global test configuration and infrastructure setup.
+```
+
+## 🚦 Governance & Quality
+
+Axiom enforces strict architectural boundaries to ensure performance and security:
+
+1.  **Edge Isolation**: The `auth-edge` application is forbidden from importing Node.js built-ins (`fs`, `crypto`, `net`).
+2.  **Logic Flow**: Shared packages cannot depend on application-layer code.
+3.  **Dead Code**: `Knip` is used to detect and remove unused exports and dependencies.
+4.  **Performance**: `Biome` (Rust-based) handles all linting and formatting in milliseconds.
