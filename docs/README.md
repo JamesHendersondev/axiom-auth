@@ -80,3 +80,22 @@ Axiom enforces strict architectural boundaries to ensure performance and securit
 2.  **Logic Flow**: Shared packages cannot depend on application-layer code.
 3.  **Dead Code**: `Knip` is used to detect and remove unused exports and dependencies.
 4.  **Performance**: `Biome` (Rust-based) handles all linting and formatting in milliseconds.
+
+## ⚡ Development
+
+```bash
+# Install dependencies
+pnpm install
+
+# Start local Postgres/Redis
+docker-compose up -d
+
+# Run migrations
+pnpm db:migrate
+
+# Start Edge development server
+pnpm dev
+
+# Run full test suite
+pnpm test
+```
