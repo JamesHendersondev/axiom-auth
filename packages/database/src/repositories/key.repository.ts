@@ -26,8 +26,7 @@ export class KeyRepository {
       .where(
         and(
           eq(keys.id, id),
-
-          or(eq(keys.status, 'active'), eq(keys.status, 'standby')),
+          or(eq(keys.status, 'active'), eq(keys.status, 'standby'), eq(keys.status, 'retired')),
         ),
       )
       .limit(1);

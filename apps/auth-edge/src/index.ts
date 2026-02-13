@@ -20,6 +20,7 @@ app.use('*', outboxProcessor);
 app.use(
   '*',
   secureHeaders({
+    strictTransportSecurity: 'max-age=63072000; includeSubDomains; preload',
     xFrameOptions: 'DENY',
     xContentTypeOptions: 'nosniff',
     referrerPolicy: 'no-referrer',
