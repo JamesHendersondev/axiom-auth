@@ -30,3 +30,25 @@ To prevent key collisions and ensure type safety, we use a central key factory l
 
 - **Streams**
   - `stream:auth:events` -> The main event bus stream.
+
+## 3. Shared Configuration Constants
+
+Business logic configuration is centralized in `packages/config/src/index.ts`.
+
+### `KMS_CONFIG`
+
+- **Rotation Interval**: 30 days.
+- **Grace Period**: 7 days (old keys remain valid for verification).
+- **Cache TTL**:
+  - Private Key: 1 hour.
+  - Public Key: 24 hours.
+
+### `RATE_LIMIT_CONFIG`
+
+- **Default**: 10 requests per 60 seconds.
+- **Strict**: 5 requests per 60 seconds (for sensitive endpoints).
+
+### `AUTH_CONFIG`
+
+- **Session Expiry**: 30 days.
+- **Cookie Name**: `__Host-refresh_token`.
