@@ -110,6 +110,49 @@ export const sessions = pg.pgTable(
 );
 
 // -----------------------------------------------------------------------------
+// mfa_factors
+// -----------------------------------------------------------------------------
+
+export const mfaFactors = pg.pgTable(
+  'mfa_factors',
+  {
+    id: pg.uuid('id').defaultRandom().primaryKey(),
+    userId: pg
+      .uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    secret: pg.text('secret').notNull(),
+    type: pg.varchar('type', { length: 20 }).notNull().default('totp'),
+    status: pg.varchar('status', { length: 20 }).notNull().default('pending'),
+    createdAt: pg.timestamp('created_at').defaultNow().notNull(),
+    updatedAt: pg.timestamp('updated_at').defaultNow().notNull(),
+  },
+  (table) => [pg.uniqueIndex('mfa_factors_user_type_idx').on(table.userId, table.type)],
+);
+
+// -----------------------------------------------------------------------------
+// backup_codes
+// -----------------------------------------------------------------------------
+
+export const backupCodes = pg.pgTable(
+  'backup_codes',
+  {
+    id: pg.uuid('id').defaultRandom().primaryKey(),
+    userId: pg
+      .uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    codeHash: pg.text('code_hash').notNull(),
+    usedAt: pg.timestamp('used_at'),
+    createdAt: pg.timestamp('created_at').defaultNow().notNull(),
+  },
+  (table) => [
+    pg.uniqueIndex('backup_codes_code_hash_idx').on(table.codeHash),
+    pg.index('backup_codes_user_id_idx').on(table.userId),
+  ],
+);
+
+// -----------------------------------------------------------------------------
 // Relations
 // -----------------------------------------------------------------------------
 export const usersRelations = relations(users, ({ one, many }) => ({
@@ -118,8 +161,9 @@ export const usersRelations = relations(users, ({ one, many }) => ({
     references: [tenants.id],
   }),
   identities: many(identities),
+  mfaFactors: many(mfaFactors),
+  backupCodes: many(backupCodes),
 }));
-
 export const identitiesRelations = relations(identities, ({ one }) => ({
   user: one(users, {
     fields: [identities.userId],
@@ -137,6 +181,20 @@ export const outboxRelations = relations(outbox, ({ one }) => ({
 export const sessionsRelations = relations(sessions, ({ one }) => ({
   user: one(users, {
     fields: [sessions.userId],
+    references: [users.id],
+  }),
+}));
+
+export const mfaFactorsRelations = relations(mfaFactors, ({ one }) => ({
+  user: one(users, {
+    fields: [mfaFactors.userId],
+    references: [users.id],
+  }),
+}));
+
+export const backupCodesRelations = relations(backupCodes, ({ one }) => ({
+  user: one(users, {
+    fields: [backupCodes.userId],
     references: [users.id],
   }),
 }));
