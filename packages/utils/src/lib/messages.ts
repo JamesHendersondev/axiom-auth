@@ -23,6 +23,11 @@ export const MESSAGES = {
       message: 'Logout successful',
       code: 'LOGOUT_SUCCESS',
     },
+    AUTH_HEADER_MISSING: {
+      status: 401,
+      message: 'Authorization header is missing',
+      code: 'AUTH_HEADER_MISSING',
+    },
     USER_ALREADY_EXISTS: {
       status: 409,
       message: 'User already exists',

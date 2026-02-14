@@ -1,5 +1,6 @@
 /** biome-ignore-all lint/style/useNamingConvention: These are okay for Hono and Env */
 
+import type { UserPayload } from '@axiom/core';
 import type { logger } from '@axiom/utils';
 import type { success } from '@/lib/response';
 import type { createServices } from '@/lib/services';
@@ -21,6 +22,7 @@ export interface AppVariables {
   traceId: string;
   logger: typeof logger;
   success: typeof success;
+  user: UserPayload;
 }
 
 export type HonoContext = {
