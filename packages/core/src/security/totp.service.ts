@@ -23,4 +23,15 @@ export class TotpService {
 
     return { secret, uri, qrCode };
   }
+
+  verify(secret: string, token: string): boolean {
+    const totp = new TOTP({
+      issuer: this.issuer,
+      secret: Secret.fromBase32(secret),
+    });
+
+    const isValid = totp.validate({ token, window: 1 });
+
+    return !!isValid;
+  }
 }
