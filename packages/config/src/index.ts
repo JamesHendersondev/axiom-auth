@@ -47,3 +47,7 @@ export const AUTH_CONFIG = {
   COOKIE_NAME: '__Host-refresh_token',
   SESSION_EXPIRY_SECONDS: 30 * 24 * 60 * 60,
 };
+
+export const TOTP_Config = {
+  ISSUER: 'Axiom',
+};
