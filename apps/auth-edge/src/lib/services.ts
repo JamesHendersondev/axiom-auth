@@ -70,7 +70,7 @@ export const createServices = (connections: Connections, config: ServiceConfig) 
   const totpService = getMfaService(connections.db, passwordService);
 
   return {
-    authService: new AuthService(uof, passwordService, tokenService, sessionService),
+    authService: new AuthService(uof, passwordService, tokenService, sessionService, totpService),
     redisService,
     tokenService,
     passwordService,
