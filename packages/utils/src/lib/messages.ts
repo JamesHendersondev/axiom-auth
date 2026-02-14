@@ -48,6 +48,21 @@ export const MESSAGES = {
       message: 'Session hijacking detected. Session revoked.',
       code: 'SESSION_HIJACKED',
     },
+    MFA_SETUP_SUCCESS: {
+      status: 200,
+      message: 'Multi-factor authentication (MFA) setup completed successfully',
+      code: 'MFA_SETUP_SUCCESS',
+    },
+    MFA_ALREADY_ENABLED: {
+      status: 409,
+      message: 'MFA is already enabled for this user',
+      code: 'MFA_ALREADY_ENABLED',
+    },
+    MFA_VERIFICATION_FAILED: {
+      status: 401,
+      message: 'MFA verification failed',
+      code: 'MFA_VERIFICATION_FAILED',
+    },
   },
   SYSTEM: {
     INTERNAL_ERROR: {
