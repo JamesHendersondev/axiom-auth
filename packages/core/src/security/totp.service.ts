@@ -1,13 +1,16 @@
 import QrCode from 'QRCode';
 import crypto from 'node:crypto';
 import { TOTP_Config } from '@axiom/config';
+import type { MfaRepository } from '@axiom/database';
 import { Secret, TOTP } from 'otpauth';
 
 export class TotpService {
   private readonly issuer = TOTP_Config.ISSUER;
+  constructor(private readonly mfaRepository: MfaRepository) {}
 
   async generateSecret(
     userEmail: string,
+    userTd: string,
   ): Promise<{ secret: string; uri: string; qrCode: string }> {
     const totp = new TOTP({
       issuer: this.issuer,
@@ -21,6 +24,11 @@ export class TotpService {
     const secret = totp.secret.base32;
     const uri = totp.toString();
     const qrCode = await QrCode.toDataURL(uri);
+
+    await this.mfaRepository.create({
+      userId: userTd,
+      secret,
+    });
 
     return { secret, uri, qrCode };
   }

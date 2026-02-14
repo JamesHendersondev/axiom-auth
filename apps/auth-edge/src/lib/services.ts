@@ -17,6 +17,7 @@ import type { Connections, DatabaseConnection } from './infra';
 
 let redisServiceInstance: RedisService | null = null;
 let tokenServiceInstance: TokenService | null = null;
+let mfaServiceInstance: TotpService | null = null;
 let passwordServiceInstance: PasswordService | null = null;
 
 const getRedisService = (redis: Redis): RedisService => {
@@ -33,6 +34,14 @@ const getTokenService = (db: DatabaseConnection, redisService: RedisService): To
     tokenServiceInstance = new TokenService(keyService);
   }
   return tokenServiceInstance;
+};
+
+const getMfaService = (db: DatabaseConnection): TotpService => {
+  if (!mfaServiceInstance) {
+    const mfaRepository = new schema.MfaRepository(db);
+    mfaServiceInstance = new TotpService(mfaRepository);
+  }
+  return mfaServiceInstance;
 };
 
 const getPasswordService = (authPepper: string): PasswordService => {
@@ -58,7 +67,7 @@ export const createServices = (connections: Connections, config: ServiceConfig) 
   const sessionService = new SessionService(uof);
   const cookieService = new CookieService();
   const clientService = new ClientService();
-  const totpService = new TotpService();
+  const totpService = getMfaService(connections.db);
 
   return {
     authService: new AuthService(uof, passwordService, tokenService, sessionService),
