@@ -41,6 +41,13 @@ export const TotpActivationSchema = v.object({
 });
 export type TotpActivationSchemaType = v.InferInput<typeof TotpActivationSchema>;
 
+// Schemas and types for MFA Verification
+export const MfaVerifySchema = v.object({
+  mfaToken: v.string('MFA Token is required'),
+  code: v.string('Code is required'),
+});
+export type MfaVerifySchemaType = v.InferInput<typeof MfaVerifySchema>;
+
 // ------------------------ Header schema-------------------------------
 
 // Schemas and types for authenticated requests (requires X-Tenant-Id header)
