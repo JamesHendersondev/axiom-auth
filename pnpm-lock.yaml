@@ -170,6 +170,9 @@ importers:
 
   packages/database:
     dependencies:
+      '@axiom/config':
+        specifier: workspace:*
+        version: link:../config
       '@axiom/utils':
         specifier: workspace:*
         version: link:../utils

@@ -1,5 +1,16 @@
+import { UserRole } from '@axiom/config';
 import { relations } from 'drizzle-orm';
 import * as pg from 'drizzle-orm/pg-core';
+
+// -----------------------------------------------------------------------------
+// User Roles
+// -----------------------------------------------------------------------------
+
+export const rolesEnum = pg.pgEnum('user_roles', [
+  UserRole.ADMIN,
+  UserRole.MEMBER,
+  UserRole.MODERATOR,
+]);
 
 // -----------------------------------------------------------------------------
 // Tenants (The Container)
@@ -25,7 +36,7 @@ export const users = pg.pgTable(
       .references(() => tenants.id, { onDelete: 'cascade' }),
     email: pg.text('email').notNull(),
     name: pg.text('name'),
-    role: pg.varchar('role', { length: 50 }).notNull().default('member'),
+    role: rolesEnum('role').notNull().default(UserRole.MEMBER),
     createdAt: pg.timestamp('created_at').defaultNow().notNull(),
     updatedAt: pg.timestamp('updated_at').defaultNow().notNull(),
   },

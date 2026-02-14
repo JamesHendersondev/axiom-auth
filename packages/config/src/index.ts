@@ -51,3 +51,9 @@ export const AUTH_CONFIG = {
 export const TOTP_Config = {
   ISSUER: 'Axiom',
 };
+
+export enum UserRole {
+  ADMIN = 'admin',
+  MEMBER = 'member',
+  MODERATOR = 'moderator',
+}

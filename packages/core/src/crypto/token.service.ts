@@ -1,7 +1,16 @@
+import type { UserRole } from '@axiom/config';
 import { BaseError } from '@axiom/utils';
 import { base64url } from 'jose';
 import { V4 } from 'paseto';
 import type { KeyService } from './key.service';
+
+export type UserPayload = {
+  sub: string;
+  email: string;
+  role: UserRole;
+  tid: string;
+  [key: string]: unknown;
+};
 
 export class TokenService {
   issuer = 'axiom-auth';
@@ -10,7 +19,7 @@ export class TokenService {
   constructor(private readonly keyService: KeyService) {}
 
   async signAccessToken(
-    payload: Record<string, unknown>,
+    payload: UserPayload,
     options?: { expiresIn?: string },
     _kid?: string,
   ): Promise<string> {
@@ -26,7 +35,7 @@ export class TokenService {
     return token;
   }
 
-  async verifyToken(token: string): Promise<Record<string, unknown>> {
+  async verifyToken(token: string): Promise<UserPayload> {
     const parts = token.split('.');
 
     if (parts.length !== 4) {
@@ -50,11 +59,11 @@ export class TokenService {
 
     const publicKey = await this.keyService.getPublicKey(kid);
 
-    const payload = await V4.verify(token, publicKey as never, {
+    const payload = (await V4.verify(token, publicKey as never, {
       issuer: this.issuer,
       audience: this.audience,
       clockTolerance: '1m',
-    });
+    })) as UserPayload;
 
     return payload;
   }
