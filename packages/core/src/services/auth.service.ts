@@ -1,5 +1,6 @@
-import type { sessions, UnitOfWork, users } from '@axiom/database';
+import { mfaFactors, type sessions, type UnitOfWork, type users } from '@axiom/database';
 import { ApiError, generateFingerprint } from '@axiom/utils';
+import { and, eq } from 'drizzle-orm';
 import type { TokenService } from '../crypto/token.service';
 import type { PasswordService } from '../security/password.service';
 import type { SessionService } from './session.service';
@@ -25,6 +26,19 @@ interface PostgresError {
     code?: string;
   };
 }
+
+export type LoginResult =
+  | {
+      status: 'SUCCESS';
+      user: typeof users.$inferSelect;
+      accessToken: string;
+      refreshToken: string;
+      session: typeof sessions.$inferSelect;
+    }
+  | {
+      status: 'MFA_REQUIRED';
+      mfaToken: string;
+    };
 
 const EMAIL_PROVIDER = 'email';
 
@@ -80,12 +94,7 @@ export class AuthService {
     }
   }
 
-  async login(data: LoginInput): Promise<{
-    user: typeof users.$inferSelect;
-    accessToken: string;
-    refreshToken: string;
-    session: typeof sessions.$inferSelect;
-  }> {
+  async login(data: LoginInput): Promise<LoginResult> {
     const email = data.email.toLowerCase().trim();
 
     return this.unitOfWork.execute(async (scope) => {
@@ -112,6 +121,18 @@ export class AuthService {
         throw new ApiError('AUTH.INVALID_CREDENTIALS');
       }
 
+      const activeFactor = await scope.db.query.mfaFactors.findFirst({
+        where: and(eq(mfaFactors.userId, user.id), eq(mfaFactors.status, 'active')),
+      });
+
+      if (activeFactor) {
+        const mfaToken = await this.tokenService.signMfaPendingToken(user.id, user.tenantId);
+        return {
+          status: 'MFA_REQUIRED',
+          mfaToken,
+        };
+      }
+
       const session = await this.sessionService.createSession(
         user.id,
         data.userAgent,
@@ -129,6 +150,7 @@ export class AuthService {
       await scope.updateIdentitySignIn(identityRecord.id);
 
       return {
+        status: 'SUCCESS',
         user,
         accessToken,
         refreshToken: session.refreshToken,

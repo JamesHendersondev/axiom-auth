@@ -67,4 +67,23 @@ export class TokenService {
 
     return payload;
   }
+
+  async signMfaPendingToken(userId: string, tenantId: string): Promise<string> {
+    const { key, kid } = await this.keyService.getPrivateKey();
+
+    return await V4.sign(
+      {
+        sub: userId,
+        tid: tenantId,
+        scope: 'mfa_pending',
+      },
+      key as never,
+      {
+        expiresIn: '5m',
+        issuer: this.issuer,
+        audience: this.audience,
+        footer: { kid },
+      },
+    );
+  }
 }

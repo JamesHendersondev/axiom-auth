@@ -26,6 +26,17 @@ loginRoute.post(
       userAgent,
     });
 
+    if (result.status === 'MFA_REQUIRED') {
+      return c.get('success')(
+        c,
+        {
+          mfaRequired: true,
+          mfaToken: result.mfaToken,
+        },
+        'AUTH.LOGIN_SUCCESS',
+      );
+    }
+
     c.get('services').cookieService.setSessionCookie(
       c,
       result.refreshToken,
@@ -34,7 +45,11 @@ loginRoute.post(
 
     return c.get('success')(
       c,
-      { user: result.user, accessToken: result.accessToken },
+      {
+        mfaRequired: false,
+        user: result.user,
+        accessToken: result.accessToken,
+      },
       'AUTH.LOGIN_SUCCESS',
     );
   },
