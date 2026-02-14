@@ -10,6 +10,7 @@ export * from './infrastructure/redis/services/rate-limit.service';
 export * from './infrastructure/redis/services/redis.service';
 export * from './infrastructure/redis/utils/keys';
 export * from './security/password.service';
+export * from './security/totp.service';
 export * from './services/auth.service';
 export * from './services/outbox-sweeper.service';
 export * from './testing';
