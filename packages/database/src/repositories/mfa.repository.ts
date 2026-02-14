@@ -1,7 +1,7 @@
 import { and, desc, eq } from 'drizzle-orm';
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
 import type * as schema from '../schema';
-import { mfaFactors } from '../schema';
+import { backupCodes, mfaFactors } from '../schema';
 import type { UnitOfWork } from '../unit-of-work';
 
 export type MfaRecord = typeof mfaFactors.$inferSelect;
@@ -82,5 +82,14 @@ export class MfaRepository {
 
   async delete(factorId: string): Promise<void> {
     await this.db.delete(mfaFactors).where(eq(mfaFactors.id, factorId));
+  }
+
+  async createBackupCodes(code: string, userId: string): Promise<void> {
+    await this.db
+      .update(backupCodes)
+      .set({
+        codeHash: code,
+      })
+      .where(eq(backupCodes.userId, userId));
   }
 }

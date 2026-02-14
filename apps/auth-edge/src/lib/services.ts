@@ -36,14 +36,6 @@ const getTokenService = (db: DatabaseConnection, redisService: RedisService): To
   return tokenServiceInstance;
 };
 
-const getMfaService = (db: DatabaseConnection): TotpService => {
-  if (!mfaServiceInstance) {
-    const mfaRepository = new schema.MfaRepository(db);
-    mfaServiceInstance = new TotpService(mfaRepository);
-  }
-  return mfaServiceInstance;
-};
-
 const getPasswordService = (authPepper: string): PasswordService => {
   if (!passwordServiceInstance) {
     if (!authPepper) {
@@ -52,6 +44,14 @@ const getPasswordService = (authPepper: string): PasswordService => {
     passwordServiceInstance = new PasswordService(authPepper);
   }
   return passwordServiceInstance;
+};
+
+const getMfaService = (db: DatabaseConnection, passwordService: PasswordService): TotpService => {
+  if (!mfaServiceInstance) {
+    const mfaRepository = new schema.MfaRepository(db);
+    mfaServiceInstance = new TotpService(mfaRepository, passwordService);
+  }
+  return mfaServiceInstance;
 };
 
 export interface ServiceConfig {
@@ -67,7 +67,7 @@ export const createServices = (connections: Connections, config: ServiceConfig) 
   const sessionService = new SessionService(uof);
   const cookieService = new CookieService();
   const clientService = new ClientService();
-  const totpService = getMfaService(connections.db);
+  const totpService = getMfaService(connections.db, passwordService);
 
   return {
     authService: new AuthService(uof, passwordService, tokenService, sessionService),

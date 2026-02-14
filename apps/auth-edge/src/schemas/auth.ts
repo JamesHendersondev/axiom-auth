@@ -35,6 +35,12 @@ export const registerSchema = v.object({
 });
 export type RegisterType = v.InferInput<typeof registerSchema>;
 
+// Schemas and types for TOTP (MFA) Code Activation
+export const TotpActivationSchema = v.object({
+  code: v.pipe(v.string(), v.length(6)),
+});
+export type TotpActivationSchemaType = v.InferInput<typeof TotpActivationSchema>;
+
 // ------------------------ Header schema-------------------------------
 
 // Schemas and types for authenticated requests (requires X-Tenant-Id header)
