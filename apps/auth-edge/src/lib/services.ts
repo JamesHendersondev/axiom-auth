@@ -4,6 +4,7 @@ import {
   PasswordService,
   RedisService,
   TokenService,
+  TotpService,
   UpstashAdapter,
 } from '@axiom/core';
 import * as schema from '@axiom/database';
@@ -57,6 +58,7 @@ export const createServices = (connections: Connections, config: ServiceConfig) 
   const sessionService = new SessionService(uof);
   const cookieService = new CookieService();
   const clientService = new ClientService();
+  const totpService = new TotpService();
 
   return {
     authService: new AuthService(uof, passwordService, tokenService, sessionService),
@@ -66,5 +68,6 @@ export const createServices = (connections: Connections, config: ServiceConfig) 
     uof,
     cookieService,
     clientService,
+    totpService,
   };
 };
