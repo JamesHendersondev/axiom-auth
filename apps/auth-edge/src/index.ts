@@ -10,6 +10,7 @@ import { rateLimiter } from '@/middleware/rate-limiter';
 import jwks from '@/routes/.well-known/jwks.json';
 import authRouter from '@/routes/auth';
 import docs from '@/routes/docs';
+import mfa from '@/routes/mfa';
 import type { HonoContext } from '@/types';
 
 const app = new Hono<HonoContext>();
@@ -55,6 +56,7 @@ app.onError(globalErrorHandler);
 app.route('/v1/docs', docs);
 app.route('/.well-known/jwks.json', jwks);
 app.route('/v1/auth', authRouter);
+app.route('/v1/mfa', mfa);
 
 app.get('/v1/health', (c) => c.json({ status: 'ok', env: c.env.APP_ENV }));
 
