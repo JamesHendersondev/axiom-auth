@@ -1,8 +1,16 @@
-import { mfaFactors, type sessions, type UnitOfWork, type users } from '@axiom/database';
+import {
+  backupCodes,
+  mfaFactors,
+  type sessions,
+  type TenantScope,
+  type UnitOfWork,
+  users,
+} from '@axiom/database';
 import { ApiError, generateFingerprint } from '@axiom/utils';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, isNull } from 'drizzle-orm';
 import type { TokenService } from '../crypto/token.service';
 import type { PasswordService } from '../security/password.service';
+import type { TotpService } from '../security/totp.service';
 import type { SessionService } from './session.service';
 
 interface RegisterSchema {
@@ -48,6 +56,7 @@ export class AuthService {
     private readonly passwordService: PasswordService,
     private readonly tokenService: TokenService,
     private readonly sessionService: SessionService,
+    private readonly totpService: TotpService,
   ) {}
 
   async register(data: RegisterSchema): Promise<typeof users.$inferSelect> {
@@ -133,30 +142,70 @@ export class AuthService {
         };
       }
 
-      const session = await this.sessionService.createSession(
-        user.id,
-        data.userAgent,
-        data.ip,
-        generateFingerprint(data.ip, data.userAgent),
-      );
-
-      const accessToken = await this.tokenService.signAccessToken({
-        sub: user.id,
-        tid: user.tenantId,
-        email: user.email,
-        role: user.role,
-      });
-
       await scope.updateIdentitySignIn(identityRecord.id);
 
-      return {
-        status: 'SUCCESS',
-        user,
-        accessToken,
-        refreshToken: session.refreshToken,
-        session: session.session,
-      };
+      return this.finalizeAuthentication(user, data.ip, data.userAgent);
     });
+  }
+
+  async verifyMfaLogin(
+    userId: string,
+    code: string,
+    ip: string,
+    userAgent: string,
+  ): Promise<LoginResult> {
+    return this.unitOfWork.execute(async (scope) => {
+      const user = await scope.db.query.users.findFirst({
+        where: eq(users.id, userId),
+      });
+
+      if (!user) {
+        throw new ApiError('AUTH.INVALID_SESSION');
+      }
+
+      const isValid = await this.validateMfaChallenge(userId, code, scope);
+
+      if (!isValid) {
+        throw new ApiError('MFA.VERIFICATION_FAILED');
+      }
+
+      return this.finalizeAuthentication(user, ip, userAgent);
+    });
+  }
+
+  private async validateMfaChallenge(
+    userId: string,
+    code: string,
+    scope: TenantScope,
+  ): Promise<boolean> {
+    const activeFactor = await scope.db.query.mfaFactors.findFirst({
+      where: and(eq(mfaFactors.userId, userId), eq(mfaFactors.status, 'active')),
+    });
+
+    if (activeFactor) {
+      try {
+        await this.totpService.verify(code, userId);
+        return true;
+        // biome-ignore lint/suspicious/noEmptyBlockStatements: Fallthrough to backup codes
+      } catch {}
+    }
+
+    const unusedCodes = await scope.db.query.backupCodes.findMany({
+      where: and(eq(backupCodes.userId, userId), isNull(backupCodes.usedAt)),
+    });
+
+    for (const backupCode of unusedCodes) {
+      const isMatch = await this.passwordService.verify(backupCode.codeHash, code);
+      if (isMatch) {
+        await scope.db
+          .update(backupCodes)
+          .set({ usedAt: new Date() })
+          .where(eq(backupCodes.id, backupCode.id));
+        return true;
+      }
+    }
+
+    return false;
   }
 
   async refreshSession(
@@ -214,5 +263,33 @@ export class AuthService {
     }
 
     await this.sessionService.revokeSession(session.id);
+  }
+
+  private async finalizeAuthentication(
+    user: typeof users.$inferSelect,
+    ip: string,
+    userAgent: string,
+  ): Promise<LoginResult> {
+    const session = await this.sessionService.createSession(
+      user.id,
+      userAgent,
+      ip,
+      generateFingerprint(ip, userAgent),
+    );
+
+    const accessToken = await this.tokenService.signAccessToken({
+      sub: user.id,
+      tid: user.tenantId,
+      email: user.email,
+      role: user.role,
+    });
+
+    return {
+      status: 'SUCCESS',
+      user,
+      accessToken,
+      refreshToken: session.refreshToken,
+      session: session.session,
+    };
   }
 }
