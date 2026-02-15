@@ -1,4 +1,4 @@
-import { KeyStatus } from '@axiom/config';
+import { KeyStatus, UserRole } from '@axiom/config';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CacheKeys } from '../infrastructure/redis/utils/keys';
 import { TestContext } from '../testing/test-context';
@@ -28,7 +28,12 @@ describe('Crypto testing', () => {
 
   it('should allow token reuse within validity window', async () => {
     await ctx.keyService.generateKey(KeyStatus.ACTIVE);
-    const payload = { sub: 'user_123' };
+    const payload = {
+      sub: 'user_123',
+      email: 'user@test.com',
+      role: UserRole.MEMBER,
+      tid: 'tenant_1',
+    };
     const token = await ctx.tokenService.signAccessToken(payload);
 
     const firstVerify = await ctx.tokenService.verifyToken(token);
@@ -44,7 +49,10 @@ describe('Crypto testing', () => {
     vi.setSystemTime(startTime);
 
     await ctx.keyService.generateKey(KeyStatus.ACTIVE);
-    const token = await ctx.tokenService.signAccessToken({ sub: 'user_123' }, { expiresIn: '1s' });
+    const token = await ctx.tokenService.signAccessToken(
+      { sub: 'user_123', email: 'user@test.com', role: UserRole.MEMBER, tid: 'tenant_1' },
+      { expiresIn: '1s' },
+    );
 
     vi.setSystemTime(new Date(startTime.getTime() + 120000));
 
@@ -52,12 +60,17 @@ describe('Crypto testing', () => {
   });
 
   it('The Happy Path (Sign & Verify)', async () => {
-    const payload = { userId: 'user_123', role: 'admin' };
+    const payload = {
+      sub: 'user_123',
+      email: 'admin@test.com',
+      role: UserRole.ADMIN,
+      tid: 'tenant_1',
+    };
     await ctx.keyService.generateKey(KeyStatus.ACTIVE);
     const token = await ctx.tokenService.signAccessToken(payload);
     expect(token).toBeDefined();
     const verified = await ctx.tokenService.verifyToken(token);
-    expect(verified.userId).toBe(payload.userId);
+    expect(verified.sub).toBe(payload.sub);
   });
 
   it('The Rotation Survival (The Critical Test)', async () => {
@@ -68,7 +81,7 @@ describe('Crypto testing', () => {
     await ctx.keyService.generateKey(KeyStatus.ACTIVE);
 
     const aliceToken = await ctx.tokenService.signAccessToken(
-      { userId: 'alice' },
+      { sub: 'alice', email: 'alice@test.com', role: UserRole.MEMBER, tid: 'tenant_1' },
       { expiresIn: '60d' },
     );
 
@@ -76,7 +89,7 @@ describe('Crypto testing', () => {
     await ctx.keyService.rotateKeys();
 
     const verified = await ctx.tokenService.verifyToken(aliceToken);
-    expect(verified.userId).toBe('alice');
+    expect(verified.sub).toBe('alice');
   });
 
   it('The Retirement (Security Enforcement)', async () => {
@@ -87,7 +100,7 @@ describe('Crypto testing', () => {
     const keyA = await ctx.keyService.generateKey(KeyStatus.ACTIVE);
 
     const aliceToken = await ctx.tokenService.signAccessToken(
-      { userId: 'alice' },
+      { sub: 'alice', email: 'alice@test.com', role: UserRole.MEMBER, tid: 'tenant_1' },
       { expiresIn: '100d' },
       keyA.kid,
     );
@@ -105,7 +118,7 @@ describe('Crypto testing', () => {
     }
 
     const verified = await ctx.tokenService.verifyToken(aliceToken);
-    expect(verified.userId).toBe('alice');
+    expect(verified.sub).toBe('alice');
 
     vi.setSystemTime(new Date(startTime.getTime() + 80 * 24 * 60 * 60 * 1000));
 

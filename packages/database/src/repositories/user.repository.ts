@@ -1,13 +1,11 @@
 import * as orm from 'drizzle-orm';
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
-import type { UnitOfWork } from '@/unit-of-work';
 import * as schema from '../schema';
 
 export class UserRepository {
   constructor(
     readonly db: PostgresJsDatabase<typeof schema>,
     private readonly tenantId: string,
-    protected readonly unitOfWork?: UnitOfWork,
   ) {}
 
   async getUsers() {
