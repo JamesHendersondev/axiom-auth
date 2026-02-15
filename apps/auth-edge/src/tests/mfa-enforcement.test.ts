@@ -6,6 +6,7 @@ import * as schema from '@axiom/database';
 import { insertTenant, insertUser } from '@axiom/database';
 import { env } from '@axiom/utils';
 import { assertApiResponse } from '@axiom/utils/testing';
+import { eq } from 'drizzle-orm';
 import { TOTP } from 'otpauth';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import app from '../index';
@@ -95,5 +96,42 @@ describe('MFA Enforcement & Security', () => {
       testEnv,
     );
     await assertApiResponse(verifyRes, 'AUTH.LOGIN_SUCCESS');
+  });
+
+  it('should allow login with a valid backup code and mark it as used', async () => {
+    await ctx.db.insert(schema.mfaFactors).values({ userId: user.id, secret, status: 'active' });
+    const rawCode = '12345678';
+    const codeHash = await ctx.passwordService.hash(rawCode);
+    await ctx.db.insert(schema.backupCodes).values({ userId: user.id, codeHash });
+    const loginRes = await app.request(
+      '/v1/auth/login',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Tenant-Id': tenantId,
+        },
+        body: JSON.stringify({ email: user.email, password }),
+      },
+      testEnv,
+    );
+    const mfaToken = ((await loginRes.json()) as any).data.mfaToken;
+    const verifyRes = await app.request(
+      '/v1/auth/mfa/verify',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Tenant-Id': tenantId,
+        },
+        body: JSON.stringify({ mfaToken, code: rawCode }),
+      },
+      testEnv,
+    );
+    await assertApiResponse(verifyRes, 'AUTH.LOGIN_SUCCESS');
+    const usedCode = await ctx.db.query.backupCodes.findFirst({
+      where: eq(schema.backupCodes.userId, user.id),
+    });
+    expect(usedCode?.usedAt).not.toBeNull();
   });
 });
