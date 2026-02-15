@@ -1,16 +1,20 @@
 import * as orm from 'drizzle-orm';
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
+import { UserRepository } from './repositories/user.repository';
 import type * as schema from './schema';
 import { users } from './schema';
 
 export class TenantScope {
   private postCommitHooks: Array<() => Promise<void>> = [];
   private stagedEvents: Array<{ eventName: string; payload: unknown }> = [];
+  public readonly users: UserRepository;
 
   constructor(
     public readonly db: PostgresJsDatabase<typeof schema>,
-    private readonly tenantId: string,
-  ) {}
+    readonly tenantId: string,
+  ) {
+    this.users = new UserRepository(db, tenantId);
+  }
 
   public addPostCommitHook(fn: () => Promise<void>) {
     this.postCommitHooks.push(fn);
@@ -26,9 +30,5 @@ export class TenantScope {
 
   public getStagedEvents() {
     return this.stagedEvents;
-  }
-
-  async getUsers() {
-    return this.db.select().from(users).where(orm.eq(users.tenantId, this.tenantId));
   }
 }

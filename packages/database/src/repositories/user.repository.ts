@@ -10,6 +10,10 @@ export class UserRepository {
     protected readonly unitOfWork?: UnitOfWork,
   ) {}
 
+  async getUsers() {
+    return this.db.select().from(schema.users).where(orm.eq(schema.users.tenantId, this.tenantId));
+  }
+
   async findUserByEmail(email: string) {
     const normalizedEmail = email.toLowerCase().trim();
 
