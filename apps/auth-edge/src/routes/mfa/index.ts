@@ -30,7 +30,7 @@ mfa.post(
     const user = c.get('user');
     const body = getValidData<TotpActivationSchemaType>(c);
 
-    const codes = await c.get('services').totpService.verify(body.code, user.sub);
+    const codes = await c.get('services').totpService.activate(body.code, user.sub);
 
     return c.get('success')(c, { backupCodes: codes }, 'MFA.TOTP_ENABLED');
   },
