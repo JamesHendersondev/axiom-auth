@@ -41,8 +41,4 @@ export class MfaRepository {
       .set({ status: 'active', updatedAt: new Date() })
       .where(eq(mfaFactors.id, factorId));
   }
-
-  async createBackupCodes(codeHash: string, userId: string) {
-    await this.db.insert(backupCodes).values({ userId, codeHash });
-  }
 }
