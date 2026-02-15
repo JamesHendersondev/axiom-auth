@@ -128,17 +128,12 @@ export class AuthService {
       if (isValidTotp) return true;
     }
 
-    const unusedCodes = await scope.db.query.backupCodes.findMany({
-      where: and(eq(backupCodes.userId, userId), isNull(backupCodes.usedAt)),
-    });
+    const unusedCodes = await scope.backupCodes.findUnused(userId);
 
     for (const backupCode of unusedCodes) {
       const isMatch = await this.passwordService.verify(backupCode.codeHash, code);
       if (isMatch) {
-        await scope.db
-          .update(backupCodes)
-          .set({ usedAt: new Date() })
-          .where(eq(backupCodes.id, backupCode.id));
+        await scope.backupCodes.markUsed(backupCode.id);
         return true;
       }
     }
