@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import { TOTP_Config } from '@axiom/config';
-import type { MfaRepository } from '@axiom/database';
+import type { BackupCodeRepository, MfaRepository } from '@axiom/database';
 import { ApiError } from '@axiom/utils';
 import { Secret, TOTP } from 'otpauth';
 import QrCode from 'qrcode';
@@ -10,6 +10,7 @@ export class TotpService {
   private readonly issuer = TOTP_Config.ISSUER;
   constructor(
     private readonly mfaRepository: MfaRepository,
+    readonly backupCodeRepository: BackupCodeRepository,
     private readonly passwordService: PasswordService,
   ) {}
 
@@ -62,7 +63,7 @@ export class TotpService {
     await Promise.all(
       codes.map(async (code) => {
         const hash = await this.passwordService.hash(code);
-        await this.mfaRepository.createBackupCodes(hash, userId);
+        await this.backupCodeRepository.create(hash, userId);
       }),
     );
     return codes;
