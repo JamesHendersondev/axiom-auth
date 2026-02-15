@@ -29,3 +29,20 @@ The system is built on the **Intermediate Token Pattern**. Instead of granting f
 2. **Interruption**: If an active MFA factor is found, the system returns `mfaRequired: true` and an `mfaToken`. No session cookie is issued.
 3. **Secondary Check**: The frontend presents the TOTP UI. The user submits the 6-digit code and the `mfaToken` to `POST /v1/auth/mfa/verify`.
 4. **Resolution**: The system validates the token signature and the TOTP code. Upon success, it issues the final `accessToken` and the `__Host-refresh_token` cookie.
+
+## 4. Implementation Details
+
+- **Pattern**: **Intermediate Token Pattern**. This keeps the authentication state machine stateless on the server side, as the "pending" state is encapsulated in the signed token held by the client.
+- **Algorithm**: **TOTP (RFC 6238)** using SHA-1, 6 digits, and a 30-second step period.
+- **Drift Compensation**: The system allows a window of **1** (±30 seconds) to account for network latency or slight clock desynchronization between the user's device and the Edge runtime.
+- **Libraries**:
+  - `otpauth` for cryptographic token logic.
+  - `qrcode` for scannable image generation.
+  - `hash-wasm` (Argon2id) for secure backup code hashing on the Edge.
+
+## 5. Security Considerations
+
+- **Token Scoping**: The `mfaToken` is strictly scoped. If an attacker attempts to use this token to access `/v1/users/me` or other protected routes, the `requireAuth` middleware will reject it due to the `mfa_pending` scope.
+- **Brute Force Mitigation**: The `mfa/verify` endpoint is subject to strict rate limiting (Sliding Window) to prevent attackers from guessing the 6-digit code.
+- **Backup Code Burning**: Backup codes are "Single-Use." The system performs an atomic "Check-and-Burn" operation; once a backup code is used to login, its `used_at` timestamp is set, rendering it invalid for future attempts.
+- **Secret Encryption**: MFA secrets are sensitive. While currently stored in the DB, they should be treated as PII and are planned for transition to a dedicated KMS-backed encryption layer in future hardening phases.
