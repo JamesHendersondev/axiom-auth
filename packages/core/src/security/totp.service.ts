@@ -1,9 +1,9 @@
-import QrCode from 'QRCode';
 import crypto from 'node:crypto';
 import { TOTP_Config } from '@axiom/config';
 import type { MfaRepository } from '@axiom/database';
 import { ApiError } from '@axiom/utils';
 import { Secret, TOTP } from 'otpauth';
+import QrCode from 'qrcode';
 import type { PasswordService } from './password.service';
 
 export class TotpService {
@@ -15,7 +15,7 @@ export class TotpService {
 
   async generateSecret(
     userEmail: string,
-    userTd: string,
+    userId: string,
   ): Promise<{ secret: string; uri: string; qrCode: string }> {
     const totp = new TOTP({
       issuer: this.issuer,
@@ -31,24 +31,29 @@ export class TotpService {
     const qrCode = await QrCode.toDataURL(uri);
 
     await this.mfaRepository.create({
-      userId: userTd,
+      userId: userId,
       secret,
+      status: 'pending',
     });
 
     return { secret, uri, qrCode };
   }
 
-  async verify(token: string, userId: string): Promise<string[]> {
+  verifyCode(code: string, secret: string): boolean {
+    const totp = new TOTP({
+      issuer: this.issuer,
+      secret: Secret.fromBase32(secret),
+    });
+
+    const delta = totp.validate({ token: code, window: 1 });
+    return delta !== null;
+  }
+
+  async activate(token: string, userId: string): Promise<string[]> {
     const records = await this.mfaRepository.findPendingByUserId(userId);
     if (!records) throw new ApiError('MFA.NO_PENDING_FACTOR');
 
-    const totp = new TOTP({
-      issuer: this.issuer,
-      secret: Secret.fromBase32(records.secret),
-    });
-
-    const isValid = totp.validate({ token, window: 1 });
-
+    const isValid = this.verifyCode(token, records.secret);
     if (!isValid) throw new ApiError('MFA.VERIFICATION_FAILED');
 
     await this.mfaRepository.activate(records.id);
@@ -65,11 +70,9 @@ export class TotpService {
 
   generateBackupCodes(count: number = 10): string[] {
     const arr: string[] = [];
-
-    for (let i = 1; i <= count; i++) {
+    for (let i = 0; i < count; i++) {
       arr.push(crypto.randomBytes(4).toString('hex'));
     }
-
     return arr;
   }
 }
