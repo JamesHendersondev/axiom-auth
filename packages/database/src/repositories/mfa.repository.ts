@@ -1,10 +1,8 @@
-import { and, desc, eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
 import type * as schema from '../schema';
 import { backupCodes, mfaFactors } from '../schema';
 import type { UnitOfWork } from '../unit-of-work';
-
-export type MfaRecord = typeof mfaFactors.$inferSelect;
 
 export class MfaRepository {
   constructor(
@@ -12,15 +10,7 @@ export class MfaRepository {
     protected readonly unitOfWork?: UnitOfWork,
   ) {}
 
-  async findByUserId(userId: string): Promise<MfaRecord[]> {
-    return await this.db
-      .select()
-      .from(mfaFactors)
-      .where(eq(mfaFactors.userId, userId))
-      .orderBy(desc(mfaFactors.createdAt));
-  }
-
-  async findPendingByUserId(userId: string, type = 'totp'): Promise<MfaRecord | undefined> {
+  async findPendingByUserId(userId: string, type = 'totp') {
     const [record] = await this.db
       .select()
       .from(mfaFactors)
@@ -32,64 +22,27 @@ export class MfaRepository {
         ),
       )
       .limit(1);
-
     return record;
   }
 
-  async findActiveByUserId(userId: string, type = 'totp'): Promise<MfaRecord | undefined> {
-    const [record] = await this.db
-      .select()
-      .from(mfaFactors)
-      .where(
-        and(
-          eq(mfaFactors.userId, userId),
-          eq(mfaFactors.type, type),
-          eq(mfaFactors.status, 'active'),
-        ),
-      )
-      .limit(1);
-
-    return record;
-  }
-
-  async create(data: typeof mfaFactors.$inferInsert): Promise<{ id: string }> {
+  async create(data: typeof mfaFactors.$inferInsert) {
     if (data.status === 'pending') {
       await this.db
         .delete(mfaFactors)
-        .where(
-          and(
-            eq(mfaFactors.userId, data.userId),
-            eq(mfaFactors.type, data.type ?? 'totp'),
-            eq(mfaFactors.status, 'pending'),
-          ),
-        );
+        .where(and(eq(mfaFactors.userId, data.userId), eq(mfaFactors.status, 'pending')));
     }
-
     const [record] = await this.db.insert(mfaFactors).values(data).returning({ id: mfaFactors.id });
-
     return { id: record.id };
   }
 
-  async activate(factorId: string): Promise<void> {
+  async activate(factorId: string) {
     await this.db
       .update(mfaFactors)
-      .set({
-        status: 'active',
-        updatedAt: new Date(),
-      })
+      .set({ status: 'active', updatedAt: new Date() })
       .where(eq(mfaFactors.id, factorId));
   }
 
-  async delete(factorId: string): Promise<void> {
-    await this.db.delete(mfaFactors).where(eq(mfaFactors.id, factorId));
-  }
-
-  async createBackupCodes(code: string, userId: string): Promise<void> {
-    await this.db
-      .update(backupCodes)
-      .set({
-        codeHash: code,
-      })
-      .where(eq(backupCodes.userId, userId));
+  async createBackupCodes(codeHash: string, userId: string) {
+    await this.db.insert(backupCodes).values({ userId, codeHash });
   }
 }
