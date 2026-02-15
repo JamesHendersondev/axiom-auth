@@ -13,3 +13,19 @@ The system is built on the **Intermediate Token Pattern**. Instead of granting f
 - **`backup_codes` Table**: Stores one-time recovery codes. To maintain zero-knowledge security, codes are stored as Argon2id hashes rather than plain text.
 - **`mfa_pending` Token**: A restricted PASETO v4 token issued after a successful password check. It carries a specific scope that is only authorized to hit the MFA verification endpoint.
 - **`AuthService`**: The orchestrator that detects active MFA factors during the login flow and manages the transition between authentication states.
+
+## 3. Architecture & Data Flow
+
+### A. Enrollment Flow (Setup & Activation)
+
+1. **Initiation**: The user requests `POST /v1/mfa/setup`. The system generates a 20-byte random secret.
+2. **Staging**: The secret is saved to `mfa_factors` with a `pending` status. A QR code (Data URL) is returned to the frontend.
+3. **Proof of Possession**: The user scans the code and submits the 6-digit token to `POST /v1/mfa/activate`.
+4. **Finalization**: The system verifies the token. If valid, the status is flipped to `active`, and 10 hashed backup codes are generated and returned to the user (once).
+
+### B. Authentication Flow (The Step-Up)
+
+1. **Primary Check**: User submits credentials to `POST /v1/auth/login`. The system verifies the password.
+2. **Interruption**: If an active MFA factor is found, the system returns `mfaRequired: true` and an `mfaToken`. No session cookie is issued.
+3. **Secondary Check**: The frontend presents the TOTP UI. The user submits the 6-digit code and the `mfaToken` to `POST /v1/auth/mfa/verify`.
+4. **Resolution**: The system validates the token signature and the TOTP code. Upon success, it issues the final `accessToken` and the `__Host-refresh_token` cookie.
