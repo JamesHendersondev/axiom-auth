@@ -5,6 +5,8 @@ import { TestContext } from '@axiom/core';
 import * as schema from '@axiom/database';
 import { insertTenant, insertUser } from '@axiom/database';
 import { env } from '@axiom/utils';
+import { assertApiResponse } from '@axiom/utils/testing';
+import { TOTP } from 'otpauth';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import app from '../index';
 import type { AppBindings } from '../types';
@@ -61,5 +63,37 @@ describe('MFA Enforcement & Security', () => {
     const body = (await res.json()) as any;
     expect(res.status).toBe(200);
     expect(body.data.mfaRequired).toBe(true);
+  });
+
+  it('should issue full access token after valid TOTP verification', async () => {
+    await ctx.db.insert(schema.mfaFactors).values({ userId: user.id, secret, status: 'active' });
+    const loginRes = await app.request(
+      '/v1/auth/login',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Tenant-Id': tenantId,
+        },
+        body: JSON.stringify({ email: user.email, password }),
+      },
+      testEnv,
+    );
+    const mfaToken = ((await loginRes.json()) as any).data.mfaToken;
+    const totp = new TOTP({ secret, algorithm: 'SHA1', digits: 6, period: 30 });
+    const code = totp.generate();
+    const verifyRes = await app.request(
+      '/v1/auth/mfa/verify',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Tenant-Id': tenantId,
+        },
+        body: JSON.stringify({ mfaToken, code }),
+      },
+      testEnv,
+    );
+    await assertApiResponse(verifyRes, 'AUTH.LOGIN_SUCCESS');
   });
 });
