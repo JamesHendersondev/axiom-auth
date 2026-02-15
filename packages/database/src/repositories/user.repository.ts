@@ -14,7 +14,7 @@ export class UserRepository {
     return this.db.select().from(schema.users).where(orm.eq(schema.users.tenantId, this.tenantId));
   }
 
-  async findUserByEmail(email: string) {
+  async findByEmail(email: string) {
     const normalizedEmail = email.toLowerCase().trim();
 
     return this.db.query.users.findFirst({
@@ -28,7 +28,7 @@ export class UserRepository {
     });
   }
 
-  async createUser(
+  async create(
     data: Omit<typeof schema.users.$inferInsert, 'id' | 'tenantId' | 'createdAt' | 'updatedAt'>,
   ) {
     return this.db

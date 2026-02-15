@@ -55,11 +55,11 @@ export class AuthService {
   async register(data: RegisterSchema): Promise<typeof users.$inferSelect> {
     const email = data.email.toLowerCase().trim();
     return await this.unitOfWork.execute(async (scope) => {
-      const existingUser = await scope.findUserByEmail(email);
+      const existingUser = await scope.users.findByEmail(email);
       if (existingUser) throw new ApiError('AUTH.USER_ALREADY_EXISTS');
       const passwordHash = await this.passwordService.hash(data.password);
-      const [user] = await scope.createUser({ email, name: data.name });
-      await scope.createIdentity(user.id, EMAIL_PROVIDER, email, {
+      const [user] = await scope.users.create({ email, name: data.name });
+      await scope.users.createIdentity(user.id, EMAIL_PROVIDER, email, {
         passwordHash,
       });
       scope.queueEvent('USER.REGISTERED', {
@@ -74,7 +74,7 @@ export class AuthService {
   async login(data: LoginInput): Promise<LoginResult> {
     const email = data.email.toLowerCase().trim();
     return this.unitOfWork.execute(async (scope) => {
-      const user = await scope.findUserByEmail(email);
+      const user = await scope.users.findByEmail(email);
       const identityRecord = user?.identities.find((id) => id.provider === EMAIL_PROVIDER);
       const hashToVerify = identityRecord?.passwordHash || this.passwordService.dummyHash;
       const isValid = await this.passwordService.verify(hashToVerify, data.password);
@@ -90,7 +90,7 @@ export class AuthService {
         return { status: 'MFA_REQUIRED', mfaToken };
       }
 
-      await scope.updateIdentitySignIn(identityRecord.id);
+      await scope.users.updateIdentitySignIn(identityRecord.id);
       return this.finalizeAuthentication(user, data.ip, data.userAgent);
     });
   }
