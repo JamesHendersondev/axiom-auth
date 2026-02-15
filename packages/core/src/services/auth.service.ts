@@ -1,5 +1,4 @@
 import {
-  backupCodes,
   mfaFactors,
   type sessions,
   type TenantScope,
@@ -7,7 +6,7 @@ import {
   users,
 } from '@axiom/database';
 import { ApiError, generateFingerprint } from '@axiom/utils';
-import { and, eq, isNull } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import type { TokenService } from '../crypto/token.service';
 import type { PasswordService } from '../security/password.service';
 import type { TotpService } from '../security/totp.service';

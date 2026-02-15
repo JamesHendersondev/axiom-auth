@@ -1,7 +1,7 @@
 import { and, eq } from 'drizzle-orm';
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
 import type * as schema from '../schema';
-import { backupCodes, mfaFactors } from '../schema';
+import { mfaFactors } from '../schema';
 import type { UnitOfWork } from '../unit-of-work';
 
 export class MfaRepository {

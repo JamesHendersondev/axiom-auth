@@ -4,14 +4,14 @@ import { env } from '@axiom/utils';
 import { drizzle, type PostgresJsDatabase } from 'drizzle-orm/postgres-js';
 import Redis from 'ioredis';
 import postgres from 'postgres';
-import { TotpService } from '@/security/totp.service';
-import { SessionService } from '@/services/session.service';
 import { KeyService } from '../crypto/key.service';
 import { TokenService } from '../crypto/token.service';
 import { IoRedisAdapter } from '../infrastructure/redis/adapters/ioredis.adapter';
 import { RedisService } from '../infrastructure/redis/services/redis.service';
 import { PasswordService } from '../security/password.service';
+import { TotpService } from '../security/totp.service';
 import { AuthService } from '../services/auth.service';
+import { SessionService } from '../services/session.service';
 
 export class TestContext {
   public db: PostgresJsDatabase<typeof schema>;
