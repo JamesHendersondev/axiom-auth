@@ -8,7 +8,7 @@ import {
   UpstashAdapter,
 } from '@axiom/core';
 import * as schema from '@axiom/database';
-import { UnitOfWork } from '@axiom/database';
+import { BackupCodeRepository, UnitOfWork } from '@axiom/database';
 import type { Redis } from '@upstash/redis';
 import { SessionService } from 'node_modules/@axiom/core/src/services/session.service';
 import { ClientService } from '@/lib/client.service';
@@ -49,7 +49,8 @@ const getPasswordService = (authPepper: string): PasswordService => {
 const getMfaService = (db: DatabaseConnection, passwordService: PasswordService): TotpService => {
   if (!mfaServiceInstance) {
     const mfaRepository = new schema.MfaRepository(db);
-    mfaServiceInstance = new TotpService(mfaRepository, passwordService);
+    const backupCodeRepository = new BackupCodeRepository(db);
+    mfaServiceInstance = new TotpService(mfaRepository, backupCodeRepository, passwordService);
   }
   return mfaServiceInstance;
 };
