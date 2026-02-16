@@ -25,6 +25,21 @@ export class MfaRepository {
     return record;
   }
 
+  async findActiveByUserId(userId: string, type = 'totp') {
+    const [record] = await this.db
+      .select()
+      .from(mfaFactors)
+      .where(
+        and(
+          eq(mfaFactors.userId, userId),
+          eq(mfaFactors.type, type),
+          eq(mfaFactors.status, 'active'),
+        ),
+      )
+      .limit(1);
+    return record;
+  }
+
   async create(data: typeof mfaFactors.$inferInsert) {
     if (data.status === 'pending') {
       await this.db

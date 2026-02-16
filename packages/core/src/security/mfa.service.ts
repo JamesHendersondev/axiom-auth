@@ -18,6 +18,10 @@ export class MfaService {
     userEmail: string,
     userId: string,
   ): Promise<{ secret: string; uri: string; qrCode: string }> {
+    const isAlreadyExist = await this.mfaRepository.findPendingByUserId(userId);
+
+    if (isAlreadyExist) throw new ApiError('MFA.ALREADY_ENABLED');
+
     const totp = new TOTP({
       issuer: this.issuer,
       label: userEmail,

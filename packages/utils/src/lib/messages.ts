@@ -48,6 +48,7 @@ export const MESSAGES = {
       message: 'Session hijacking detected. Session revoked.',
       code: 'SESSION_HIJACKED',
     },
+    USER_NOT_FOUND: { status: 404, message: 'User not found', code: 'USER_NOT_FOUND' },
   },
 
   MFA: {
@@ -65,6 +66,11 @@ export const MESSAGES = {
       status: 409,
       message: 'MFA is already enabled for this user',
       code: 'ALREADY_ENABLED',
+    },
+    INVALID_CODE: {
+      status: 401,
+      message: 'The provided MFA code is invalid',
+      code: 'INVALID_CODE',
     },
     VERIFICATION_FAILED: {
       status: 401,
