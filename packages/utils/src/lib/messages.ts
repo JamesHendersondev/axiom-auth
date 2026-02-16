@@ -49,6 +49,11 @@ export const MESSAGES = {
       code: 'SESSION_HIJACKED',
     },
     USER_NOT_FOUND: { status: 404, message: 'User not found', code: 'USER_NOT_FOUND' },
+    MFA_REQUIRED: {
+      status: 401,
+      message: 'Multi-factor authentication is required',
+      code: 'MFA_REQUIRED',
+    },
   },
 
   MFA: {

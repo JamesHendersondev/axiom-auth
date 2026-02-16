@@ -104,4 +104,35 @@ describe('MFA Lifecycle Integration', () => {
 
     await assertApiResponse(res, 'MFA.TOTP_ENABLED');
   });
+
+  it('should interrupt login and require MFA if factor is active', async () => {
+    const { secret } = await ctx.mfaService.generateSecret(user.email, user.id);
+    const totp = new TOTP({
+      secret: Secret.fromBase32(secret),
+      algorithm: 'SHA1',
+      digits: 6,
+      period: 30,
+    });
+    const currentToken = totp.generate();
+    await ctx.mfaService.activate(currentToken, user.id);
+
+    const res = await app.request(
+      '/v1/auth/login',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Tenant-Id': tenantId,
+        },
+        body: JSON.stringify({ email: user.email, password: 'Password123!' }),
+      },
+      testEnv,
+    );
+
+    const body = (await assertApiResponse(res, 'AUTH.MFA_REQUIRED')) as {
+      data: { mfaRequired: boolean };
+    };
+    expect(body.data).toHaveProperty('mfaToken');
+    expect(body.data.mfaRequired).toBe(true);
+  });
 });

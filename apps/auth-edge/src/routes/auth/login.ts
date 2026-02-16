@@ -33,7 +33,7 @@ loginRoute.post(
           mfaRequired: true,
           mfaToken: result.mfaToken,
         },
-        'AUTH.LOGIN_SUCCESS',
+        'AUTH.MFA_REQUIRED',
       );
     }
 
