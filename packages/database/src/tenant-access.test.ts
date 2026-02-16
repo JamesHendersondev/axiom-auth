@@ -44,7 +44,7 @@ describe('Tenant Isolation Layer', () => {
 
   it('should only return users belonging to the scoped tenant', async () => {
     const scope = new TenantScope(db, tenantIdA);
-    const results = await scope.getUsers();
+    const results = await scope.users.getUsers();
 
     expect(results).toHaveLength(1);
     expect(results[0].email).toBe('alice@alpha.com');
@@ -52,7 +52,7 @@ describe('Tenant Isolation Layer', () => {
 
   it('should not find a user from another tenant by email', async () => {
     const scope = new TenantScope(db, tenantIdA);
-    const user = await scope.findUserByEmail('bob@beta.com');
+    const user = await scope.users.findByEmail('bob@beta.com');
 
     expect(user).toBeUndefined();
   });
@@ -70,7 +70,7 @@ describe('Tenant Isolation Layer', () => {
       tenantId: tenantIdB,
     };
 
-    const [newUser] = await scope.createUser(maliciousInput as any);
+    const [newUser] = await scope.users.create(maliciousInput as any);
 
     expect(newUser.tenantId).toBe(tenantIdA);
     expect(newUser.tenantId).not.toBe(tenantIdB);

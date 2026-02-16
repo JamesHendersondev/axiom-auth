@@ -4,24 +4,21 @@
 
 Axiom uses **Vitest** for testing. Our strategy emphasizes **Integration Testing** over granular Unit Testing for business logic, ensuring that the entire flow (DB -> Service -> Redis) works as expected.
 
-## 2. Tooling
+## 2. Key Components
 
 - **Test Runner**: Vitest (configured for threaded parallelism).
-- **Assertions**: Vitest `expect`.
 - **Database**: `testcontainers` (Postgres) or local Docker instance.
-- **Redis**: `ioredis` (mocked or local Docker instance).
-- **Scaffolding**: `TestContext` helper class.
+- **Helpers**: `TestContext`, `assertApiResponse`, `getTestBindings`.
 
 ## 3. The `TestContext` Helper
 
 Located in `packages/core/src/testing/test-context.ts`.
 
-To avoid boilerplate and ensure isolation, we use a `TestContext` class. This class:
+This class initializes the entire backend stack for isolation:
 
-1.  Initializes a database connection pool.
-2.  Initializes a Redis client with a **random prefix** (to isolate keys).
-3.  Generates a unique **Tenant ID** for the test run.
-4.  Instantiates all Services (`AuthService`, `KeyService`, etc.) wired together with the `UnitOfWork`.
+1.  Initializes DB connection pool and `UnitOfWork`.
+2.  Initializes Redis with a **random prefix**.
+3.  Instantiates `AuthService`, `MfaService`, `TokenService`, etc.
 
 **Usage:**
 
@@ -32,12 +29,10 @@ describe('Auth Flow', () => {
   let ctx: TestContext;
 
   beforeEach(async () => {
-    // Spin up fresh context with unique Tenant ID
     ctx = await TestContext.create();
   });
 
   afterEach(async () => {
-    // Close connections
     await ctx.teardown();
   });
 
@@ -50,22 +45,22 @@ describe('Auth Flow', () => {
 
 ## 4. Testing Layers
 
-### 1. Core Logic Tests (`packages/core`)
+### Core Logic Tests (`packages/core`)
 
 - **Focus**: Business rules, Database interactions, Cryptography.
-- **Location**: `packages/core/src/**/*.test.ts`.
-- **Example**: `auth.service.test.ts` verifies that duplicate emails throw `AUTH.USER_ALREADY_EXISTS`.
+- **Example**: `auth.service.test.ts` verifies race conditions and MFA logic.
 
-### 2. Edge App Tests (`apps/auth-edge`)
+### Edge App Tests (`apps/auth-edge`)
 
 - **Focus**: HTTP Contract, Middleware, Routing, Headers.
-- **Location**: `apps/auth-edge/src/**/*.test.ts`.
-- **Example**: `index.test.ts` verifies that the `/v1/health` endpoint returns 200 and security headers (`X-Content-Type-Options`).
+- **Helpers**:
+  - `getTestBindings()`: Provides typesafe env vars.
+  - `assertApiResponse(res, 'MESSAGE_KEY')`: Validates status code and error codes against `@axiom/utils`.
 
-## 5. Path Aliases
+## 5. Implementation Details
 
-Tests use the same path aliases as the source code, defined in `tsconfig.json` and `vitest.config.ts`:
+Tests use path aliases defined in `tsconfig.json`:
 
 - `@/*` -> `./src/*`
 - `@axiom/core` -> `packages/core/src/index.ts`
-- `@axiom/utils/testing` -> `packages/utils/src/testing.ts` (Contains `assertApiResponse` helper).
+- `@axiom/utils/testing` -> `packages/utils/src/testing.ts` (Contains `assertApiResponse`, `getAuthHeaders`, `extractRefreshCookie`).

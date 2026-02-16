@@ -1,7 +1,8 @@
-import { KeyStatus } from '@axiom/config';
+import { KeyStatus, UserRole } from '@axiom/config';
 import * as schema from '@axiom/database';
 import { KeyRepository, UnitOfWork } from '@axiom/database';
 import { env } from '@axiom/utils';
+import { eq } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import Redis from 'ioredis';
 import postgres from 'postgres';
@@ -42,12 +43,17 @@ describe('Crypto testing', async () => {
   });
 
   it('The Happy Path (Sign & Verify)', async () => {
-    const payload = { userId: 'user_123', role: 'admin' };
+    const payload = {
+      sub: 'user_123',
+      email: 'admin@test.com',
+      role: UserRole.ADMIN,
+      tid: 'tenant_1',
+    };
     await keyService.generateKey(KeyStatus.ACTIVE);
     const token = await tokenService.signAccessToken(payload);
     expect(token).toBeDefined();
     const verified = await tokenService.verifyToken(token);
-    expect(verified.userId).toBe(payload.userId);
+    expect(verified.sub).toBe(payload.sub);
   });
 
   it('The Rotation Survival (The Critical Test)', async () => {
@@ -56,13 +62,13 @@ describe('Crypto testing', async () => {
     vi.setSystemTime(startTime);
     await keyService.generateKey(KeyStatus.ACTIVE);
     const aliceToken = await tokenService.signAccessToken(
-      { userId: 'alice' },
+      { sub: 'alice', email: 'alice@test.com', role: UserRole.MEMBER, tid: 'tenant_1' },
       { expiresIn: '60d' },
     );
     vi.advanceTimersByTime(40 * 24 * 60 * 60 * 1000);
     await keyService.rotateKeys();
     const verified = await tokenService.verifyToken(aliceToken);
-    expect(verified.userId).toBe('alice');
+    expect(verified.sub).toBe('alice');
     vi.useRealTimers();
   });
 
@@ -72,7 +78,7 @@ describe('Crypto testing', async () => {
     vi.setSystemTime(startTime);
     const keyA = await keyService.generateKey(KeyStatus.ACTIVE);
     const aliceToken = await tokenService.signAccessToken(
-      { userId: 'alice' },
+      { sub: 'alice', email: 'alice@test.com', role: UserRole.MEMBER, tid: 'tenant_1' },
       { expiresIn: '100d' },
       keyA.kid,
     );
@@ -83,10 +89,13 @@ describe('Crypto testing', async () => {
     const keyB = await keyService.rotateKeys(keyA.kid);
     if (!keyB || typeof keyB === 'boolean') throw new Error('KeyB is not generated');
     const verified = await tokenService.verifyToken(aliceToken);
-    expect(verified.userId).toBe('alice');
+    expect(verified.sub).toBe('alice');
     vi.advanceTimersByTime(40 * 24 * 60 * 60 * 1000);
     const keyC = await keyService.rotateKeys(keyB.kid);
     if (!keyC || typeof keyC === 'boolean') throw new Error('keyC is not generated');
+
+    await db.delete(schema.keys).where(eq(schema.keys.id, kid));
+
     await redisService.del(CacheKeys.kms.publicKey(kid));
     await redisService.del(CacheKeys.kms.jwks());
     await redisService.del(CacheKeys.kms.activePrivateKey());

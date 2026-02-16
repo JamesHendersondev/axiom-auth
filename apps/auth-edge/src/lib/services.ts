@@ -1,14 +1,14 @@
 import {
   AuthService,
   KeyService,
+  MfaService,
   PasswordService,
   RedisService,
   TokenService,
-  TotpService,
   UpstashAdapter,
 } from '@axiom/core';
 import * as schema from '@axiom/database';
-import { UnitOfWork } from '@axiom/database';
+import { BackupCodeRepository, UnitOfWork } from '@axiom/database';
 import type { Redis } from '@upstash/redis';
 import { SessionService } from 'node_modules/@axiom/core/src/services/session.service';
 import { ClientService } from '@/lib/client.service';
@@ -17,7 +17,7 @@ import type { Connections, DatabaseConnection } from './infra';
 
 let redisServiceInstance: RedisService | null = null;
 let tokenServiceInstance: TokenService | null = null;
-let mfaServiceInstance: TotpService | null = null;
+let mfaServiceInstance: MfaService | null = null;
 let passwordServiceInstance: PasswordService | null = null;
 
 const getRedisService = (redis: Redis): RedisService => {
@@ -46,10 +46,11 @@ const getPasswordService = (authPepper: string): PasswordService => {
   return passwordServiceInstance;
 };
 
-const getMfaService = (db: DatabaseConnection, passwordService: PasswordService): TotpService => {
+const getMfaService = (db: DatabaseConnection, passwordService: PasswordService): MfaService => {
   if (!mfaServiceInstance) {
     const mfaRepository = new schema.MfaRepository(db);
-    mfaServiceInstance = new TotpService(mfaRepository, passwordService);
+    const backupCodeRepository = new BackupCodeRepository(db);
+    mfaServiceInstance = new MfaService(mfaRepository, backupCodeRepository, passwordService);
   }
   return mfaServiceInstance;
 };
@@ -67,16 +68,16 @@ export const createServices = (connections: Connections, config: ServiceConfig) 
   const sessionService = new SessionService(uof);
   const cookieService = new CookieService();
   const clientService = new ClientService();
-  const totpService = getMfaService(connections.db, passwordService);
+  const mfaService = getMfaService(connections.db, passwordService);
 
   return {
-    authService: new AuthService(uof, passwordService, tokenService, sessionService, totpService),
+    authService: new AuthService(uof, passwordService, tokenService, sessionService, mfaService),
     redisService,
     tokenService,
     passwordService,
     uof,
     cookieService,
     clientService,
-    totpService,
+    mfaService,
   };
 };

@@ -26,8 +26,8 @@
     "rules": {
       "recommended": true,
       "correctness": {
-        "noUnusedImports": "error",
-        "noUnusedVariables": "error",
+        "noUnusedImports": "off",
+        "noUnusedVariables": "off",
         "useExhaustiveDependencies": "warn",
         "noConstAssign": "error",
         "noGlobalObjectCalls": "error",

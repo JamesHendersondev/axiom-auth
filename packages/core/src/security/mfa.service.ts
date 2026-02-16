@@ -1,15 +1,16 @@
 import crypto from 'node:crypto';
-import { TOTP_Config } from '@axiom/config';
-import type { MfaRepository } from '@axiom/database';
+import { MFA_CONFIG, MfaStatus } from '@axiom/config';
+import type { BackupCodeRepository, MfaRepository } from '@axiom/database';
 import { ApiError } from '@axiom/utils';
 import { Secret, TOTP } from 'otpauth';
 import QrCode from 'qrcode';
 import type { PasswordService } from './password.service';
 
-export class TotpService {
-  private readonly issuer = TOTP_Config.ISSUER;
+export class MfaService {
+  private readonly issuer = MFA_CONFIG.ISSUER;
   constructor(
     private readonly mfaRepository: MfaRepository,
+    readonly backupCodeRepository: BackupCodeRepository,
     private readonly passwordService: PasswordService,
   ) {}
 
@@ -17,6 +18,9 @@ export class TotpService {
     userEmail: string,
     userId: string,
   ): Promise<{ secret: string; uri: string; qrCode: string }> {
+    const existing = await this.mfaRepository.findActiveByUserId(userId);
+    if (existing) throw new ApiError('MFA.ALREADY_ENABLED');
+
     const totp = new TOTP({
       issuer: this.issuer,
       label: userEmail,
@@ -31,9 +35,9 @@ export class TotpService {
     const qrCode = await QrCode.toDataURL(uri);
 
     await this.mfaRepository.create({
-      userId: userId,
+      userId,
       secret,
-      status: 'pending',
+      status: MfaStatus.PENDING,
     });
 
     return { secret, uri, qrCode };
@@ -50,19 +54,19 @@ export class TotpService {
   }
 
   async activate(token: string, userId: string): Promise<string[]> {
-    const records = await this.mfaRepository.findPendingByUserId(userId);
-    if (!records) throw new ApiError('MFA.NO_PENDING_FACTOR');
+    const factor = await this.mfaRepository.findPendingByUserId(userId);
+    if (!factor) throw new ApiError('MFA.NO_PENDING_FACTOR');
 
-    const isValid = this.verifyCode(token, records.secret);
-    if (!isValid) throw new ApiError('MFA.VERIFICATION_FAILED');
+    const isValid = this.verifyCode(token, factor.secret);
+    if (!isValid) throw new ApiError('MFA.INVALID_CODE');
 
-    await this.mfaRepository.activate(records.id);
+    await this.mfaRepository.activate(factor.id);
 
     const codes = this.generateBackupCodes();
     await Promise.all(
       codes.map(async (code) => {
         const hash = await this.passwordService.hash(code);
-        await this.mfaRepository.createBackupCodes(hash, userId);
+        await this.backupCodeRepository.create(hash, userId);
       }),
     );
     return codes;
