@@ -1,4 +1,4 @@
-import { UserRole } from '@axiom/config';
+import { MfaStatus, MfaType, OutboxStatus, UserRole } from '@axiom/config';
 import { relations } from 'drizzle-orm';
 import * as pg from 'drizzle-orm/pg-core';
 
@@ -12,6 +12,14 @@ export const rolesEnum = pg.pgEnum('user_roles', [
   UserRole.MODERATOR,
 ]);
 
+export const mfaStatusEnum = pg.pgEnum('mfa_status', [MfaStatus.PENDING, MfaStatus.ACTIVE]);
+
+export const mfaTypeEnum = pg.pgEnum('mfa_type', [MfaType.TOTP]);
+
+export const outboxStatusEnum = pg.pgEnum('outbox_status', [
+  OutboxStatus.PENDING,
+  OutboxStatus.PROCESSED,
+]);
 // -----------------------------------------------------------------------------
 // Tenants (The Container)
 // -----------------------------------------------------------------------------
@@ -75,7 +83,7 @@ export const outbox = pg.pgTable('outbox', {
     .references(() => tenants.id, { onDelete: 'cascade' }),
   eventName: pg.text('event_name').notNull(),
   payload: pg.jsonb('payload').notNull(),
-  status: pg.varchar('status', { length: 20 }).default('PENDING').notNull(),
+  status: outboxStatusEnum('status').notNull().default(OutboxStatus.PENDING),
   createdAt: pg.timestamp('created_at').defaultNow().notNull(),
   processedAt: pg.timestamp('processed_at'),
 });
@@ -133,8 +141,8 @@ export const mfaFactors = pg.pgTable(
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
     secret: pg.text('secret').notNull(),
-    type: pg.varchar('type', { length: 20 }).notNull().default('totp'),
-    status: pg.varchar('status', { length: 20 }).notNull().default('pending'),
+    type: mfaTypeEnum('type').notNull().default(MfaType.TOTP),
+    status: mfaStatusEnum('status').notNull().default(MfaStatus.PENDING),
     createdAt: pg.timestamp('created_at').defaultNow().notNull(),
     updatedAt: pg.timestamp('updated_at').defaultNow().notNull(),
   },
