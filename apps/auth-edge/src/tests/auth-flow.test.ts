@@ -4,20 +4,16 @@
 import { AUTH_CONFIG } from '@axiom/config';
 import { TestContext } from '@axiom/core';
 import { insertTenant } from '@axiom/database';
-import { env } from '@axiom/utils';
-import { assertApiResponse } from '@axiom/utils/testing';
+import {
+  assertApiResponse,
+  extractRefreshCookie,
+  getAuthHeaders,
+  getTestBindings,
+} from '@axiom/utils/testing';
 import { describe, expect, it } from 'vitest';
 import app from '../index';
-import type { AppBindings } from '../types';
 
-const testEnv: AppBindings = {
-  APP_ENV: 'test',
-  DATABASE_URL: env.DATABASE_URL,
-  EDGE_REDIS_URL: env.EDGE_REDIS_URL,
-  EDGE_REDIS_TOKEN: env.EDGE_REDIS_TOKEN,
-  AUTH_PEPPER: 'test-pepper-secret-value-123456',
-  ALLOWED_ORIGINS: 'http://localhost:3000',
-};
+const testEnv = getTestBindings();
 
 const createTestCredentials = () => ({
   email: `bob-${crypto.randomUUID()}@example.com`,
@@ -25,45 +21,37 @@ const createTestCredentials = () => ({
 });
 
 const registerUser = async (email: string, password: string, name: string, tenantId: string) => {
-  const user = await app.request(
+  const res = await app.request(
     '/v1/auth/register',
     {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Tenant-Id': tenantId,
-      },
+      headers: getAuthHeaders(tenantId),
       body: JSON.stringify({ email, password, name }),
     },
     testEnv,
   );
 
-  return await assertApiResponse(user, 'AUTH.REGISTER_SUCCESS');
+  return await assertApiResponse(res, 'AUTH.REGISTER_SUCCESS');
 };
 
 const loginUser = async (email: string, password: string, tenantId: string) => {
-  const user = await app.request(
+  const res = await app.request(
     '/v1/auth/login',
     {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Tenant-Id': tenantId,
-      },
+      headers: getAuthHeaders(tenantId),
       body: JSON.stringify({ email, password }),
     },
     testEnv,
   );
 
-  return await assertApiResponse(user, 'AUTH.LOGIN_SUCCESS');
+  return await assertApiResponse<{
+    user: { email: string; tenantId: string };
+    accessToken: string;
+  }>(res, 'AUTH.LOGIN_SUCCESS');
 };
 
-const extractRefreshCookie = (setCookie: string) => {
-  const refreshCookie = setCookie.split(',').find((c) => c.includes(`${AUTH_CONFIG.COOKIE_NAME}=`));
-  return refreshCookie!.split(';')[0];
-};
-
-const validateCookieHeaders = (setCookie: string) => {
+const validateCookieHeaders = (setCookie?: string) => {
   expect(setCookie).toBeTruthy();
   expect(setCookie).toContain(`${AUTH_CONFIG.COOKIE_NAME}=`);
   expect(setCookie).toContain('HttpOnly');
@@ -77,40 +65,36 @@ const validateUserData = (loginRes: any, email: string, tenantId: string) => {
 const registerAndLogin = async (tenantId: string, name = 'Bob B') => {
   const { email, password } = createTestCredentials();
 
-  const regRes = await registerUser(email, password, name, tenantId);
-  expect(regRes.status).toBe(201);
+  await registerUser(email, password, name, tenantId);
 
-  const loginRes = (await loginUser(email, password, tenantId)) as any;
-  const setCookie = loginRes.headers['set-cookie'];
+  const loginRes = await loginUser(email, password, tenantId);
+  const cookiePair = extractRefreshCookie(loginRes.headers);
 
-  validateCookieHeaders(setCookie);
+  validateCookieHeaders(loginRes.headers['set-cookie']);
   validateUserData(loginRes, email, tenantId);
 
   return {
     email,
     password,
     loginRes,
-    setCookie,
-    cookiePair: extractRefreshCookie(setCookie),
+    cookiePair,
   };
 };
 
 const refreshToken = async (cookiePair: string, tenantId: string) => {
-  const refreshRes = await app.request(
+  const res = await app.request(
     '/v1/auth/refresh',
     {
       method: 'POST',
       headers: {
+        ...getAuthHeaders(tenantId),
         Cookie: cookiePair,
-        'X-Tenant-Id': tenantId,
       },
     },
     testEnv,
   );
 
-  if (refreshRes.status === 200) return await assertApiResponse(refreshRes, 'AUTH.REFRESH_SUCCESS');
-
-  return refreshRes;
+  return await assertApiResponse<{ accessToken: string }>(res, 'AUTH.REFRESH_SUCCESS');
 };
 
 describe('Authentication Flow Integration', () => {
@@ -123,17 +107,13 @@ describe('Authentication Flow Integration', () => {
     const email = `bob-${crypto.randomUUID()}@example.com`;
     const password = 'Password123!';
 
-    const regResA = await registerUser(email, password, 'Bob A', tenantA.id);
-    expect(regResA.status).toBe(201);
-
-    const regResB = await registerUser(email, password, 'Bob B', tenantB.id);
-    expect(regResB.status).toBe(201);
+    await registerUser(email, password, 'Bob A', tenantA.id);
+    await registerUser(email, password, 'Bob B', tenantB.id);
 
     await ctx.keyService.generateKey('active');
 
-    const loginRes = (await loginUser(email, password, tenantA.id)) as any;
+    const loginRes = await loginUser(email, password, tenantA.id);
 
-    expect(loginRes.status).toBe(200);
     validateUserData(loginRes, email, tenantA.id);
 
     await ctx.teardown();
@@ -150,54 +130,53 @@ describe('Session Management & Token Rotation', async () => {
 
   it('should rotate tokens on refresh', async () => {
     const { cookiePair } = await registerAndLogin(tenantA.id);
+    const res = await refreshToken(cookiePair!, tenantA.id);
 
-    const res = (await refreshToken(cookiePair, tenantA.id)) as any;
-
-    expect(res.data.accessToken).toBeDefined();
+    if (res.success) {
+      expect(res.data.accessToken).toBeDefined();
+    } else {
+      throw new Error('Refresh failed');
+    }
   });
 
   it('should prevent replay attacks (Token Rotation check)', async () => {
     const { cookiePair } = await registerAndLogin(tenantA.id);
+    await refreshToken(cookiePair!, tenantA.id);
 
-    const res = (await refreshToken(cookiePair, tenantA.id)) as any;
-    expect(res.data.accessToken).toBeDefined();
-
-    const refreshResAgain = await app.request(
+    const resAgain = await app.request(
       '/v1/auth/refresh',
       {
         method: 'POST',
         headers: {
-          Cookie: cookiePair,
-          'X-Tenant-Id': tenantA.id,
+          ...getAuthHeaders(tenantA.id),
+          Cookie: cookiePair!,
         },
       },
       testEnv,
     );
 
-    await assertApiResponse(refreshResAgain, 'AUTH.INVALID_SESSION');
+    await assertApiResponse(resAgain, 'AUTH.INVALID_SESSION');
   });
 
   it('should clear cookie and revoke session on logout', async () => {
     await ctx.keyService.generateKey('active');
-
     const { cookiePair } = await registerAndLogin(tenantA.id);
 
-    const logOut = await app.request(
+    const logOutRes = await app.request(
       '/v1/auth/logout',
       {
         method: 'POST',
         headers: {
-          Cookie: cookiePair,
-          'X-Tenant-Id': tenantA.id,
+          ...getAuthHeaders(tenantA.id),
+          Cookie: cookiePair!,
         },
       },
       testEnv,
     );
 
-    const setCookieLogout = logOut.headers.get('set-cookie');
+    const setCookieLogout = logOutRes.headers.get('set-cookie');
     expect(setCookieLogout).toContain(`${AUTH_CONFIG.COOKIE_NAME}=`);
     expect(setCookieLogout).toContain('Max-Age=0');
-    expect(logOut.status).toBe(200);
-    await assertApiResponse(logOut, 'AUTH.LOGOUT_SUCCESS');
+    await assertApiResponse(logOutRes, 'AUTH.LOGOUT_SUCCESS');
   });
 });

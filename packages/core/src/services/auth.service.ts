@@ -8,7 +8,6 @@ import {
 } from '@axiom/database';
 import { ApiError, generateFingerprint } from '@axiom/utils';
 import { and, eq } from 'drizzle-orm';
-import { PostgresError } from 'postgres';
 import type { TokenService } from '@/crypto/token.service';
 import type { MfaService } from '../security/mfa.service';
 import type { PasswordService } from '../security/password.service';
@@ -191,11 +190,13 @@ export class AuthService {
   async refreshSession(refreshToken: string, ip: string, userAgent: string) {
     const session = await this.sessionService.validateSession(refreshToken);
     if (!session || !session.user) throw new ApiError('AUTH.INVALID_SESSION');
+
     const currentFingerprint = generateFingerprint(ip, userAgent);
     if (session.deviceFingerprint !== currentFingerprint) {
       await this.sessionService.revokeSession(session.id);
       throw new ApiError('AUTH.SESSION_HIJACKED');
     }
+
     await this.sessionService.revokeSession(session.id);
     const newSession = await this.sessionService.createSession(
       session.userId,
@@ -203,12 +204,14 @@ export class AuthService {
       ip,
       currentFingerprint,
     );
+
     const accessToken = await this.tokenService.signAccessToken({
       sub: session.user.id,
       tid: session.user.tenantId,
       email: session.user.email,
       role: session.user.role,
     });
+
     return {
       accessToken,
       session: newSession.session,

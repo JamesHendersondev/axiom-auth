@@ -5,21 +5,12 @@ import { AUTH_CONFIG, UserRole } from '@axiom/config';
 import { TestContext } from '@axiom/core';
 import * as schema from '@axiom/database';
 import { insertTenant, insertUser } from '@axiom/database';
-import { env } from '@axiom/utils';
-import { assertApiResponse } from '@axiom/utils/testing';
+import { assertApiResponse, getAuthHeaders, getTestBindings } from '@axiom/utils/testing';
 import { Secret, TOTP } from 'otpauth';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import app from '../index';
-import type { AppBindings } from '../types';
 
-const testEnv: AppBindings = {
-  APP_ENV: 'test',
-  DATABASE_URL: env.DATABASE_URL,
-  EDGE_REDIS_URL: env.EDGE_REDIS_URL,
-  EDGE_REDIS_TOKEN: env.EDGE_REDIS_TOKEN,
-  AUTH_PEPPER: 'test-pepper-secret-value-123456',
-  ALLOWED_ORIGINS: 'http://localhost:3000',
-};
+const testEnv = getTestBindings();
 
 describe('MFA Lifecycle Integration', () => {
   let ctx: TestContext;
@@ -64,17 +55,21 @@ describe('MFA Lifecycle Integration', () => {
       '/v1/mfa/setup',
       {
         method: 'POST',
-        headers: {
-          'X-Tenant-Id': tenantId,
-          Authorization: `Bearer ${token}`,
-        },
+        headers: getAuthHeaders(tenantId, token),
       },
       testEnv,
     );
 
-    const body = await assertApiResponse(res, 'MFA.SETUP_SUCCESS');
-    expect(body.data).toHaveProperty('qrCode');
-    expect(body.data).toHaveProperty('secret');
+    const body = await assertApiResponse<{ qrCode: string; secret: string }>(
+      res,
+      'MFA.SETUP_SUCCESS',
+    );
+    if (body.success) {
+      expect(body.data.qrCode).toBeDefined();
+      expect(body.data.secret).toBeDefined();
+    } else {
+      throw new Error('MFA setup failed');
+    }
   });
 
   it('should allow a user to activate MFA with a valid code', async () => {
@@ -93,10 +88,7 @@ describe('MFA Lifecycle Integration', () => {
       '/v1/mfa/activate',
       {
         method: 'POST',
-        headers: {
-          'X-Tenant-Id': tenantId,
-          Authorization: `Bearer ${token}`,
-        },
+        headers: getAuthHeaders(tenantId, token),
         body: JSON.stringify({ code: currentToken }),
       },
       testEnv,
@@ -120,20 +112,22 @@ describe('MFA Lifecycle Integration', () => {
       '/v1/auth/login',
       {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Tenant-Id': tenantId,
-        },
+        headers: getAuthHeaders(tenantId),
         body: JSON.stringify({ email: user.email, password: 'Password123!' }),
       },
       testEnv,
     );
 
-    const body = (await assertApiResponse(res, 'AUTH.MFA_REQUIRED')) as {
-      data: { mfaRequired: boolean };
-    };
-    expect(body.data).toHaveProperty('mfaToken');
-    expect(body.data.mfaRequired).toBe(true);
+    const body = await assertApiResponse<{ mfaRequired: boolean; mfaToken: string }>(
+      res,
+      'AUTH.MFA_REQUIRED',
+    );
+    if (body.success) {
+      expect(body.data.mfaToken).toBeDefined();
+      expect(body.data.mfaRequired).toBe(true);
+    } else {
+      throw new Error('Login failed');
+    }
   });
 
   it('should complete login after successful MFA verification', async () => {
@@ -147,42 +141,36 @@ describe('MFA Lifecycle Integration', () => {
     const currentToken = totp.generate();
     await ctx.mfaService.activate(currentToken, user.id);
 
-    const res = await app.request(
+    const loginRes = await app.request(
       '/v1/auth/login',
       {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Tenant-Id': tenantId,
-        },
+        headers: getAuthHeaders(tenantId),
         body: JSON.stringify({ email: user.email, password: 'Password123!' }),
       },
       testEnv,
     );
 
-    const body = (await assertApiResponse(res, 'AUTH.MFA_REQUIRED')) as {
-      data: { mfaRequired: boolean; mfaToken: string };
-    };
-    expect(body.data).toHaveProperty('mfaToken');
-    expect(body.data.mfaRequired).toBe(true);
+    const loginBody = await assertApiResponse<{ mfaToken: string }>(loginRes, 'AUTH.MFA_REQUIRED');
 
-    const resMfa = await app.request(
-      '/v1/auth/mfa/verify',
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Tenant-Id': tenantId,
+    if (loginBody.success) {
+      const resMfa = await app.request(
+        '/v1/auth/mfa/verify',
+        {
+          method: 'POST',
+          headers: getAuthHeaders(tenantId),
+          body: JSON.stringify({ mfaToken: loginBody.data.mfaToken, code: currentToken }),
         },
-        body: JSON.stringify({ mfaToken: body.data.mfaToken, code: currentToken }),
-      },
-      testEnv,
-    );
+        testEnv,
+      );
 
-    const bodyMfa = await assertApiResponse(resMfa, 'AUTH.LOGIN_SUCCESS');
-    const setCookie = bodyMfa.headers['set-cookie'];
-    expect(setCookie).toBeTruthy();
-    expect(setCookie).toContain(`${AUTH_CONFIG.COOKIE_NAME}=`);
-    expect(setCookie).toContain('HttpOnly');
+      const bodyMfa = await assertApiResponse(resMfa, 'AUTH.LOGIN_SUCCESS');
+      const setCookie = bodyMfa.headers['set-cookie'];
+      expect(setCookie).toBeTruthy();
+      expect(setCookie).toContain(`${AUTH_CONFIG.COOKIE_NAME}=`);
+      expect(setCookie).toContain('HttpOnly');
+    } else {
+      throw new Error('MFA challenge failed');
+    }
   });
 });

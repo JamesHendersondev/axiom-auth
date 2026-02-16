@@ -2,13 +2,16 @@ import { expect } from 'vitest';
 import { getMessage, type MessageKey } from './lib/messages';
 import type { ApiResponse } from './types';
 
-export const assertApiResponse = async (
+export * from './testing/auth-helpers';
+export * from './testing/test-env';
+
+// biome-ignore lint/suspicious/noExplicitAny: The 'any' type is a necessary escape hatch here
+export const assertApiResponse = async <T = any>(
   res: Response,
   expectedKey: MessageKey,
-): Promise<ApiResponse & { status: number; headers: Record<string, string>; data?: unknown }> => {
+): Promise<ApiResponse<T> & { status: number; headers: Record<string, string> }> => {
   const expected = getMessage(expectedKey);
-
-  const body = (await res.json()) as ApiResponse;
+  const body = (await res.json()) as ApiResponse<T>;
 
   expect(res.status).toBe(expected.status);
 
