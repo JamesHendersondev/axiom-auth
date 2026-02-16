@@ -28,14 +28,16 @@ interface LoginInput {
   userAgent: string;
 }
 
+export type SuccessfulLoginResult = {
+  status: 'SUCCESS';
+  user: typeof users.$inferSelect;
+  accessToken: string;
+  refreshToken: string;
+  session: typeof sessions.$inferSelect;
+};
+
 export type LoginResult =
-  | {
-      status: 'SUCCESS';
-      user: typeof users.$inferSelect;
-      accessToken: string;
-      refreshToken: string;
-      session: typeof sessions.$inferSelect;
-    }
+  | SuccessfulLoginResult
   | {
       status: 'MFA_REQUIRED';
       mfaToken: string;
@@ -105,21 +107,35 @@ export class AuthService {
   }
 
   async verifyMfaLogin(
-    userId: string,
+    mfaToken: string,
     code: string,
     ip: string,
     userAgent: string,
-  ): Promise<LoginResult> {
+  ): Promise<SuccessfulLoginResult> {
+    const payload = await this.tokenService.verifyToken(mfaToken);
+
+    if (payload.scope !== 'mfa_pending') {
+      throw new ApiError('AUTH.INVALID_SESSION');
+    }
+
+    const userId = payload.sub;
+
     return this.unitOfWork.execute(async (scope) => {
       const user = await scope.db.query.users.findFirst({
         where: eq(users.id, userId),
       });
-      if (!user) throw new ApiError('AUTH.INVALID_SESSION');
+
+      if (!user) {
+        throw new ApiError('AUTH.INVALID_SESSION');
+      }
 
       const isValid = await this.validateMfaChallenge(userId, code, scope);
-      if (!isValid) throw new ApiError('MFA.VERIFICATION_FAILED');
 
-      return this.finalizeAuthentication(user, ip, userAgent);
+      if (!isValid) {
+        throw new ApiError('MFA.VERIFICATION_FAILED');
+      }
+
+      return this.finalizeAuthentication(user, ip, userAgent) as Promise<SuccessfulLoginResult>;
     });
   }
 

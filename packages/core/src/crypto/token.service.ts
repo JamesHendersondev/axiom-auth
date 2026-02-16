@@ -9,9 +9,9 @@ export type UserPayload = {
   email: string;
   role: UserRole;
   tid: string;
+  scope?: 'mfa_pending' | 'access';
   [key: string]: unknown;
 };
-
 export class TokenService {
   issuer = 'axiom-auth';
   audience = 'axiom-apps';
