@@ -1,4 +1,4 @@
-/** biome-ignore-all lint/style/useNamingConvention: These are Enum */
+/** biome-ignore-all lint/style/useNamingConvention: Enums */
 
 export enum KeyStatus {
   ACTIVE = 'active',
@@ -8,6 +8,31 @@ export enum KeyStatus {
 
 export enum KeyAlgorithm {
   EdDSA = 'EdDSA',
+}
+
+export enum UserRole {
+  ADMIN = 'admin',
+  MEMBER = 'member',
+  MODERATOR = 'moderator',
+}
+
+export enum MfaStatus {
+  PENDING = 'pending',
+  ACTIVE = 'active',
+}
+
+export enum MfaType {
+  TOTP = 'totp',
+}
+
+export enum TokenScope {
+  ACCESS = 'access',
+  MFA_PENDING = 'mfa_pending',
+}
+
+export enum OutboxStatus {
+  PENDING = 'PENDING',
+  PROCESSED = 'PROCESSED',
 }
 
 export const KMS_CONFIG = {
@@ -51,9 +76,3 @@ export const AUTH_CONFIG = {
 export const MFA_CONFIG = {
   ISSUER: 'Axiom',
 };
-
-export enum UserRole {
-  ADMIN = 'admin',
-  MEMBER = 'member',
-  MODERATOR = 'moderator',
-}
