@@ -1,4 +1,4 @@
-import type { UserRole } from '@axiom/config';
+import { TokenScope, type UserRole } from '@axiom/config';
 import { BaseError } from '@axiom/utils';
 import { base64url } from 'jose';
 import { V4 } from 'paseto';
@@ -9,9 +9,10 @@ export type UserPayload = {
   email: string;
   role: UserRole;
   tid: string;
-  scope?: 'mfa_pending' | 'access';
+  scope: TokenScope;
   [key: string]: unknown;
 };
+
 export class TokenService {
   issuer = 'axiom-auth';
   audience = 'axiom-apps';
@@ -19,13 +20,13 @@ export class TokenService {
   constructor(private readonly keyService: KeyService) {}
 
   async signAccessToken(
-    payload: UserPayload,
+    payload: Omit<UserPayload, 'scope'>,
     options?: { expiresIn?: string },
     _kid?: string,
   ): Promise<string> {
     const { key, kid } = await this.keyService.getPrivateKey(_kid);
 
-    const token = await V4.sign(payload, key as never, {
+    const token = await V4.sign({ ...payload, scope: TokenScope.ACCESS }, key as never, {
       expiresIn: options?.expiresIn ?? '15m',
       issuer: this.issuer,
       audience: this.audience,
@@ -75,7 +76,7 @@ export class TokenService {
       {
         sub: userId,
         tid: tenantId,
-        scope: 'mfa_pending',
+        scope: TokenScope.MFA_PENDING,
       },
       key as never,
       {
