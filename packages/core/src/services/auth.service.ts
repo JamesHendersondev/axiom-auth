@@ -7,7 +7,8 @@ import {
 } from '@axiom/database';
 import { ApiError, generateFingerprint } from '@axiom/utils';
 import { and, eq } from 'drizzle-orm';
-import type { TokenService } from '../crypto/token.service';
+import { PostgresError } from 'postgres';
+import type { TokenService } from '@/crypto/token.service';
 import type { PasswordService } from '../security/password.service';
 import type { TotpService } from '../security/totp.service';
 import type { SessionService } from './session.service';
@@ -53,21 +54,29 @@ export class AuthService {
 
   async register(data: RegisterSchema): Promise<typeof users.$inferSelect> {
     const email = data.email.toLowerCase().trim();
-    return await this.unitOfWork.execute(async (scope) => {
-      const existingUser = await scope.users.findByEmail(email);
-      if (existingUser) throw new ApiError('AUTH.USER_ALREADY_EXISTS');
-      const passwordHash = await this.passwordService.hash(data.password);
-      const [user] = await scope.users.create({ email, name: data.name });
-      await scope.users.createIdentity(user.id, EMAIL_PROVIDER, email, {
-        passwordHash,
+    try {
+      return await this.unitOfWork.execute(async (scope) => {
+        const existingUser = await scope.users.findByEmail(email);
+        if (existingUser) throw new ApiError('AUTH.USER_ALREADY_EXISTS');
+
+        const passwordHash = await this.passwordService.hash(data.password);
+        const [user] = await scope.users.create({ email, name: data.name });
+        await scope.users.createIdentity(user.id, EMAIL_PROVIDER, email, {
+          passwordHash,
+        });
+        scope.queueEvent('USER.REGISTERED', {
+          userId: user.id,
+          email: user.email,
+          tenantId: data.tenantId,
+        });
+        return user;
       });
-      scope.queueEvent('USER.REGISTERED', {
-        userId: user.id,
-        email: user.email,
-        tenantId: data.tenantId,
-      });
-      return user;
-    });
+    } catch (error: unknown) {
+      if (error instanceof PostgresError && error.code === '23505') {
+        throw new ApiError('AUTH.USER_ALREADY_EXISTS', error);
+      }
+      throw error;
+    }
   }
 
   async login(data: LoginInput): Promise<LoginResult> {
