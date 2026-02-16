@@ -135,4 +135,50 @@ describe('MFA Lifecycle Integration', () => {
     expect(body.data).toHaveProperty('mfaToken');
     expect(body.data.mfaRequired).toBe(true);
   });
+
+  it('should complete login after successful MFA verification', async () => {
+    const { secret } = await ctx.mfaService.generateSecret(user.email, user.id);
+    const totp = new TOTP({
+      secret: Secret.fromBase32(secret),
+      algorithm: 'SHA1',
+      digits: 6,
+      period: 30,
+    });
+    const currentToken = totp.generate();
+    await ctx.mfaService.activate(currentToken, user.id);
+
+    const res = await app.request(
+      '/v1/auth/login',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Tenant-Id': tenantId,
+        },
+        body: JSON.stringify({ email: user.email, password: 'Password123!' }),
+      },
+      testEnv,
+    );
+
+    const body = (await assertApiResponse(res, 'AUTH.MFA_REQUIRED')) as {
+      data: { mfaRequired: boolean; mfaToken: string };
+    };
+    expect(body.data).toHaveProperty('mfaToken');
+    expect(body.data.mfaRequired).toBe(true);
+
+    const resMfa = await app.request(
+      '/v1/auth/mfa/verify',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Tenant-Id': tenantId,
+        },
+        body: JSON.stringify({ mfaToken: body.data.mfaToken, code: currentToken }),
+      },
+      testEnv,
+    );
+
+    assertApiResponse(resMfa, 'AUTH.LOGIN_SUCCESS');
+  });
 });
