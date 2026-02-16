@@ -9,8 +9,8 @@ import { ApiError, generateFingerprint } from '@axiom/utils';
 import { and, eq } from 'drizzle-orm';
 import { PostgresError } from 'postgres';
 import type { TokenService } from '@/crypto/token.service';
+import type { MfaService } from '../security/mfa.service';
 import type { PasswordService } from '../security/password.service';
-import type { TotpService } from '../security/totp.service';
 import type { SessionService } from './session.service';
 
 interface RegisterSchema {
@@ -49,7 +49,7 @@ export class AuthService {
     private readonly passwordService: PasswordService,
     private readonly tokenService: TokenService,
     private readonly sessionService: SessionService,
-    private readonly totpService: TotpService,
+    private readonly totpService: MfaService,
   ) {}
 
   async register(data: RegisterSchema): Promise<typeof users.$inferSelect> {

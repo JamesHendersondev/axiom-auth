@@ -8,8 +8,8 @@ import { KeyService } from '../crypto/key.service';
 import { TokenService } from '../crypto/token.service';
 import { IoRedisAdapter } from '../infrastructure/redis/adapters/ioredis.adapter';
 import { RedisService } from '../infrastructure/redis/services/redis.service';
+import { MfaService } from '../security/mfa.service';
 import { PasswordService } from '../security/password.service';
-import { TotpService } from '../security/totp.service';
 import { AuthService } from '../services/auth.service';
 import { SessionService } from '../services/session.service';
 
@@ -25,7 +25,7 @@ export class TestContext {
   public readonly tenantId: string;
   private sql: postgres.Sql;
   private redisClient: Redis;
-  private totpService: TotpService;
+  private totpService: MfaService;
 
   private constructor(tenantId: string, pepper: string) {
     this.tenantId = tenantId;
@@ -43,7 +43,7 @@ export class TestContext {
     this.keyService = new KeyService(keyRepo, this.redis);
     this.tokenService = new TokenService(this.keyService);
     this.passwordService = new PasswordService(pepper);
-    this.totpService = new TotpService(
+    this.totpService = new MfaService(
       new schema.MfaRepository(this.db),
       new schema.BackupCodeRepository(this.db),
       this.passwordService,

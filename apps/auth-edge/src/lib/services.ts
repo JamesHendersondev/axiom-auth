@@ -1,10 +1,10 @@
 import {
   AuthService,
   KeyService,
+  MfaService,
   PasswordService,
   RedisService,
   TokenService,
-  TotpService,
   UpstashAdapter,
 } from '@axiom/core';
 import * as schema from '@axiom/database';
@@ -17,7 +17,7 @@ import type { Connections, DatabaseConnection } from './infra';
 
 let redisServiceInstance: RedisService | null = null;
 let tokenServiceInstance: TokenService | null = null;
-let mfaServiceInstance: TotpService | null = null;
+let mfaServiceInstance: MfaService | null = null;
 let passwordServiceInstance: PasswordService | null = null;
 
 const getRedisService = (redis: Redis): RedisService => {
@@ -46,11 +46,11 @@ const getPasswordService = (authPepper: string): PasswordService => {
   return passwordServiceInstance;
 };
 
-const getMfaService = (db: DatabaseConnection, passwordService: PasswordService): TotpService => {
+const getMfaService = (db: DatabaseConnection, passwordService: PasswordService): MfaService => {
   if (!mfaServiceInstance) {
     const mfaRepository = new schema.MfaRepository(db);
     const backupCodeRepository = new BackupCodeRepository(db);
-    mfaServiceInstance = new TotpService(mfaRepository, backupCodeRepository, passwordService);
+    mfaServiceInstance = new MfaService(mfaRepository, backupCodeRepository, passwordService);
   }
   return mfaServiceInstance;
 };
