@@ -2,6 +2,7 @@ import { KeyStatus, UserRole } from '@axiom/config';
 import * as schema from '@axiom/database';
 import { KeyRepository, UnitOfWork } from '@axiom/database';
 import { env } from '@axiom/utils';
+import { eq } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import Redis from 'ioredis';
 import postgres from 'postgres';
@@ -92,6 +93,9 @@ describe('Crypto testing', async () => {
     vi.advanceTimersByTime(40 * 24 * 60 * 60 * 1000);
     const keyC = await keyService.rotateKeys(keyB.kid);
     if (!keyC || typeof keyC === 'boolean') throw new Error('keyC is not generated');
+
+    await db.delete(schema.keys).where(eq(schema.keys.id, kid));
+
     await redisService.del(CacheKeys.kms.publicKey(kid));
     await redisService.del(CacheKeys.kms.jwks());
     await redisService.del(CacheKeys.kms.activePrivateKey());
