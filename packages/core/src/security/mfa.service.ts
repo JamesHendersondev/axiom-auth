@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { MFA_CONFIG } from '@axiom/config';
+import { MFA_CONFIG, MfaStatus } from '@axiom/config';
 import type { BackupCodeRepository, MfaRepository } from '@axiom/database';
 import { ApiError } from '@axiom/utils';
 import { Secret, TOTP } from 'otpauth';
@@ -18,9 +18,8 @@ export class MfaService {
     userEmail: string,
     userId: string,
   ): Promise<{ secret: string; uri: string; qrCode: string }> {
-    const isAlreadyExist = await this.mfaRepository.findPendingByUserId(userId);
-
-    if (isAlreadyExist) throw new ApiError('MFA.ALREADY_ENABLED');
+    const existing = await this.mfaRepository.findActiveByUserId(userId);
+    if (existing) throw new ApiError('MFA.ALREADY_ENABLED');
 
     const totp = new TOTP({
       issuer: this.issuer,
@@ -36,9 +35,9 @@ export class MfaService {
     const qrCode = await QrCode.toDataURL(uri);
 
     await this.mfaRepository.create({
-      userId: userId,
+      userId,
       secret,
-      status: 'pending',
+      status: MfaStatus.PENDING,
     });
 
     return { secret, uri, qrCode };
@@ -55,13 +54,13 @@ export class MfaService {
   }
 
   async activate(token: string, userId: string): Promise<string[]> {
-    const records = await this.mfaRepository.findPendingByUserId(userId);
-    if (!records) throw new ApiError('MFA.NO_PENDING_FACTOR');
+    const factor = await this.mfaRepository.findPendingByUserId(userId);
+    if (!factor) throw new ApiError('MFA.NO_PENDING_FACTOR');
 
-    const isValid = this.verifyCode(token, records.secret);
+    const isValid = this.verifyCode(token, factor.secret);
     if (!isValid) throw new ApiError('MFA.INVALID_CODE');
 
-    await this.mfaRepository.activate(records.id);
+    await this.mfaRepository.activate(factor.id);
 
     const codes = this.generateBackupCodes();
     await Promise.all(

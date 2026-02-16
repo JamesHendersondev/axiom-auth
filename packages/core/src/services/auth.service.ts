@@ -1,3 +1,4 @@
+import { MfaStatus, TokenScope } from '@axiom/config';
 import {
   mfaFactors,
   type sessions,
@@ -56,30 +57,26 @@ export class AuthService {
 
   async register(data: RegisterSchema): Promise<typeof users.$inferSelect> {
     const email = data.email.toLowerCase().trim();
-    try {
-      return await this.unitOfWork.execute(async (scope) => {
-        const existingUser = await scope.users.findByEmail(email);
-        if (existingUser) throw new ApiError('AUTH.USER_ALREADY_EXISTS');
 
-        const passwordHash = await this.passwordService.hash(data.password);
-        const [user] = await scope.users.create({ email, name: data.name });
-        await scope.users.createIdentity(user.id, EMAIL_PROVIDER, email, {
-          passwordHash,
-        });
-        scope.queueEvent('USER.REGISTERED', {
-          userId: user.id,
-          email: user.email,
-          tenantId: data.tenantId,
-        });
-        return user;
+    return await this.unitOfWork.execute(async (scope) => {
+      const existingUser = await scope.users.findByEmail(email);
+      if (existingUser) throw new ApiError('AUTH.USER_ALREADY_EXISTS');
+
+      const passwordHash = await this.passwordService.hash(data.password);
+      const [user] = await scope.users.create({ email, name: data.name });
+
+      await scope.users.createIdentity(user.id, EMAIL_PROVIDER, email, {
+        passwordHash,
       });
-    } catch (error: unknown) {
-      if (error instanceof ApiError) throw error;
-      if (error instanceof PostgresError && error.code === '23505') {
-        throw new ApiError('AUTH.USER_ALREADY_EXISTS', error);
-      }
-      throw error;
-    }
+
+      scope.queueEvent('USER.REGISTERED', {
+        userId: user.id,
+        email: user.email,
+        tenantId: data.tenantId,
+      });
+
+      return user;
+    });
   }
 
   async login(data: LoginInput): Promise<LoginResult> {
@@ -93,7 +90,7 @@ export class AuthService {
       if (!user || !identityRecord || !isValid) throw new ApiError('AUTH.INVALID_CREDENTIALS');
 
       const activeFactor = await scope.db.query.mfaFactors.findFirst({
-        where: and(eq(mfaFactors.userId, user.id), eq(mfaFactors.status, 'active')),
+        where: and(eq(mfaFactors.userId, user.id), eq(mfaFactors.status, MfaStatus.ACTIVE)),
       });
 
       if (activeFactor) {
@@ -114,7 +111,7 @@ export class AuthService {
   ): Promise<SuccessfulLoginResult> {
     const payload = await this.tokenService.verifyToken(mfaToken);
 
-    if (payload.scope !== 'mfa_pending') {
+    if (payload.scope !== TokenScope.MFA_PENDING) {
       throw new ApiError('AUTH.INVALID_SESSION');
     }
 
@@ -145,7 +142,7 @@ export class AuthService {
     scope: TenantScope,
   ): Promise<boolean> {
     const activeFactor = await scope.db.query.mfaFactors.findFirst({
-      where: and(eq(mfaFactors.userId, userId), eq(mfaFactors.status, 'active')),
+      where: and(eq(mfaFactors.userId, userId), eq(mfaFactors.status, MfaStatus.ACTIVE)),
     });
 
     if (activeFactor) {
