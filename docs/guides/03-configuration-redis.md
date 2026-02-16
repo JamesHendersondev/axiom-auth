@@ -33,9 +33,11 @@ To prevent key collisions and ensure type safety, we use a central key factory l
 
 ## 3. Shared Configuration Constants
 
-Business logic configuration is centralized in `packages/config/src/index.ts`.
+Business logic configuration and Enums are centralized in `packages/config/src/index.ts`.
 
-### `KMS_CONFIG`
+### Configuration Objects
+
+#### `KMS_CONFIG`
 
 - **Rotation Interval**: 30 days.
 - **Grace Period**: 7 days (old keys remain valid for verification).
@@ -43,12 +45,26 @@ Business logic configuration is centralized in `packages/config/src/index.ts`.
   - Private Key: 1 hour.
   - Public Key: 24 hours.
 
-### `RATE_LIMIT_CONFIG`
+#### `RATE_LIMIT_CONFIG`
 
 - **Default**: 10 requests per 60 seconds.
 - **Strict**: 5 requests per 60 seconds (for sensitive endpoints).
 
-### `AUTH_CONFIG`
+#### `AUTH_CONFIG`
 
 - **Session Expiry**: 30 days.
 - **Cookie Name**: `__Host-refresh_token`.
+
+#### `MFA_CONFIG`
+
+- **Issuer**: 'Axiom' (Default issuer name displayed in Authenticator apps).
+
+### System Enums
+
+Centralized enums to ensure type safety across Database and Application layers.
+
+- **`UserRole`**: `admin`, `member`, `moderator`
+- **`MfaStatus`**: `pending`, `active`
+- **`MfaType`**: `totp`
+- **`TokenScope`**: `access`, `mfa_pending`
+- **`OutboxStatus`**: `PENDING`, `PROCESSED`

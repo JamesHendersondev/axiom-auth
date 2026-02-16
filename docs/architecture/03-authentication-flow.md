@@ -2,27 +2,63 @@
 
 ## 1. Overview
 
-Axiom implements a split-token architecture, separating short-lived authorization from long-lived session management.
+Axiom implements a split-token architecture with support for Multi-Factor Authentication (MFA).
 
-## 2. Login Flow (`POST /v1/auth/login`)
+1.  **Access Tokens**: Short-lived, stateless **PASETO v4** tokens (Public) signed with Ed25519.
+2.  **Refresh Tokens**: Long-lived, stateful opaque tokens stored in **HttpOnly cookies**.
+3.  **MFA Pending Tokens**: Short-lived, restricted PASETO tokens used during the MFA step-up process.
 
-1.  **Lookup**: `AuthService` fetches user and identity by email + tenant via the `UserRepository`.
-2.  **Verification**: Verifies password against stored hash using `Argon2id`.
+## 2. Key Components
+
+- **`AuthService`**: Orchestrates the login/registration logic.
+- **`TokenService`**: Handles signing and verification of PASETO tokens.
+- **`MfaService`**: Validates TOTP codes and manages backup codes.
+
+## 3. Architecture & Data Flow
+
+### Registration Flow (`POST /v1/auth/register`)
+
+1.  **Validation**: `Valibot` validates email format and password complexity.
+2.  **Hashing**: `PasswordService` hashes the password using **Argon2id**.
+3.  **Transaction**:
+    - `UserRepository` checks for existing email within the `tenant_id`.
+    - Inserts `User` record.
+    - Inserts `Identity` record.
+    - Queues `USER.REGISTERED` event.
+4.  **Response**: Returns the created user object.
+
+### Login Flow (`POST /v1/auth/login`)
+
+1.  **Lookup**: `UserRepository` fetches user and identity by email + tenant.
+2.  **Verification**: Verifies password against stored hash.
 3.  **MFA Check**:
-    - If an active MFA factor exists, the flow is interrupted.
-    - The system returns `AUTH.MFA_REQUIRED` with a restricted `mfaToken` (scope: `mfa_pending`).
-4.  **Finalization**: If no MFA is required, a session is created and a PASETO v4 Access Token is issued.
+    - The system checks `mfa_factors` for an active factor.
+    - **If MFA Active**:
+      - Issues a `mfa_pending` scoped PASETO token.
+      - Returns `200 OK` with `{ mfaRequired: true, mfaToken: "..." }`.
+    - **If MFA Inactive**:
+      - Proceeds to **Session Creation**.
 
-## 3. MFA Verification Flow (`POST /v1/auth/mfa/verify`)
+### MFA Verification Flow (`POST /v1/auth/mfa/verify`)
 
-1.  **Token Validation**: The `AuthService` verifies the `mfaToken`. It strictly enforces the `mfa_pending` scope and ensures the token has not expired.
-2.  **Challenge**: The `MfaService` validates the 6-digit TOTP code or a Backup Code.
-3.  **Promotion**: Upon successful verification, the system "promotes" the request to a full session, issuing the `accessToken` and the `__Host-refresh_token` cookie.
+1.  **Input**: Client sends `mfaToken` and `code` (TOTP or Backup Code).
+2.  **Token Check**: `TokenService` verifies the `mfaToken` has the `mfa_pending` scope.
+3.  **Code Check**: `MfaService` verifies the TOTP code or checks against `BackupCodeRepository`.
+4.  **Session Creation**:
+    - Generates Refresh Token (stored in `sessions` table as hash).
+    - Sets `__Host-refresh_token` cookie.
+    - Mints Access Token.
+5.  **Response**: Returns Access Token and User profile.
 
-## 4. Token Verification (General)
+## 4. Implementation Details
 
-- **Format**: PASETO v4 (Public).
+- **Token Format**: PASETO v4 (Public).
 - **Verification Strategy**:
   - Extract `kid` (Key ID) from the token footer.
-  - `KeyService` fetches the corresponding Public Key from Redis (or DB fallback).
-  - Verify signature and enforce expiration (`exp`).
+  - `KeyService` fetches the corresponding Public Key.
+  - Verify signature, expiration, and issuer.
+
+## 5. Security Considerations
+
+- **MFA Scope**: The `mfa_pending` token cannot be used to access protected API resources; it is strictly for the `/mfa/verify` endpoint.
+- **Brute Force**: Rate limiting is applied to the login and verify endpoints to prevent code guessing.

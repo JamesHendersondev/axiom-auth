@@ -4,7 +4,7 @@
 
 Axiom utilizes **Turborepo** to manage a high-performance monorepo. The structure is designed to enforce strict boundaries between the "Edge Runtime" (Cloudflare) and the "Node.js Runtime" (Control Plane/Tooling). We utilize **Dependency Cruiser** and **Biome** to programmatically enforce these boundaries.
 
-## 2. Workspace Topology
+## 2. Key Components
 
 The repository is divided into two primary workspace categories:
 
@@ -13,7 +13,7 @@ The repository is divided into two primary workspace categories:
 - **`apps/auth-edge`**:
   - **Runtime**: Cloudflare Workers (V8 Isolate).
   - **Constraints**: strictly forbids Node.js built-in modules (`fs`, `crypto`, `net`).
-  - **Responsibility**: Public Authentication API (Login, Register, Token Verification).
+  - **Responsibility**: Public Authentication API (Login, Register, MFA, Token Verification).
 - **`apps/control-plane`** (Planned):
   - **Runtime**: Node.js.
   - **Responsibility**: Heavy administrative tasks, background jobs.
@@ -22,16 +22,28 @@ The repository is divided into two primary workspace categories:
 
 - **`packages/core`**:
   - Pure business logic (Services). Platform-agnostic where possible.
-  - Contains `AuthService`, `TokenService`, `KeyService`.
+  - Contains `AuthService`, `TokenService`, `KeyService`, `MfaService`.
 - **`packages/database`**:
   - Drizzle ORM schemas, migrations, and repositories.
-  - Contains the `UnitOfWork` and `TenantScope` implementations.
+  - Contains `UnitOfWork`, `TenantScope`, `UserRepository`, `BackupCodeRepository`.
 - **`packages/utils`**:
   - Shared utilities, logging (`pino`), custom error classes (`ApiError`), and environment loaders.
 - **`packages/config`**:
   - Shared constants (Enums, Configuration objects) to prevent magic strings.
 
-## 3. Governance & Enforcement
+## 3. Architecture & Data Flow
+
+### Build Pipeline
+
+Turborepo (`turbo.json`) orchestrates the build:
+
+1.  **Input**: Source code in `apps` and `packages`.
+2.  **Process**:
+    - **`build`**: Runs in parallel. Depends on `^build` (dependencies must build first).
+    - **`typecheck`**: Runs `tsc --noEmit` across all workspaces.
+3.  **Output**: Distributable assets in `dist/` folders.
+
+## 4. Implementation Details
 
 ### Dependency Rules
 
@@ -45,11 +57,3 @@ We enforce strict dependency rules via `.dependency-cruiser.js`:
 - **Package Manager**: `pnpm` (v10+) for strict hoisting and workspace management.
 - **Linter/Formatter**: `Biome.js` replaces ESLint/Prettier for speed and unified configuration (`biome.json`).
 - **Dead Code Elimination**: `Knip` runs in CI to detect unused exports and dependencies across workspaces.
-
-## 4. Build Pipeline
-
-Turborepo (`turbo.json`) orchestrates the build:
-
-- **`build`**: Runs in parallel. Depends on `^build` (dependencies must build first).
-- **`typecheck`**: Runs `tsc --noEmit` across all workspaces.
-- **`dev`**: Starts the Wrangler dev server for Edge and other local watchers.
