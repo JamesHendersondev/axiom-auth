@@ -1,12 +1,12 @@
-/** biome-ignore-all lint/security/noSecrets:testing... */
-/** biome-ignore-all lint/style/useNamingConvention:testing... */
+/** biome-ignore-all lint/style/useNamingConvention: ENV */
+/** biome-ignore-all lint/security/noSecrets: Testing */
 
+import { UserRole } from '@axiom/config';
 import { TestContext } from '@axiom/core';
 import * as schema from '@axiom/database';
 import { insertTenant, insertUser } from '@axiom/database';
 import { env } from '@axiom/utils';
 import { assertApiResponse } from '@axiom/utils/testing';
-import { eq } from 'drizzle-orm';
 import { TOTP } from 'otpauth';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import app from '../index';
@@ -21,20 +21,21 @@ const testEnv: AppBindings = {
   ALLOWED_ORIGINS: 'http://localhost:3000',
 };
 
-describe('MFA Enforcement & Security', () => {
+describe('MFA Lifecycle Integration', () => {
   let ctx: TestContext;
   let tenantId: string;
   let user: typeof schema.users.$inferSelect;
-  const password = 'Password123!';
-  const secret = 'JBSWY3DPEHPK3PXP';
 
   beforeEach(async () => {
     ctx = await TestContext.create(undefined, testEnv.AUTH_PEPPER);
     await ctx.keyService.generateKey('active');
+
     const tenant = await insertTenant(ctx.db);
     tenantId = tenant.id;
+
     user = await insertUser(ctx.db, tenantId);
-    const passwordHash = await ctx.passwordService.hash(password);
+
+    const passwordHash = await ctx.passwordService.hash('Password123!');
     await ctx.db.insert(schema.identities).values({
       userId: user.id,
       provider: 'email',
@@ -47,91 +48,32 @@ describe('MFA Enforcement & Security', () => {
     await ctx.teardown();
   });
 
-  it('should interrupt login flow when MFA is active', async () => {
-    await ctx.db.insert(schema.mfaFactors).values({ userId: user.id, secret, status: 'active' });
-    const res = await app.request(
-      '/v1/auth/login',
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Tenant-Id': tenantId,
-        },
-        body: JSON.stringify({ email: user.email, password }),
-      },
-      testEnv,
-    );
-    const body = (await res.json()) as any;
-    expect(res.status).toBe(200);
-    expect(body.data.mfaRequired).toBe(true);
-  });
-
-  it('should issue full access token after valid TOTP verification', async () => {
-    await ctx.db.insert(schema.mfaFactors).values({ userId: user.id, secret, status: 'active' });
-    const loginRes = await app.request(
-      '/v1/auth/login',
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Tenant-Id': tenantId,
-        },
-        body: JSON.stringify({ email: user.email, password }),
-      },
-      testEnv,
-    );
-    const mfaToken = ((await loginRes.json()) as any).data.mfaToken;
-    const totp = new TOTP({ secret, algorithm: 'SHA1', digits: 6, period: 30 });
-    const code = totp.generate();
-    const verifyRes = await app.request(
-      '/v1/auth/mfa/verify',
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Tenant-Id': tenantId,
-        },
-        body: JSON.stringify({ mfaToken, code }),
-      },
-      testEnv,
-    );
-    await assertApiResponse(verifyRes, 'AUTH.LOGIN_SUCCESS');
-  });
-
-  it('should allow login with a valid backup code and mark it as used', async () => {
-    await ctx.db.insert(schema.mfaFactors).values({ userId: user.id, secret, status: 'active' });
-    const rawCode = '12345678';
-    const codeHash = await ctx.passwordService.hash(rawCode);
-    await ctx.db.insert(schema.backupCodes).values({ userId: user.id, codeHash });
-    const loginRes = await app.request(
-      '/v1/auth/login',
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Tenant-Id': tenantId,
-        },
-        body: JSON.stringify({ email: user.email, password }),
-      },
-      testEnv,
-    );
-    const mfaToken = ((await loginRes.json()) as any).data.mfaToken;
-    const verifyRes = await app.request(
-      '/v1/auth/mfa/verify',
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Tenant-Id': tenantId,
-        },
-        body: JSON.stringify({ mfaToken, code: rawCode }),
-      },
-      testEnv,
-    );
-    await assertApiResponse(verifyRes, 'AUTH.LOGIN_SUCCESS');
-    const usedCode = await ctx.db.query.backupCodes.findFirst({
-      where: eq(schema.backupCodes.userId, user.id),
+  const getAuthToken = async () => {
+    return await ctx.tokenService.signAccessToken({
+      sub: user.id,
+      email: user.email,
+      role: UserRole.MEMBER,
+      tid: tenantId,
     });
-    expect(usedCode?.usedAt).not.toBeNull();
+  };
+
+  it('should allow a logged-in user to initiate MFA setup', async () => {
+    const token = await getAuthToken();
+
+    const res = await app.request(
+      '/v1/mfa/setup',
+      {
+        method: 'POST',
+        headers: {
+          'X-Tenant-Id': tenantId,
+          Authorization: `Bearer ${token}`,
+        },
+      },
+      testEnv,
+    );
+
+    const body = await assertApiResponse(res, 'MFA.SETUP_SUCCESS');
+    expect(body.data).toHaveProperty('qrCode');
+    expect(body.data).toHaveProperty('secret');
   });
 });

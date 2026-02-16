@@ -5,7 +5,7 @@ import type { ApiResponse } from './types';
 export const assertApiResponse = async (
   res: Response,
   expectedKey: MessageKey,
-): Promise<ApiResponse & { status: number; headers: Record<string, string> }> => {
+): Promise<ApiResponse & { status: number; headers: Record<string, string>; data?: unknown }> => {
   const expected = getMessage(expectedKey);
 
   const body = (await res.json()) as ApiResponse;

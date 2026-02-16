@@ -2,7 +2,7 @@ import { type Context, Hono } from 'hono';
 import requireAuth from '@/middleware/auth';
 import { servicesMiddleware } from '@/middleware/services';
 import { getValidData, validate } from '@/middleware/validation';
-import { AuthHeadersSchema, MfaSetupSchema, type MfaSetupSchemaType } from '@/schemas/auth';
+import { AuthHeadersSchema, MfaSetupSchema, type MfaSetupType } from '@/schemas/auth';
 import type { HonoContext } from '@/types';
 
 const mfa = new Hono<HonoContext>();
@@ -21,7 +21,7 @@ mfa.post('/setup', async (c: Context<HonoContext>) => {
 
 mfa.post('/activate', validate({ bodySchema: MfaSetupSchema }), async (c: Context<HonoContext>) => {
   const user = c.get('user');
-  const body = getValidData<MfaSetupSchemaType>(c);
+  const body = getValidData<MfaSetupType>(c);
 
   const codes = await c.get('services').mfaService.activate(body.code, user.sub);
 
