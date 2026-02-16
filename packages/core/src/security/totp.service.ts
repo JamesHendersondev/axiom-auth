@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { TOTP_Config } from '@axiom/config';
+import { MFA_CONFIG } from '@axiom/config';
 import type { BackupCodeRepository, MfaRepository } from '@axiom/database';
 import { ApiError } from '@axiom/utils';
 import { Secret, TOTP } from 'otpauth';
@@ -7,7 +7,7 @@ import QrCode from 'qrcode';
 import type { PasswordService } from './password.service';
 
 export class TotpService {
-  private readonly issuer = TOTP_Config.ISSUER;
+  private readonly issuer = MFA_CONFIG.ISSUER;
   constructor(
     private readonly mfaRepository: MfaRepository,
     readonly backupCodeRepository: BackupCodeRepository,

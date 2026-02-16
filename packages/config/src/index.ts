@@ -48,7 +48,7 @@ export const AUTH_CONFIG = {
   SESSION_EXPIRY_SECONDS: 30 * 24 * 60 * 60,
 };
 
-export const TOTP_Config = {
+export const MFA_CONFIG = {
   ISSUER: 'Axiom',
 };
 
