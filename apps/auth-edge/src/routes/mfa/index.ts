@@ -18,7 +18,7 @@ mfa.post('/setup', async (c: Context<HonoContext>) => {
 
   const { secret, qrCode } = await c
     .get('services')
-    .totpService.generateSecret(user.email, user.sub);
+    .mfaService.generateSecret(user.email, user.sub);
 
   return c.get('success')(c, { qrCode, secret }, 'MFA.SETUP_SUCCESS');
 });
@@ -30,7 +30,7 @@ mfa.post(
     const user = c.get('user');
     const body = getValidData<TotpActivationSchemaType>(c);
 
-    const codes = await c.get('services').totpService.activate(body.code, user.sub);
+    const codes = await c.get('services').mfaService.activate(body.code, user.sub);
 
     return c.get('success')(c, { backupCodes: codes }, 'MFA.TOTP_ENABLED');
   },

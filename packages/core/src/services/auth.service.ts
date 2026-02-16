@@ -49,7 +49,7 @@ export class AuthService {
     private readonly passwordService: PasswordService,
     private readonly tokenService: TokenService,
     private readonly sessionService: SessionService,
-    private readonly totpService: MfaService,
+    private readonly mfaService: MfaService,
   ) {}
 
   async register(data: RegisterSchema): Promise<typeof users.$inferSelect> {
@@ -132,7 +132,7 @@ export class AuthService {
     });
 
     if (activeFactor) {
-      const isValidTotp = this.totpService.verifyCode(code, activeFactor.secret);
+      const isValidTotp = this.mfaService.verifyCode(code, activeFactor.secret);
       if (isValidTotp) return true;
     }
 

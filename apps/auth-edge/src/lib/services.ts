@@ -68,16 +68,16 @@ export const createServices = (connections: Connections, config: ServiceConfig) 
   const sessionService = new SessionService(uof);
   const cookieService = new CookieService();
   const clientService = new ClientService();
-  const totpService = getMfaService(connections.db, passwordService);
+  const mfaService = getMfaService(connections.db, passwordService);
 
   return {
-    authService: new AuthService(uof, passwordService, tokenService, sessionService, totpService),
+    authService: new AuthService(uof, passwordService, tokenService, sessionService, mfaService),
     redisService,
     tokenService,
     passwordService,
     uof,
     cookieService,
     clientService,
-    totpService,
+    mfaService,
   };
 };

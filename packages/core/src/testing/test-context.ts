@@ -25,7 +25,7 @@ export class TestContext {
   public readonly tenantId: string;
   private sql: postgres.Sql;
   private redisClient: Redis;
-  private totpService: MfaService;
+  private mfaService: MfaService;
 
   private constructor(tenantId: string, pepper: string) {
     this.tenantId = tenantId;
@@ -43,7 +43,7 @@ export class TestContext {
     this.keyService = new KeyService(keyRepo, this.redis);
     this.tokenService = new TokenService(this.keyService);
     this.passwordService = new PasswordService(pepper);
-    this.totpService = new MfaService(
+    this.mfaService = new MfaService(
       new schema.MfaRepository(this.db),
       new schema.BackupCodeRepository(this.db),
       this.passwordService,
@@ -53,7 +53,7 @@ export class TestContext {
       this.passwordService,
       this.tokenService,
       this.sessionService,
-      this.totpService,
+      this.mfaService,
     );
   }
 
