@@ -1,7 +1,7 @@
 /** biome-ignore-all lint/style/useNamingConvention: ENV */
 /** biome-ignore-all lint/security/noSecrets: Testing */
 
-import { UserRole } from '@axiom/config';
+import { AUTH_CONFIG, UserRole } from '@axiom/config';
 import { TestContext } from '@axiom/core';
 import * as schema from '@axiom/database';
 import { insertTenant, insertUser } from '@axiom/database';
@@ -179,6 +179,10 @@ describe('MFA Lifecycle Integration', () => {
       testEnv,
     );
 
-    assertApiResponse(resMfa, 'AUTH.LOGIN_SUCCESS');
+    const bodyMfa = await assertApiResponse(resMfa, 'AUTH.LOGIN_SUCCESS');
+    const setCookie = bodyMfa.headers['set-cookie'];
+    expect(setCookie).toBeTruthy();
+    expect(setCookie).toContain(`${AUTH_CONFIG.COOKIE_NAME}=`);
+    expect(setCookie).toContain('HttpOnly');
   });
 });
