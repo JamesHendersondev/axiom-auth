@@ -25,7 +25,7 @@ export class TestContext {
   public readonly tenantId: string;
   private sql: postgres.Sql;
   private redisClient: Redis;
-  private mfaService: MfaService;
+  public mfaService: MfaService;
 
   private constructor(tenantId: string, pepper: string) {
     this.tenantId = tenantId;

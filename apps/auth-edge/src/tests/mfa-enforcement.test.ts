@@ -7,7 +7,7 @@ import * as schema from '@axiom/database';
 import { insertTenant, insertUser } from '@axiom/database';
 import { env } from '@axiom/utils';
 import { assertApiResponse } from '@axiom/utils/testing';
-import { TOTP } from 'otpauth';
+import { Secret, TOTP } from 'otpauth';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import app from '../index';
 import type { AppBindings } from '../types';
@@ -75,5 +75,33 @@ describe('MFA Lifecycle Integration', () => {
     const body = await assertApiResponse(res, 'MFA.SETUP_SUCCESS');
     expect(body.data).toHaveProperty('qrCode');
     expect(body.data).toHaveProperty('secret');
+  });
+
+  it('should allow a user to activate MFA with a valid code', async () => {
+    const token = await getAuthToken();
+
+    const { secret } = await ctx.mfaService.generateSecret(user.email, user.id);
+    const totp = new TOTP({
+      secret: Secret.fromBase32(secret),
+      algorithm: 'SHA1',
+      digits: 6,
+      period: 30,
+    });
+    const currentToken = totp.generate();
+
+    const res = await app.request(
+      '/v1/mfa/activate',
+      {
+        method: 'POST',
+        headers: {
+          'X-Tenant-Id': tenantId,
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ code: currentToken }),
+      },
+      testEnv,
+    );
+
+    await assertApiResponse(res, 'MFA.TOTP_ENABLED');
   });
 });
