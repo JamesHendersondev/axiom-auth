@@ -2,33 +2,28 @@
 
 ## 1. Overview
 
-Axiom uses **PostgreSQL** (via Neon/Drizzle) as its primary relational store. The architecture is designed to enforce strict multi-tenancy at the query level and ensure transactional integrity for complex business operations.
+Axiom uses **PostgreSQL** (via Neon/Drizzle) as its primary relational store. The architecture enforces strict multi-tenancy and ensures transactional integrity through a layered approach: Context -> Coordination -> Persistence.
 
 ## 2. Key Components
 
-- **`UnitOfWork`**: Manages database transactions and ensures atomic side effects.
-- **`TenantScope`**: A logical wrapper that injects `tenant_id` into all queries to prevent cross-tenant data leaks.
-- **`OutboxRepository`**: Manages the persistence of events that must be published to Redis.
+- **`UnitOfWork`**: Manages the database transaction boundary. It ensures that all operations within a business flow (e.g., Registering a user + creating an identity) succeed or fail together.
+- **`TenantScope`**: A logical coordinator provided by the `UnitOfWork`. It provides access to specialized repositories and manages "Post-Commit Hooks" and the "Staged Events" (Outbox).
+- **Repositories**: Specialized classes (e.g., `UserRepository`, `MfaRepository`, `BackupCodeRepository`) that handle the actual SQL generation via Drizzle. They are injected with the `tenant_id` to ensure data isolation.
 
 ## 3. Architecture & Data Flow
+
+### The Repository Pattern
+
+To adhere to the Single Responsibility Principle, data logic is extracted from the business services and the transaction coordinator.
+
+1. **`UserRepository`**: Manages `users` and `identities` tables.
+2. **`MfaRepository`**: Manages the `mfa_factors` table (secrets and status).
+3. **`BackupCodeRepository`**: Manages the `backup_codes` table (storage and "check-and-burn" logic).
 
 ### The Transactional Outbox Pattern
 
 1. **Transaction Start**: The `UnitOfWork` opens a Postgres transaction.
-2. **Business Logic**: The `AuthService` creates a User and an Identity.
-3. **Event Staging**: A `USER.REGISTERED` event is queued in the `TenantScope`.
-4. **Commit**: The UoW writes the event to the `outbox` table and commits the transaction simultaneously.
-5. **Publishing**: The `outboxProcessor` middleware reads the table and publishes to Redis _after_ the DB commit is successful.
-
-## 4. Implementation Details
-
-- **ORM**: Drizzle ORM is used for type-safe SQL and schema relations.
-- **Migrations**: Managed via `drizzle-kit` with SQL files stored in `packages/database/drizzle`.
-- **Repository Pattern**: All data access is abstracted into repositories (e.g., `KeyRepository`) to keep the `TenantScope` and `AuthService` clean.
-
-## 5. Security Considerations
-
-- **Logical Isolation**: Every table contains a `tenant_id`. The `TenantScope` ensures that developers cannot easily query data without a tenant filter.
-- **Outbox Sweeper Resilience**: The `OutboxSweeperService` exists to pick up and publish any "stale" events that failed to publish during the initial request.
-  - _Deployment Note_: The Sweeper is intended to run as a background Cron job in the `apps/control-plane` environment, ensuring the Edge runtime remains lightweight.
-- **Key Grace Periods**: The `keys` table supports a `retired` status. The `KeyRepository` allows verification against `retired` keys to prevent authentication downtime during rotation.
+2. **Business Logic**: The `AuthService` uses `scope.users.create()` and `scope.users.createIdentity()`.
+3. **Event Staging**: A `USER.REGISTERED` event is queued via `scope.queueEvent()`.
+4. **Commit**: The UoW writes the event to the `outbox` table and commits the SQL transaction.
+5. **Publishing**: The `outboxProcessor` middleware reads the table and publishes to Redis _after_ the DB commit.

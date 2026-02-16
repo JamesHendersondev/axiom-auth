@@ -2,41 +2,27 @@
 
 ## 1. Overview
 
-Axiom implements a split-token architecture:
+Axiom implements a split-token architecture, separating short-lived authorization from long-lived session management.
 
-1.  **Access Tokens**: Short-lived, stateless **PASETO v4** tokens (Public) signed with Ed25519.
-2.  **Refresh Tokens**: Long-lived, stateful opaque tokens stored in **HttpOnly cookies**.
+## 2. Login Flow (`POST /v1/auth/login`)
 
-## 2. Registration Flow (`POST /v1/auth/register`)
+1.  **Lookup**: `AuthService` fetches user and identity by email + tenant via the `UserRepository`.
+2.  **Verification**: Verifies password against stored hash using `Argon2id`.
+3.  **MFA Check**:
+    - If an active MFA factor exists, the flow is interrupted.
+    - The system returns `AUTH.MFA_REQUIRED` with a restricted `mfaToken` (scope: `mfa_pending`).
+4.  **Finalization**: If no MFA is required, a session is created and a PASETO v4 Access Token is issued.
 
-1.  **Validation**: `Valibot` validates email format and password complexity.
-2.  **Hashing**: `PasswordService` hashes the password using **Argon2id** (via `hash-wasm` for Edge compatibility).
-3.  **Transaction**:
-    - Checks for existing user email within the specific `tenant_id`.
-    - Inserts `User` record.
-    - Inserts `Identity` record (provider: 'email').
-    - Writes `USER.REGISTERED` event to the `outbox` table.
-4.  **Response**: Returns the created user object (sanitized).
+## 3. MFA Verification Flow (`POST /v1/auth/mfa/verify`)
 
-## 3. Login Flow (`POST /v1/auth/login`)
+1.  **Token Validation**: The `AuthService` verifies the `mfaToken`. It strictly enforces the `mfa_pending` scope and ensures the token has not expired.
+2.  **Challenge**: The `MfaService` validates the 6-digit TOTP code or a Backup Code.
+3.  **Promotion**: Upon successful verification, the system "promotes" the request to a full session, issuing the `accessToken` and the `__Host-refresh_token` cookie.
 
-1.  **Lookup**: Fetches user and identity by email + tenant.
-2.  **Verification**: Verifies password against stored hash using `hash-wasm`.
-3.  **Session Creation**:
-    - Generates a high-entropy random hex string (Refresh Token).
-    - Hashes the token (SHA-256).
-    - Stores the _hash_ in the `sessions` table.
-    - Sets the raw refresh token in a secure HttpOnly cookie (`__Host-refresh_token`).
-4.  **Token Minting**:
-    - `TokenService` signs a PASETO v4 Access Token using the active private key from KMS.
-    - Payload includes `sub` (userId), `tid` (tenantId), and `role`.
-5.  **Response**: Returns JSON containing the Access Token and User profile.
-
-## 4. Token Verification
+## 4. Token Verification (General)
 
 - **Format**: PASETO v4 (Public).
 - **Verification Strategy**:
   - Extract `kid` (Key ID) from the token footer.
   - `KeyService` fetches the corresponding Public Key from Redis (or DB fallback).
-  - Verify signature.
-  - Enforce expiration (`exp`) and issuer (`iss`).
+  - Verify signature and enforce expiration (`exp`).
