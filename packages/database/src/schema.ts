@@ -1,6 +1,25 @@
+import { MfaStatus, MfaType, OutboxStatus, UserRole } from '@axiom/config';
 import { relations } from 'drizzle-orm';
 import * as pg from 'drizzle-orm/pg-core';
 
+// -----------------------------------------------------------------------------
+// User Roles
+// -----------------------------------------------------------------------------
+
+export const rolesEnum = pg.pgEnum('user_roles', [
+  UserRole.ADMIN,
+  UserRole.MEMBER,
+  UserRole.MODERATOR,
+]);
+
+export const mfaStatusEnum = pg.pgEnum('mfa_status', [MfaStatus.PENDING, MfaStatus.ACTIVE]);
+
+export const mfaTypeEnum = pg.pgEnum('mfa_type', [MfaType.TOTP]);
+
+export const outboxStatusEnum = pg.pgEnum('outbox_status', [
+  OutboxStatus.PENDING,
+  OutboxStatus.PROCESSED,
+]);
 // -----------------------------------------------------------------------------
 // Tenants (The Container)
 // -----------------------------------------------------------------------------
@@ -25,7 +44,7 @@ export const users = pg.pgTable(
       .references(() => tenants.id, { onDelete: 'cascade' }),
     email: pg.text('email').notNull(),
     name: pg.text('name'),
-    role: pg.varchar('role', { length: 50 }).notNull().default('member'),
+    role: rolesEnum('role').notNull().default(UserRole.MEMBER),
     createdAt: pg.timestamp('created_at').defaultNow().notNull(),
     updatedAt: pg.timestamp('updated_at').defaultNow().notNull(),
   },
@@ -64,7 +83,7 @@ export const outbox = pg.pgTable('outbox', {
     .references(() => tenants.id, { onDelete: 'cascade' }),
   eventName: pg.text('event_name').notNull(),
   payload: pg.jsonb('payload').notNull(),
-  status: pg.varchar('status', { length: 20 }).default('PENDING').notNull(),
+  status: outboxStatusEnum('status').notNull().default(OutboxStatus.PENDING),
   createdAt: pg.timestamp('created_at').defaultNow().notNull(),
   processedAt: pg.timestamp('processed_at'),
 });
@@ -110,6 +129,49 @@ export const sessions = pg.pgTable(
 );
 
 // -----------------------------------------------------------------------------
+// mfa_factors
+// -----------------------------------------------------------------------------
+
+export const mfaFactors = pg.pgTable(
+  'mfa_factors',
+  {
+    id: pg.uuid('id').defaultRandom().primaryKey(),
+    userId: pg
+      .uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    secret: pg.text('secret').notNull(),
+    type: mfaTypeEnum('type').notNull().default(MfaType.TOTP),
+    status: mfaStatusEnum('status').notNull().default(MfaStatus.PENDING),
+    createdAt: pg.timestamp('created_at').defaultNow().notNull(),
+    updatedAt: pg.timestamp('updated_at').defaultNow().notNull(),
+  },
+  (table) => [pg.uniqueIndex('mfa_factors_user_type_idx').on(table.userId, table.type)],
+);
+
+// -----------------------------------------------------------------------------
+// backup_codes
+// -----------------------------------------------------------------------------
+
+export const backupCodes = pg.pgTable(
+  'backup_codes',
+  {
+    id: pg.uuid('id').defaultRandom().primaryKey(),
+    userId: pg
+      .uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    codeHash: pg.text('code_hash').notNull(),
+    usedAt: pg.timestamp('used_at'),
+    createdAt: pg.timestamp('created_at').defaultNow().notNull(),
+  },
+  (table) => [
+    pg.uniqueIndex('backup_codes_code_hash_idx').on(table.codeHash),
+    pg.index('backup_codes_user_id_idx').on(table.userId),
+  ],
+);
+
+// -----------------------------------------------------------------------------
 // Relations
 // -----------------------------------------------------------------------------
 export const usersRelations = relations(users, ({ one, many }) => ({
@@ -118,8 +180,9 @@ export const usersRelations = relations(users, ({ one, many }) => ({
     references: [tenants.id],
   }),
   identities: many(identities),
+  mfaFactors: many(mfaFactors),
+  backupCodes: many(backupCodes),
 }));
-
 export const identitiesRelations = relations(identities, ({ one }) => ({
   user: one(users, {
     fields: [identities.userId],
@@ -137,6 +200,20 @@ export const outboxRelations = relations(outbox, ({ one }) => ({
 export const sessionsRelations = relations(sessions, ({ one }) => ({
   user: one(users, {
     fields: [sessions.userId],
+    references: [users.id],
+  }),
+}));
+
+export const mfaFactorsRelations = relations(mfaFactors, ({ one }) => ({
+  user: one(users, {
+    fields: [mfaFactors.userId],
+    references: [users.id],
+  }),
+}));
+
+export const backupCodesRelations = relations(backupCodes, ({ one }) => ({
+  user: one(users, {
+    fields: [backupCodes.userId],
     references: [users.id],
   }),
 }));

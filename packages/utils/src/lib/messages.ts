@@ -23,6 +23,11 @@ export const MESSAGES = {
       message: 'Logout successful',
       code: 'LOGOUT_SUCCESS',
     },
+    AUTH_HEADER_MISSING: {
+      status: 401,
+      message: 'Authorization header is missing',
+      code: 'AUTH_HEADER_MISSING',
+    },
     USER_ALREADY_EXISTS: {
       status: 409,
       message: 'User already exists',
@@ -43,7 +48,47 @@ export const MESSAGES = {
       message: 'Session hijacking detected. Session revoked.',
       code: 'SESSION_HIJACKED',
     },
+    USER_NOT_FOUND: { status: 404, message: 'User not found', code: 'USER_NOT_FOUND' },
+    MFA_REQUIRED: {
+      status: 401,
+      message: 'Multi-factor authentication is required',
+      code: 'MFA_REQUIRED',
+    },
   },
+
+  MFA: {
+    SETUP_SUCCESS: {
+      status: 200,
+      message: 'Multi-factor authentication (MFA) setup completed successfully',
+      code: 'SETUP_SUCCESS',
+    },
+    TOTP_ENABLED: {
+      status: 200,
+      message: 'TOTP-based MFA has been activated successfully',
+      code: 'TOTP_ENABLED',
+    },
+    ALREADY_ENABLED: {
+      status: 409,
+      message: 'MFA is already enabled for this user',
+      code: 'ALREADY_ENABLED',
+    },
+    INVALID_CODE: {
+      status: 401,
+      message: 'The provided MFA code is invalid',
+      code: 'INVALID_CODE',
+    },
+    VERIFICATION_FAILED: {
+      status: 401,
+      message: 'MFA verification failed',
+      code: 'VERIFICATION_FAILED',
+    },
+    NO_PENDING_FACTOR: {
+      status: 400,
+      message: 'No pending MFA factor found for verification',
+      code: 'NO_PENDING_FACTOR',
+    },
+  },
+
   SYSTEM: {
     INTERNAL_ERROR: {
       status: 500,

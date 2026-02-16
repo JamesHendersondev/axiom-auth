@@ -13,11 +13,8 @@ logOut.post('/', async (c: Context<HonoContext>) => {
     throw new ApiError('AUTH.INVALID_SESSION');
   }
 
-  try {
-    await authService.logout(cookie);
-  } catch (_error) {
-    // Ignore errors here. The user wants to leave; let them leave.
-  }
+  await authService.logout(cookie);
+
   cookieService.clearSessionCookie(c);
 
   return c.get('success')(c, {}, 'AUTH.LOGOUT_SUCCESS');

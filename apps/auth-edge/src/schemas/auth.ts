@@ -28,17 +28,30 @@ export const LoginSchema = v.object({
 export type LoginType = v.InferInput<typeof LoginSchema>;
 
 // Schemas and types for user registration requests
-export const registerSchema = v.object({
+export const RegisterSchema = v.object({
   name: v.optional(Name),
   email: Email,
   password: Password,
 });
-export type RegisterType = v.InferInput<typeof registerSchema>;
+export type RegisterType = v.InferInput<typeof RegisterSchema>;
+
+// Schemas and types for TOTP (MFA) Code Activation
+export const MfaSetupSchema = v.object({
+  code: v.pipe(v.string(), v.length(6)),
+});
+export type MfaSetupType = v.InferInput<typeof MfaSetupSchema>;
+
+// Schemas and types for MFA Verification
+export const MfaVerifySchema = v.object({
+  mfaToken: v.string('MFA Token is required'),
+  code: v.string('Code is required'),
+});
+export type MfaVerifyType = v.InferInput<typeof MfaVerifySchema>;
 
 // ------------------------ Header schema-------------------------------
 
 // Schemas and types for authenticated requests (requires X-Tenant-Id header)
-export const authHeadersSchema = v.object({
+export const AuthHeadersSchema = v.object({
   'x-tenant-id': v.pipe(v.string(), v.uuid()),
 });
-export type AuthHeadersType = v.InferInput<typeof authHeadersSchema>;
+export type AuthHeadersType = v.InferInput<typeof AuthHeadersSchema>;

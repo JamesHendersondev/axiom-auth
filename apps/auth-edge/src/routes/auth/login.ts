@@ -1,8 +1,8 @@
 import { type Context, Hono } from 'hono';
 import { getValidData, getValidHeaders, validate } from '@/middleware/validation';
 import {
+  AuthHeadersSchema,
   type AuthHeadersType,
-  authHeadersSchema,
   LoginSchema,
   type LoginType,
 } from '@/schemas/auth';
@@ -12,7 +12,7 @@ const loginRoute = new Hono<HonoContext>();
 
 loginRoute.post(
   '/',
-  validate({ bodySchema: LoginSchema, headerSchema: authHeadersSchema }),
+  validate({ bodySchema: LoginSchema, headerSchema: AuthHeadersSchema }),
   async (c: Context<HonoContext>) => {
     const body = getValidData<LoginType>(c);
     const headers = getValidHeaders<AuthHeadersType>(c);
@@ -26,6 +26,17 @@ loginRoute.post(
       userAgent,
     });
 
+    if (result.status === 'MFA_REQUIRED') {
+      return c.get('success')(
+        c,
+        {
+          mfaRequired: true,
+          mfaToken: result.mfaToken,
+        },
+        'AUTH.MFA_REQUIRED',
+      );
+    }
+
     c.get('services').cookieService.setSessionCookie(
       c,
       result.refreshToken,
@@ -34,7 +45,11 @@ loginRoute.post(
 
     return c.get('success')(
       c,
-      { user: result.user, accessToken: result.accessToken },
+      {
+        mfaRequired: false,
+        user: result.user,
+        accessToken: result.accessToken,
+      },
       'AUTH.LOGIN_SUCCESS',
     );
   },
