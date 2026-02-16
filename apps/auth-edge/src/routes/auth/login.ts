@@ -1,8 +1,8 @@
 import { type Context, Hono } from 'hono';
 import { getValidData, getValidHeaders, validate } from '@/middleware/validation';
 import {
+  AuthHeadersSchema,
   type AuthHeadersType,
-  authHeadersSchema,
   LoginSchema,
   type LoginType,
 } from '@/schemas/auth';
@@ -12,7 +12,7 @@ const loginRoute = new Hono<HonoContext>();
 
 loginRoute.post(
   '/',
-  validate({ bodySchema: LoginSchema, headerSchema: authHeadersSchema }),
+  validate({ bodySchema: LoginSchema, headerSchema: AuthHeadersSchema }),
   async (c: Context<HonoContext>) => {
     const body = getValidData<LoginType>(c);
     const headers = getValidHeaders<AuthHeadersType>(c);
