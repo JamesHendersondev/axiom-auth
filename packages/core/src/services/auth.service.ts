@@ -72,6 +72,7 @@ export class AuthService {
         return user;
       });
     } catch (error: unknown) {
+      if (error instanceof ApiError) throw error;
       if (error instanceof PostgresError && error.code === '23505') {
         throw new ApiError('AUTH.USER_ALREADY_EXISTS', error);
       }

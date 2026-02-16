@@ -59,7 +59,7 @@ export class MfaService {
     if (!records) throw new ApiError('MFA.NO_PENDING_FACTOR');
 
     const isValid = this.verifyCode(token, records.secret);
-    if (!isValid) throw new ApiError('MFA.VERIFICATION_FAILED');
+    if (!isValid) throw new ApiError('MFA.INVALID_CODE');
 
     await this.mfaRepository.activate(records.id);
 
