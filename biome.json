@@ -20,10 +20,10 @@
   "linter": {
     "enabled": true,
     "rules": {
-      "recommended": false,
+      "recommended": true,
       "correctness": {
-        "noUnusedImports": "off",
-        "noUnusedVariables": "off",
+        "noUnusedImports": "warn",
+        "noUnusedVariables": "warn",
         "noUndeclaredVariables": "off",
         "noConstAssign": "error",
         "noUnreachable": "warn"
@@ -31,20 +31,15 @@
       "suspicious": {
         "noConsole": "off",
         "noExplicitAny": "off",
-        "noDoubleEquals": "error",
-        "noDebugger": "off",
-        "noEmptyBlockStatements": "off"
+        "noDoubleEquals": "warn",
+        "noDebugger": "warn"
       },
       "style": {
         "useImportType": "off",
         "useExportType": "off",
         "useNamingConvention": "off",
-        "useConst": "warn",
-        "useNodejsImportProtocol": "off"
-      },
-      "complexity": {},
-      "performance": {},
-      "security": {}
+        "useConst": "warn"
+      }
     }
   },
   "javascript": {
@@ -54,19 +49,7 @@
       "quoteProperties": "asNeeded",
       "semicolons": "always",
       "trailingCommas": "all",
-      "arrowParentheses": "always",
-      "bracketSameLine": false,
-      "bracketSpacing": true
-    }
-  },
-  "json": {
-    "parser": { "allowComments": true, "allowTrailingCommas": true },
-    "formatter": {
-      "enabled": true,
-      "indentStyle": "space",
-      "indentWidth": 2,
-      "lineEnding": "lf",
-      "lineWidth": 100
+      "arrowParentheses": "always"
     }
   }
 }
