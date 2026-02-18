@@ -3,7 +3,7 @@ pre-commit:
   commands:
     biome-check:
       glob: "*.{js,ts,cjs,mjs,d.cts,d.mts,json,jsonc}"
-      run: pnpm biome check --write {staged_files} && git add {staged_files}
+      run: pnpm biome check --write --config-path biome.commit.json {staged_files} && git add {staged_files}
     dep-cruise:
       run: pnpm dep:check
 
