@@ -9,7 +9,11 @@ export interface OauthStatePayload {
 }
 
 export class OauthStateService {
-  constructor(readonly secret: string) {}
+  constructor(private readonly secret: string) {
+    if (!secret) {
+      throw new Error("OauthStateService: Secret is required for signing.");
+    }
+  }
 
   private sign(payload: string): string {
     return createHmac("sha256", this.secret)
@@ -17,13 +21,17 @@ export class OauthStateService {
       .digest("base64url");
   }
 
-  generateState(tenantId: string, redirectTo?: string): string {
-    const payLoad: OauthStatePayload = {
+  public generateState(tenantId: string, redirectTo?: string): string {
+    const payload: OauthStatePayload = {
       tid: tenantId,
       nonce: randomUUID(),
       rd: redirectTo,
     };
-    const singed = this.sign(JSON.stringify(payLoad));
-    return `${singed}.${this.secret}`;
+
+    const encodedPayload = base64url.encode(JSON.stringify(payload));
+
+    const signature = this.sign(encodedPayload);
+
+    return `${encodedPayload}.${signature}`;
   }
 }
