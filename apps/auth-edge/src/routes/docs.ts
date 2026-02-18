@@ -16,10 +16,7 @@ docs.get('/doc', (c) => {
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>Axiom Auth API Documentation</title>
-        <link
-          rel="stylesheet"
-          href="https://unpkg.com/swagger-ui-dist@5.11.0/swagger-ui.css"
-        />
+        <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5.11.0/swagger-ui.css" />
         <style>
           body {
             margin: 0;
@@ -36,13 +33,10 @@ docs.get('/doc', (c) => {
         <script>
           window.onload = () => {
             window.ui = SwaggerUIBundle({
-              url: "/v1/openapi.json",
-              dom_id: "#swagger-ui",
-              presets: [
-                SwaggerUIBundle.presets.apis,
-                SwaggerUIBundle.SwaggerUIStandalonePreset,
-              ],
-              layout: "BaseLayout",
+              url: '/v1/openapi.json',
+              dom_id: '#swagger-ui',
+              presets: [SwaggerUIBundle.presets.apis, SwaggerUIBundle.SwaggerUIStandalonePreset],
+              layout: 'BaseLayout',
             });
           };
         </script>

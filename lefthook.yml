@@ -2,8 +2,11 @@ pre-push:
   parallel: true
   commands:
     biome-check:
-      glob: "*.{js,ts,cjs,mjs,d.cts,d.mts,json,jsonc}"
-      run: pnpm biome check --config-path biome.commit.json {all_files}
+      glob: '*.{js,ts,cjs,mjs,d.cts,d.mts,json,jsonc}'
+      run: pnpm biome check {all_files}
+    prettier-check:
+      glob: '*.{js,ts,cjs,mjs,d.cts,d.mts,json,jsonc,md,yml,yaml}'
+      run: pnpm prettier --check {all_files}
     dep-cruise:
       run: pnpm dep:check
     typecheck:

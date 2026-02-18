@@ -1,10 +1,10 @@
-export interface OAuthUser {
+export interface OauthUser {
   id: string;
   email: string;
 }
 
-export interface OAuthProvider {
+export interface OauthProvider {
   getAuthUrl(state: string): string;
   exchangeCode(code: string): Promise<string>;
-  getUserProfile(accessToken: string): Promise<OAuthUser>;
+  getUserProfile(accessToken: string): Promise<OauthUser>;
 }

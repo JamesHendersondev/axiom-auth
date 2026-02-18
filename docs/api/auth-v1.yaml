@@ -25,19 +25,19 @@ components:
         id:
           type: string
           format: uuid
-          example: "user_01HGP..."
+          example: 'user_01HGP...'
         email:
           type: string
           format: email
-          example: "alex@example.com"
+          example: 'alex@example.com'
         name:
           type: string
           nullable: true
-          example: "Alex Chen"
+          example: 'Alex Chen'
         role:
           type: string
           enum: [member, admin, owner]
-          example: "member"
+          example: 'member'
 
     AuthResponse:
       type: object
@@ -47,20 +47,20 @@ components:
         accessToken:
           type: string
           description: Short-lived PASETO v4 token
-          example: "v4.public.eyJ..."
+          example: 'v4.public.eyJ...'
 
     Error:
       type: object
       properties:
         error:
           type: string
-          example: "ApiError"
+          example: 'ApiError'
         message:
           type: string
-          example: "Invalid credentials"
+          example: 'Invalid credentials'
         traceId:
           type: string
-          example: "req_abc123"
+          example: 'req_abc123'
 
 paths:
   /register:

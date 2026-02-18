@@ -55,4 +55,5 @@ pnpm test
 ```
 
 ---
-*Quality is a constraint, not a feature.*
+
+_Quality is a constraint, not a feature._
