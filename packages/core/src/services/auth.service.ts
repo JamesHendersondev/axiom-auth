@@ -1,17 +1,18 @@
-import { MfaStatus, TokenScope } from '@axiom/config';
+import { MfaStatus, TokenScope } from "@axiom/config";
 import {
   mfaFactors,
   type sessions,
   type TenantScope,
   type UnitOfWork,
   users,
-} from '@axiom/database';
-import { ApiError, generateFingerprint } from '@axiom/utils';
-import { and, eq } from 'drizzle-orm';
-import type { TokenService } from '@/crypto/token.service';
-import type { MfaService } from '../security/mfa.service';
-import type { PasswordService } from '../security/password.service';
-import type { SessionService } from './session.service';
+} from "@axiom/database";
+import { ApiError, generateFingerprint } from "@axiom/utils";
+import { and, eq } from "drizzle-orm";
+import postgres from "postgres";
+import type { TokenService } from "@/crypto/token.service";
+import type { MfaService } from "../security/mfa.service";
+import type { PasswordService } from "../security/password.service";
+import type { SessionService } from "./session.service";
 
 interface RegisterSchema {
   email: string;
@@ -29,7 +30,7 @@ interface LoginInput {
 }
 
 export type SuccessfulLoginResult = {
-  status: 'SUCCESS';
+  status: "SUCCESS";
   user: typeof users.$inferSelect;
   accessToken: string;
   refreshToken: string;
@@ -39,11 +40,11 @@ export type SuccessfulLoginResult = {
 export type LoginResult =
   | SuccessfulLoginResult
   | {
-      status: 'MFA_REQUIRED';
+      status: "MFA_REQUIRED";
       mfaToken: string;
     };
 
-const EMAIL_PROVIDER = 'email';
+const EMAIL_PROVIDER = "email";
 
 export class AuthService {
   constructor(
@@ -53,48 +54,67 @@ export class AuthService {
     private readonly sessionService: SessionService,
     private readonly mfaService: MfaService,
   ) {}
-
   async register(data: RegisterSchema): Promise<typeof users.$inferSelect> {
     const email = data.email.toLowerCase().trim();
 
-    return await this.unitOfWork.execute(async (scope) => {
-      const existingUser = await scope.users.findByEmail(email);
-      if (existingUser) throw new ApiError('AUTH.USER_ALREADY_EXISTS');
+    try {
+      return await this.unitOfWork.execute(async (scope) => {
+        const existingUser = await scope.users.findByEmail(email);
+        if (existingUser) throw new ApiError("AUTH.USER_ALREADY_EXISTS");
 
-      const passwordHash = await this.passwordService.hash(data.password);
-      const [user] = await scope.users.create({ email, name: data.name });
+        const passwordHash = await this.passwordService.hash(data.password);
+        const [user] = await scope.users.create({ email, name: data.name });
 
-      await scope.users.createIdentity(user.id, EMAIL_PROVIDER, email, {
-        passwordHash,
+        await scope.users.createIdentity(user.id, EMAIL_PROVIDER, email, {
+          passwordHash,
+        });
+
+        scope.queueEvent("USER.REGISTERED", {
+          userId: user.id,
+          email: user.email,
+          tenantId: data.tenantId,
+        });
+
+        return user;
       });
-
-      scope.queueEvent('USER.REGISTERED', {
-        userId: user.id,
-        email: user.email,
-        tenantId: data.tenantId,
-      });
-
-      return user;
-    });
+    } catch (err) {
+      if (err instanceof postgres.PostgresError && err.code === "23505") {
+        throw new ApiError("AUTH.USER_ALREADY_EXISTS");
+      }
+      throw err;
+    }
   }
 
   async login(data: LoginInput): Promise<LoginResult> {
     const email = data.email.toLowerCase().trim();
     return this.unitOfWork.execute(async (scope) => {
       const user = await scope.users.findByEmail(email);
-      const identityRecord = user?.identities.find((id) => id.provider === EMAIL_PROVIDER);
-      const hashToVerify = identityRecord?.passwordHash || this.passwordService.dummyHash;
-      const isValid = await this.passwordService.verify(hashToVerify, data.password);
+      const identityRecord = user?.identities.find(
+        (id) => id.provider === EMAIL_PROVIDER,
+      );
+      const hashToVerify =
+        identityRecord?.passwordHash || this.passwordService.dummyHash;
+      const isValid = await this.passwordService.verify(
+        hashToVerify,
+        data.password,
+      );
 
-      if (!user || !identityRecord || !isValid) throw new ApiError('AUTH.INVALID_CREDENTIALS');
+      if (!user || !identityRecord || !isValid)
+        throw new ApiError("AUTH.INVALID_CREDENTIALS");
 
       const activeFactor = await scope.db.query.mfaFactors.findFirst({
-        where: and(eq(mfaFactors.userId, user.id), eq(mfaFactors.status, MfaStatus.ACTIVE)),
+        where: and(
+          eq(mfaFactors.userId, user.id),
+          eq(mfaFactors.status, MfaStatus.ACTIVE),
+        ),
       });
 
       if (activeFactor) {
-        const mfaToken = await this.tokenService.signMfaPendingToken(user.id, user.tenantId);
-        return { status: 'MFA_REQUIRED', mfaToken };
+        const mfaToken = await this.tokenService.signMfaPendingToken(
+          user.id,
+          user.tenantId,
+        );
+        return { status: "MFA_REQUIRED", mfaToken };
       }
 
       await scope.users.updateIdentitySignIn(identityRecord.id);
@@ -111,7 +131,7 @@ export class AuthService {
     const payload = await this.tokenService.verifyToken(mfaToken);
 
     if (payload.scope !== TokenScope.MFA_PENDING) {
-      throw new ApiError('AUTH.INVALID_SESSION');
+      throw new ApiError("AUTH.INVALID_SESSION");
     }
 
     const userId = payload.sub;
@@ -122,16 +142,20 @@ export class AuthService {
       });
 
       if (!user) {
-        throw new ApiError('AUTH.INVALID_SESSION');
+        throw new ApiError("AUTH.INVALID_SESSION");
       }
 
       const isValid = await this.validateMfaChallenge(userId, code, scope);
 
       if (!isValid) {
-        throw new ApiError('MFA.VERIFICATION_FAILED');
+        throw new ApiError("MFA.VERIFICATION_FAILED");
       }
 
-      return this.finalizeAuthentication(user, ip, userAgent) as Promise<SuccessfulLoginResult>;
+      return this.finalizeAuthentication(
+        user,
+        ip,
+        userAgent,
+      ) as Promise<SuccessfulLoginResult>;
     });
   }
 
@@ -141,7 +165,10 @@ export class AuthService {
     scope: TenantScope,
   ): Promise<boolean> {
     const activeFactor = await scope.db.query.mfaFactors.findFirst({
-      where: and(eq(mfaFactors.userId, userId), eq(mfaFactors.status, MfaStatus.ACTIVE)),
+      where: and(
+        eq(mfaFactors.userId, userId),
+        eq(mfaFactors.status, MfaStatus.ACTIVE),
+      ),
     });
 
     if (activeFactor) {
@@ -152,7 +179,10 @@ export class AuthService {
     const unusedCodes = await scope.backupCodes.findUnused(userId);
 
     for (const backupCode of unusedCodes) {
-      const isMatch = await this.passwordService.verify(backupCode.codeHash, code);
+      const isMatch = await this.passwordService.verify(
+        backupCode.codeHash,
+        code,
+      );
       if (isMatch) {
         await scope.backupCodes.markUsed(backupCode.id);
         return true;
@@ -179,7 +209,7 @@ export class AuthService {
       role: user.role,
     });
     return {
-      status: 'SUCCESS',
+      status: "SUCCESS",
       user,
       accessToken,
       refreshToken: session.refreshToken,
@@ -189,12 +219,12 @@ export class AuthService {
 
   async refreshSession(refreshToken: string, ip: string, userAgent: string) {
     const session = await this.sessionService.validateSession(refreshToken);
-    if (!session || !session.user) throw new ApiError('AUTH.INVALID_SESSION');
+    if (!session || !session.user) throw new ApiError("AUTH.INVALID_SESSION");
 
     const currentFingerprint = generateFingerprint(ip, userAgent);
     if (session.deviceFingerprint !== currentFingerprint) {
       await this.sessionService.revokeSession(session.id);
-      throw new ApiError('AUTH.SESSION_HIJACKED');
+      throw new ApiError("AUTH.SESSION_HIJACKED");
     }
 
     await this.sessionService.revokeSession(session.id);
