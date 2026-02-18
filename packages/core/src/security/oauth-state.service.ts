@@ -34,4 +34,49 @@ export class OauthStateService {
 
     return `${encodedPayload}.${signature}`;
   }
+
+  public validateState(
+    receivedState: string,
+    cookieState: string,
+  ): OauthStatePayload {
+    if (!receivedState || !cookieState || receivedState !== cookieState) {
+      throw new ApiError(
+        "SYSTEM.INVALID_REQUEST_BODY",
+        "CSRF detected: State mismatch.",
+      );
+    }
+
+    const parts = receivedState.split(".");
+    if (parts.length !== 2) {
+      throw new ApiError("AUTH.INVALID_SESSION", "Malformed OAuth state.");
+    }
+
+    const [encodedPayload, signature] = parts;
+
+    const expectedSignature = this.sign(encodedPayload);
+
+    const isValid = timingSafeEqual(
+      Buffer.from(signature, "utf8"),
+      Buffer.from(expectedSignature, "utf8"),
+    );
+
+    if (!isValid) {
+      throw new ApiError(
+        "AUTH.INVALID_SESSION",
+        "OAuth state signature verification failed.",
+      );
+    }
+
+    try {
+      const decoded = new TextDecoder().decode(
+        base64url.decode(encodedPayload),
+      );
+      return JSON.parse(decoded) as OauthStatePayload;
+    } catch (error) {
+      throw new ApiError(
+        "AUTH.INVALID_SESSION",
+        "Failed to parse OAuth state payload.",
+      );
+    }
+  }
 }
