@@ -204,6 +204,7 @@ export const usersRelations = relations(users, ({ one, many }) => ({
   mfaFactors: many(mfaFactors),
   backupCodes: many(backupCodes),
 }));
+
 export const identitiesRelations = relations(identities, ({ one }) => ({
   user: one(users, {
     fields: [identities.userId],

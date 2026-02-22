@@ -63,7 +63,7 @@ export class AuthService {
         if (existingUser) throw new ApiError('AUTH.USER_ALREADY_EXISTS');
 
         const passwordHash = await this.passwordService.hash(data.password);
-        const [user] = await scope.users.create({ email, name: data.name });
+        const user = await scope.users.create({ email, name: data.name });
 
         await scope.users.createIdentity(user.id, EMAIL_PROVIDER, email, {
           passwordHash,
@@ -107,6 +107,37 @@ export class AuthService {
       await scope.users.updateIdentitySignIn(identityRecord.id);
       return this.finalizeAuthentication(user, data.ip, data.userAgent);
     });
+  }
+
+  async loginWithSocial(
+    provider: string,
+    providerId: string,
+    email: string,
+    ip: string,
+    userAgent: string,
+  ) {
+    const user = await this.unitOfWork.execute(async (scope) => {
+      const user = await scope.users.findByEmail(email);
+
+      if (user) {
+        const identityRecord = user.identities.find(
+          (identity) => identity.provider === provider && identity.providerId === providerId,
+        );
+
+        if (identityRecord) {
+          await scope.users.updateIdentitySignIn(identityRecord.id);
+        }
+
+        await scope.users.createIdentity(user.id, provider, providerId, {});
+        return user;
+      }
+
+      const newUser = await scope.users.create({ email });
+      await scope.users.createIdentity(newUser.id, provider, providerId, {});
+      return newUser;
+    });
+
+    this.finalizeAuthentication(user, ip, userAgent);
   }
 
   async verifyMfaLogin(

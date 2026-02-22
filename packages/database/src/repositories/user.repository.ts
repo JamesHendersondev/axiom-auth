@@ -36,7 +36,8 @@ export class UserRepository {
         email: data.email.toLowerCase().trim(),
         tenantId: this.tenantId,
       })
-      .returning();
+      .returning()
+      .then((rows) => rows[0]);
   }
 
   async createIdentity(
@@ -56,7 +57,8 @@ export class UserRepository {
         provider,
         providerId: providerId.toLowerCase().trim(),
       })
-      .returning();
+      .returning()
+      .then((rows) => rows[0]);
   }
 
   async updateIdentitySignIn(identityId: string) {
