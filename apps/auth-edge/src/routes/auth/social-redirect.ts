@@ -36,3 +36,5 @@ socialRedirect.get('/:provider', async (c: Context<HonoContext>) => {
 
   return c.redirect(strategy.getAuthUrl(state));
 });
+
+export default socialRedirect;

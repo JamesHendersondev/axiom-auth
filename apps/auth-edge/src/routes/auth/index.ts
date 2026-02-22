@@ -6,6 +6,8 @@ import logOut from '@/routes/auth/logout';
 import mfaVerifyRoute from '@/routes/auth/mfa-verify';
 import refreshRoute from '@/routes/auth/refresh';
 import registerRoute from '@/routes/auth/register';
+import socialCallback from '@/routes/auth/social-callback';
+import socialRedirect from '@/routes/auth/social-redirect';
 import { AuthHeadersSchema } from '@/schemas/auth';
 import type { HonoContext } from '@/types';
 
@@ -17,5 +19,7 @@ authRouter.route('/register', registerRoute);
 authRouter.route('/refresh', refreshRoute);
 authRouter.route('/logout', logOut);
 authRouter.route('/mfa/verify', mfaVerifyRoute);
+authRouter.route('/social', socialRedirect);
+authRouter.route('/callback', socialCallback);
 
 export default authRouter;
