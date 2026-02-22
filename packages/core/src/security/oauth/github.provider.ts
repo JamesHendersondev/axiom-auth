@@ -55,4 +55,56 @@ export class GitHubOAuthProvider implements OauthProvider {
       throw new ApiError('SYSTEM.INTERNAL_ERROR', err);
     }
   }
+
+  async getUserProfile(accessToken: string): Promise<OauthUser> {
+    try {
+      const userResponse = await fetch('https://api.github.com/user', {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          'User-Agent': 'Axiom-Auth-Edge',
+          Accept: 'application/json',
+        },
+      });
+
+      if (!userResponse.ok) {
+        throw new ApiError('SYSTEM.INTERNAL_ERROR', 'GitHub Profile Fetch Failed');
+      }
+
+      const userData = (await userResponse.json()) as { id: number; email: string | null };
+      let email = userData.email;
+
+      if (!email) {
+        const emailResponse = await fetch('https://api.github.com/user/emails', {
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+            'User-Agent': 'Axiom-Auth-Edge',
+            Accept: 'application/json',
+          },
+        });
+
+        if (emailResponse.ok) {
+          const emails = (await emailResponse.json()) as Array<{
+            email: string;
+            primary: boolean;
+            verified: boolean;
+          }>;
+
+          const primaryEmail = emails.find((e) => e.primary && e.verified) || emails[0];
+          email = primaryEmail?.email || null;
+        }
+      }
+
+      if (!email) {
+        throw new ApiError('AUTH.INVALID_CREDENTIALS', 'GitHub account must have a verified email');
+      }
+
+      return {
+        id: userData.id.toString(),
+        email: email.toLowerCase(),
+      };
+    } catch (err) {
+      if (err instanceof ApiError) throw err;
+      throw new ApiError('SYSTEM.INTERNAL_ERROR', err);
+    }
+  }
 }
