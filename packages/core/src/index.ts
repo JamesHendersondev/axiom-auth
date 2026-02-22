@@ -10,6 +10,8 @@ export * from './infrastructure/redis/services/rate-limit.service';
 export * from './infrastructure/redis/services/redis.service';
 export * from './infrastructure/redis/utils/keys';
 export * from './security/mfa.service';
+export * from './security/oauth/provider.factory';
+export * from './security/oauth-state.service';
 export * from './security/password.service';
 export * from './services/auth.service';
 export * from './services/outbox-sweeper.service';

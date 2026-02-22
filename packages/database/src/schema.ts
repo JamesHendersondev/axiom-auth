@@ -20,6 +20,7 @@ export const outboxStatusEnum = pg.pgEnum('outbox_status', [
   OutboxStatus.PENDING,
   OutboxStatus.PROCESSED,
 ]);
+
 // -----------------------------------------------------------------------------
 // Tenants (The Container)
 // -----------------------------------------------------------------------------
@@ -30,6 +31,26 @@ export const tenants = pg.pgTable('tenants', {
   createdAt: pg.timestamp('created_at').defaultNow().notNull(),
   updatedAt: pg.timestamp('updated_at').defaultNow().notNull(),
 });
+// -----------------------------------------------------------------------------
+// tenant Oauth Configs
+// -----------------------------------------------------------------------------
+export const tenantOauthConfigs = pg.pgTable(
+  'tenant_oauth_configs',
+  {
+    id: pg.uuid('id').defaultRandom().primaryKey(),
+    tenantId: pg
+      .uuid('tenant_id')
+      .notNull()
+      .references(() => tenants.id, { onDelete: 'cascade' }),
+    provider: pg.varchar('provider', { length: 50 }).notNull(),
+    clientId: pg.text('client_id').notNull(),
+    clientSecret: pg.text('client_secret').notNull(),
+    isEnabled: pg.boolean('is_enabled').default(true).notNull(),
+    createdAt: pg.timestamp('created_at').defaultNow().notNull(),
+    updatedAt: pg.timestamp('updated_at').defaultNow().notNull(),
+  },
+  (table) => [pg.uniqueIndex('tenant_provider_idx').on(table.tenantId, table.provider)],
+);
 
 // -----------------------------------------------------------------------------
 // Users (The Entity)
@@ -216,4 +237,16 @@ export const backupCodesRelations = relations(backupCodes, ({ one }) => ({
     fields: [backupCodes.userId],
     references: [users.id],
   }),
+}));
+
+export const tenantOauthConfigsRelations = relations(tenantOauthConfigs, ({ one }) => ({
+  tenant: one(tenants, {
+    fields: [tenantOauthConfigs.tenantId],
+    references: [tenants.id],
+  }),
+}));
+
+export const tenantsRelations = relations(tenants, ({ many }) => ({
+  users: many(users),
+  oauthConfigs: many(tenantOauthConfigs), // Add this line
 }));
