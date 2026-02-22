@@ -70,6 +70,8 @@ export const SESSION_CONFIG = {
 
 export const AUTH_CONFIG = {
   COOKIE_NAME: '__Host-refresh_token',
+  OAUTH_STATE_COOKIE: 'ax_oauth_state',
+  OAUTH_CALLBACK_PATH: '/v1/auth/callback',
   SESSION_EXPIRY_SECONDS: 30 * 24 * 60 * 60,
 };
 
