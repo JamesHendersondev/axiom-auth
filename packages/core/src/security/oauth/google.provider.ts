@@ -2,10 +2,12 @@ import type { OauthProviderType } from './provider.interface';
 
 export class OauthProvider implements OauthProviderType {
   private clientId: string;
+  private clientSecret: string;
   private redirectUri: string;
 
   constructor(clientId: string, clientSecret: string, redirectUri: string) {
     this.clientId = clientId;
+    this.clientSecret = clientSecret;
     this.redirectUri = redirectUri;
   }
 
@@ -20,5 +22,26 @@ export class OauthProvider implements OauthProviderType {
     });
 
     return `${baseUrl}?${params.toString()}`;
+  }
+
+  async exchangeCode(code: string): Promise<string> {
+    const response = await fetch('https://oauth2.googleapis.com/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        code,
+        client_id: this.clientId,
+        client_secret: this.clientSecret,
+        redirect_uri: this.redirectUri,
+        grant_type: 'authorization_code',
+      }),
+    });
+
+    if (!response.ok) {
+      throw new Error(`Token exchange failed: ${response.statusText}`);
+    }
+
+    const data = await response.json();
+    return data.access_token;
   }
 }
