@@ -249,5 +249,5 @@ export const tenantOauthConfigsRelations = relations(tenantOauthConfigs, ({ one 
 
 export const tenantsRelations = relations(tenants, ({ many }) => ({
   users: many(users),
-  oauthConfigs: many(tenantOauthConfigs), // Add this line
+  oauthConfigs: many(tenantOauthConfigs),
 }));

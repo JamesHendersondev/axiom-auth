@@ -39,4 +39,11 @@ export class CookieService {
   getOauthStateCookie(c: Context) {
     return getCookie(c, AUTH_CONFIG.OAUTH_STATE_COOKIE);
   }
+
+  clearOauthStateCookie(c: Context) {
+    deleteCookie(c, AUTH_CONFIG.OAUTH_STATE_COOKIE, {
+      path: '/',
+      secure: true,
+    });
+  }
 }

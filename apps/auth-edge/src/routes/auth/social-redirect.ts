@@ -12,8 +12,9 @@ socialRedirect.get('/:provider', async (c: Context<HonoContext>) => {
   const tenantId = getValidHeaders<AuthHeadersType>(c)['x-tenant-id'];
   const provider = c.req.param('provider');
   const redirectToParams = c.req.param('redirect_to');
+  const services = c.get('services');
 
-  const config = await c.get('services').uof.execute(async (scope) => {
+  const config = await services.uof.execute(async (scope) => {
     return scope.tenants.getOauthConfig(tenantId, provider);
   });
 
@@ -21,9 +22,9 @@ socialRedirect.get('/:provider', async (c: Context<HonoContext>) => {
     throw new ApiError('AUTH.INVALID_CREDENTIALS');
   }
 
-  const state = c.get('services').oauthStateService.generateState(tenantId, redirectToParams);
+  const state = services.oauthStateService.generateState(tenantId, redirectToParams);
 
-  c.get('services').cookieService.setOauthStateCookie(c, state);
+  services.cookieService.setOauthStateCookie(c, state);
 
   const callback = `${new URL(c.req.url).origin}/v1/auth/callback/google`;
 

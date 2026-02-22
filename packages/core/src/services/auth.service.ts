@@ -110,34 +110,48 @@ export class AuthService {
   }
 
   async loginWithSocial(
+    tenantId: string,
     provider: string,
     providerId: string,
     email: string,
     ip: string,
     userAgent: string,
-  ) {
-    const user = await this.unitOfWork.execute(async (scope) => {
-      const user = await scope.users.findByEmail(email);
+  ): Promise<LoginResult> {
+    const normalizedEmail = email.toLowerCase().trim();
 
-      if (user) {
-        const identityRecord = user.identities.find(
-          (identity) => identity.provider === provider && identity.providerId === providerId,
+    const user = await this.unitOfWork.execute(async (scope) => {
+      const existingUser = await scope.users.findByEmail(normalizedEmail);
+
+      if (existingUser) {
+        const identityRecord = existingUser.identities.find(
+          (id) => id.provider === provider && id.providerId === providerId,
         );
 
         if (identityRecord) {
           await scope.users.updateIdentitySignIn(identityRecord.id);
+        } else {
+          await scope.users.createIdentity(existingUser.id, provider, providerId, {});
         }
-
-        await scope.users.createIdentity(user.id, provider, providerId, {});
-        return user;
+        return existingUser;
       }
 
-      const newUser = await scope.users.create({ email });
+      const newUser = await scope.users.create({
+        email: normalizedEmail,
+      });
+
       await scope.users.createIdentity(newUser.id, provider, providerId, {});
+
+      scope.queueEvent('USER.REGISTERED', {
+        userId: newUser.id,
+        email: newUser.email,
+        tenantId,
+        provider,
+      });
+
       return newUser;
     });
 
-    this.finalizeAuthentication(user, ip, userAgent);
+    return this.finalizeAuthentication(user, ip, userAgent);
   }
 
   async verifyMfaLogin(
