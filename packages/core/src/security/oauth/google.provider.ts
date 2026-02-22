@@ -59,4 +59,40 @@ export class GoogleOAuthProvider implements OauthProvider {
       throw new ApiError('SYSTEM.INTERNAL_ERROR', err);
     }
   }
+  async getUserProfile(accessToken: string): Promise<OauthUser> {
+    try {
+      const response = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+
+      if (!response.ok) {
+        throw new ApiError(
+          'SYSTEM.INTERNAL_ERROR',
+          `Google Profile Fetch Failed: ${response.statusText}`,
+        );
+      }
+
+      const data = (await response.json()) as {
+        sub: string;
+        email: string;
+        email_verified?: boolean;
+      };
+
+      if (data.email_verified === false) {
+        throw new ApiError('AUTH.INVALID_CREDENTIALS', 'Google email is not verified');
+      }
+
+      if (!data.sub || !data.email) {
+        throw new ApiError('SYSTEM.INTERNAL_ERROR', 'Google returned an incomplete profile');
+      }
+
+      return {
+        id: data.sub,
+        email: data.email,
+      };
+    } catch (err) {
+      if (err instanceof ApiError) throw err;
+      throw new ApiError('SYSTEM.INTERNAL_ERROR', err);
+    }
+  }
 }
