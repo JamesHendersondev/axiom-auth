@@ -76,3 +76,19 @@ export const AUTH_CONFIG = {
 export const MFA_CONFIG = {
   ISSUER: 'Axiom',
 };
+
+export const OAUTH_CONFIG = {
+  GOOGLE: {
+    AUTH_URL: 'https://accounts.google.com/o/oauth2/v2/auth',
+    TOKEN_URL: 'https://oauth2.googleapis.com/token',
+    USER_INFO_URL: 'https://www.googleapis.com/oauth2/v3/userinfo',
+    SCOPES: ['openid', 'email', 'profile'],
+  },
+  GITHUB: {
+    AUTH_URL: 'https://github.com/login/oauth/authorize',
+    TOKEN_URL: 'https://github.com/login/oauth/access_token',
+    USER_URL: 'https://api.github.com/user',
+    EMAILS_URL: 'https://api.github.com/user/emails',
+    SCOPES: ['read:user', 'user:email'],
+  },
+} as const;

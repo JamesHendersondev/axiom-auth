@@ -1,4 +1,6 @@
 /** biome-ignore-all lint/style/useNamingConvention: required By GitHub. */
+
+import { OAUTH_CONFIG } from '@axiom/config';
 import { ApiError } from '@axiom/utils';
 import type { OauthProvider, OauthUser } from './provider.interface';
 
@@ -10,21 +12,20 @@ export class GitHubOAuthProvider implements OauthProvider {
   ) {}
 
   getAuthUrl(state: string): string {
-    const baseUrl = 'https://github.com/login/oauth/authorize';
     const params = new URLSearchParams({
       client_id: this.clientId,
       redirect_uri: this.redirectUri,
       state,
-      scope: 'read:user user:email',
+      scope: OAUTH_CONFIG.GITHUB.SCOPES.join(' '),
       allow_signup: 'true',
     });
 
-    return `${baseUrl}?${params.toString()}`;
+    return `${OAUTH_CONFIG.GITHUB.AUTH_URL}?${params.toString()}`;
   }
 
   async exchangeCode(code: string): Promise<string> {
     try {
-      const response = await fetch('https://github.com/login/oauth/access_token', {
+      const response = await fetch(OAUTH_CONFIG.GITHUB.TOKEN_URL, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -58,7 +59,7 @@ export class GitHubOAuthProvider implements OauthProvider {
 
   async getUserProfile(accessToken: string): Promise<OauthUser> {
     try {
-      const userResponse = await fetch('https://api.github.com/user', {
+      const userResponse = await fetch(OAUTH_CONFIG.GITHUB.USER_URL, {
         headers: {
           Authorization: `Bearer ${accessToken}`,
           'User-Agent': 'Axiom-Auth-Edge',
@@ -74,7 +75,7 @@ export class GitHubOAuthProvider implements OauthProvider {
       let email = userData.email;
 
       if (!email) {
-        const emailResponse = await fetch('https://api.github.com/user/emails', {
+        const emailResponse = await fetch(OAUTH_CONFIG.GITHUB.EMAILS_URL, {
           headers: {
             Authorization: `Bearer ${accessToken}`,
             'User-Agent': 'Axiom-Auth-Edge',

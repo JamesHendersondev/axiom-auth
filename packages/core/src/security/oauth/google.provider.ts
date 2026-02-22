@@ -1,4 +1,5 @@
 /** biome-ignore-all lint/style/useNamingConvention: required By Google. */
+import { OAUTH_CONFIG } from '@axiom/config';
 import { ApiError } from '@axiom/utils';
 import type { OauthProvider, OauthUser } from './provider.interface';
 
@@ -10,23 +11,22 @@ export class GoogleOAuthProvider implements OauthProvider {
   ) {}
 
   getAuthUrl(state: string): string {
-    const baseUrl = 'https://accounts.google.com/o/oauth2/v2/auth';
     const params = new URLSearchParams({
       client_id: this.clientId,
       redirect_uri: this.redirectUri,
       response_type: 'code',
-      scope: 'openid email profile',
+      scope: OAUTH_CONFIG.GOOGLE.SCOPES.join(' '),
       state,
       prompt: 'select_account',
       access_type: 'online',
     });
 
-    return `${baseUrl}?${params.toString()}`;
+    return `${OAUTH_CONFIG.GOOGLE.AUTH_URL}?${params.toString()}`;
   }
 
   async exchangeCode(code: string): Promise<string> {
     try {
-      const response = await fetch('https://oauth2.googleapis.com/token', {
+      const response = await fetch(OAUTH_CONFIG.GOOGLE.TOKEN_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: new URLSearchParams({
@@ -61,7 +61,7 @@ export class GoogleOAuthProvider implements OauthProvider {
   }
   async getUserProfile(accessToken: string): Promise<OauthUser> {
     try {
-      const response = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+      const response = await fetch(OAUTH_CONFIG.GOOGLE.USER_INFO_URL, {
         headers: { Authorization: `Bearer ${accessToken}` },
       });
 
