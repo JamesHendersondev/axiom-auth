@@ -181,5 +181,83 @@ export const openApiSpec = {
         responses: { '200': { description: 'Logged out' } },
       },
     },
+    '/auth/social/{provider}': {
+      get: {
+        summary: 'Initiate Social Login',
+        parameters: [
+          {
+            in: 'header',
+            name: 'X-Tenant-Id',
+            required: true,
+            schema: { type: 'string', format: 'uuid' },
+          },
+          {
+            in: 'header',
+            name: 'provider',
+            required: true,
+            schema: { type: 'string', enum: ['google', 'github'] },
+          },
+          {
+            in: 'query',
+            name: 'redirect_to',
+            required: false,
+            schema: {
+              type: 'string',
+            },
+          },
+        ],
+        responses: {
+          302: {
+            description: "Redirect to the OAuth provider's authorization page",
+            headers: {
+              Location: {
+                description: 'URL of the OAuth provider login page',
+                schema: {
+                  type: 'string',
+                  format: 'uri',
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    '/auth/callback/{provider}': {
+      get: {
+        summary: 'OAuth Provider Callback',
+        parameters: [
+          {
+            in: 'path',
+            name: 'provider',
+            required: true,
+            schema: { type: 'string', enum: ['google', 'github'] },
+          },
+          {
+            in: 'query',
+            name: 'code',
+            required: true,
+            schema: { type: 'string' },
+          },
+          {
+            in: 'query',
+            name: 'state',
+            required: true,
+            schema: { type: 'string' },
+          },
+        ],
+        responses: {
+          302: {
+            description:
+              'Redirect back to the frontend or the redirect_to destination once the session is established',
+            headers: {
+              Location: {
+                description: 'URL to redirect the user after successful OAuth callback',
+                schema: { type: 'string', format: 'uri' },
+              },
+            },
+          },
+        },
+      },
+    },
   },
 };
