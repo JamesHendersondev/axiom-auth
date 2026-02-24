@@ -13,7 +13,7 @@
     "dep:check": "depcruise --config .dependency-cruiser.js apps packages",
     "knip": "knip",
     "test": "vitest run",
-    "typecheck": "turbo typecheck",
+    "typecheck": "turbo typecheck --continue",
     "test:watch": "vitest"
   },
   "keywords": [],

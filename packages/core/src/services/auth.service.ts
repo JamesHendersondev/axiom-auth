@@ -8,7 +8,7 @@ import {
 } from '@axiom/database';
 import { ApiError, generateFingerprint } from '@axiom/utils';
 import { and, eq } from 'drizzle-orm';
-import type { TokenService } from '@/crypto/token.service';
+import type { TokenService } from '../crypto/token.service';
 import type { MfaService } from '../security/mfa.service';
 import type { PasswordService } from '../security/password.service';
 import type { SessionService } from './session.service';

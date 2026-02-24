@@ -1,5 +1,6 @@
 /** biome-ignore-all lint/style/useNamingConvention: ENV */
 
+import { OutboxStatus } from '@axiom/config';
 import { RedisService, UpstashAdapter } from '@axiom/core';
 import * as schema from '@axiom/database';
 import { outbox } from '@axiom/database';
@@ -49,7 +50,7 @@ describe('Outbox Processor Middleware', () => {
     const [event] = await db
       .insert(outbox)
       .values({
-        status: 'PENDING',
+        status: OutboxStatus.PENDING,
         payload,
         tenantId,
         eventName,
@@ -93,7 +94,7 @@ describe('Outbox Processor Middleware', () => {
     const processedEvent = await db
       .select()
       .from(outbox)
-      .where(and(eq(outbox.id, event.id), eq(outbox.status, 'PROCESSED')))
+      .where(and(eq(outbox.id, event.id), eq(outbox.status, OutboxStatus.PROCESSED)))
       .limit(1);
 
     expect(processedEvent.length).toBe(1);
