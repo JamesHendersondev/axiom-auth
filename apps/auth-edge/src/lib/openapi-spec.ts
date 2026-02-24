@@ -293,7 +293,24 @@ export const openApiSpec = {
             schema: { type: 'string', format: 'uuid' },
           },
         ],
-        responses: { '200': { description: 'Logged out' } },
+        responses: {
+          '200': {
+            description: 'Logged out successfully',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: {
+                    success: { type: 'boolean', example: true },
+                    message: { type: 'string' },
+                    code: { type: 'string' },
+                    data: { type: 'object' },
+                  },
+                },
+              },
+            },
+          },
+        },
       },
     },
     '/auth/social/{provider}': {
@@ -307,7 +324,7 @@ export const openApiSpec = {
             schema: { type: 'string', format: 'uuid' },
           },
           {
-            in: 'header',
+            in: 'path',
             name: 'provider',
             required: true,
             schema: { type: 'string', enum: ['google', 'github'] },
@@ -316,23 +333,12 @@ export const openApiSpec = {
             in: 'query',
             name: 'redirect_to',
             required: false,
-            schema: {
-              type: 'string',
-            },
+            schema: { type: 'string' },
           },
         ],
         responses: {
-          302: {
-            description: "Redirect to the OAuth provider's authorization page",
-            headers: {
-              Location: {
-                description: 'URL of the OAuth provider login page',
-                schema: {
-                  type: 'string',
-                  format: 'uri',
-                },
-              },
-            },
+          '302': {
+            description: 'Redirect to OAuth provider',
           },
         },
       },
@@ -361,13 +367,98 @@ export const openApiSpec = {
           },
         ],
         responses: {
-          302: {
-            description:
-              'Redirect back to the frontend or the redirect_to destination once the session is established',
-            headers: {
-              Location: {
-                description: 'URL to redirect the user after successful OAuth callback',
-                schema: { type: 'string', format: 'uri' },
+          '302': {
+            description: 'Redirect to application',
+          },
+        },
+      },
+    },
+    '/mfa/setup': {
+      post: {
+        summary: 'Initiate MFA Setup',
+        security: [{ BearerAuth: [] }],
+        parameters: [
+          {
+            in: 'header',
+            name: 'X-Tenant-Id',
+            required: true,
+            schema: { type: 'string', format: 'uuid' },
+          },
+        ],
+        responses: {
+          '200': {
+            description: 'MFA setup initiated',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: {
+                    success: { type: 'boolean', example: true },
+                    message: { type: 'string' },
+                    code: { type: 'string' },
+                    data: {
+                      type: 'object',
+                      properties: {
+                        qrCode: { type: 'string' },
+                        secret: { type: 'string' },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    '/mfa/activate': {
+      post: {
+        summary: 'Activate MFA',
+        security: [{ BearerAuth: [] }],
+        parameters: [
+          {
+            in: 'header',
+            name: 'X-Tenant-Id',
+            required: true,
+            schema: { type: 'string', format: 'uuid' },
+          },
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['code'],
+                properties: {
+                  code: { type: 'string' },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '200': {
+            description: 'MFA activated',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: {
+                    success: { type: 'boolean', example: true },
+                    message: { type: 'string' },
+                    code: { type: 'string' },
+                    data: {
+                      type: 'object',
+                      properties: {
+                        backupCodes: {
+                          type: 'array',
+                          items: { type: 'string' },
+                        },
+                      },
+                    },
+                  },
+                },
               },
             },
           },
