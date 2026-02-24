@@ -1,4 +1,4 @@
-import { env } from '@axiom/utils';
+import { env } from '@axiom/utils/env';
 import { eq } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';

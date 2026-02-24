@@ -4,7 +4,7 @@ import { OutboxStatus } from '@axiom/config';
 import { RedisService, UpstashAdapter } from '@axiom/core';
 import * as schema from '@axiom/database';
 import { outbox } from '@axiom/database';
-import { env } from '@axiom/utils';
+import { env } from '@axiom/utils/env';
 import { Redis } from '@upstash/redis';
 import { and, eq } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/postgres-js';

@@ -1,4 +1,5 @@
-import { env, loadEnv } from '@axiom/utils';
+import { env } from '@axiom/utils/env';
+import { loadEnv } from '@axiom/utils/env-loader';
 import { defineConfig } from 'drizzle-kit';
 
 loadEnv();

@@ -1,4 +1,4 @@
-import { env } from '@axiom/utils';
+import { env } from '@axiom/utils/env';
 import Redis from 'ioredis';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { IoRedisAdapter } from '../adapters/ioredis.adapter';

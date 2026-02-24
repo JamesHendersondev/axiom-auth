@@ -35,7 +35,9 @@ export const loadEnv = (options: EnvLoaderOptions = {}): dotenv.DotenvConfigOutp
 
   if (!fs.existsSync(envFilePath)) {
     if (env === 'test') {
-      process.env.NODE_ENV ??= env;
+      if (!process.env.NODE_ENV) {
+        process.env.NODE_ENV = env;
+      }
       return { parsed: {} };
     }
 
@@ -43,7 +45,9 @@ export const loadEnv = (options: EnvLoaderOptions = {}): dotenv.DotenvConfigOutp
       throw new Error(`Environment file not found: ${envFilePath}`);
     }
 
-    process.env.NODE_ENV ??= env;
+    if (!process.env.NODE_ENV) {
+      process.env.NODE_ENV = env;
+    }
     return { parsed: {} };
   }
 
@@ -59,7 +63,9 @@ export const loadEnv = (options: EnvLoaderOptions = {}): dotenv.DotenvConfigOutp
     throw new Error(`Failed to load ${envFileName}: ${result.error.message}`);
   }
 
-  process.env.NODE_ENV ??= env;
+  if (!process.env.NODE_ENV) {
+    process.env.NODE_ENV = env;
+  }
 
   return result;
 };
