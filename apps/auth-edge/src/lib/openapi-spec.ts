@@ -1,7 +1,7 @@
 /** biome-ignore-all lint/style/useNamingConvention: we have to use those. */
 
 export const openApiSpec = {
-  openapi: '3.2.0',
+  openapi: '3.0.3',
   info: {
     title: 'Axiom Auth API',
     version: '1.0.0',
