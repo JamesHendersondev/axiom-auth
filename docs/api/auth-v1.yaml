@@ -118,10 +118,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
 
-  /login:
+  /auth/login:
     post:
       summary: Authenticate a user
-      description: Verifies credentials and returns an Access Token.
       parameters:
         - in: header
           name: X-Tenant-Id
@@ -135,9 +134,7 @@ paths:
           application/json:
             schema:
               type: object
-              required:
-                - email
-                - password
+              required: [email, password]
               properties:
                 email:
                   type: string
@@ -146,16 +143,83 @@ paths:
                   type: string
       responses:
         '200':
-          description: Login successful
+          description: Login successful or MFA required
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/AuthResponse'
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                  code:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      mfaRequired:
+                        type: boolean
+                      user:
+                        $ref: '#/components/schemas/User'
+                      accessToken:
+                        type: string
+                      mfaToken:
+                        type: string
         '401':
-          description: Unauthorized (Invalid credentials)
+          description: Unauthorized
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Error'
-        '429':
-          description: Too Many Requests (Rate Limit Exceeded)
+                $ref: '#/components/schemas/ErrorResponse'
+/auth/mfa/verify:
+  post:
+    summary: Verify MFA token and code
+    parameters:
+      - in: header
+        name: X-Tenant-Id
+        required: true
+        schema:
+          type: string
+          format: uuid
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [mfaToken, code]
+            properties:
+              mfaToken:
+                type: string
+              code:
+                type: string
+    responses:
+      '200':
+        description: MFA verification successful
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                success:
+                  type: boolean
+                  example: true
+                message:
+                  type: string
+                code:
+                  type: string
+                data:
+                  type: object
+                  properties:
+                    user:
+                      $ref: '#/components/schemas/User'
+                    accessToken:
+                      type: string
+      '401':
+        description: Invalid MFA code or token
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ErrorResponse'
