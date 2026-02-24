@@ -125,6 +125,11 @@ export const MESSAGES = {
       message: 'Invalid request body',
       code: 'INVALID_REQUEST_BODY',
     },
+    FOREIGN_KEY_VIOLATION: {
+      status: 409,
+      message: 'Foreign key constraint violation',
+      code: 'FOREIGN_KEY_VIOLATION',
+    },
   },
   JWKS: {
     FETCH_SUCCESS: {
