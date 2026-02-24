@@ -9,7 +9,7 @@
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "format": "prettier --write .",
-    "format:check": "prettier --check .",
+    "format:check": "prettier --check \"**/*.{js,ts,md,json}\" --ignore-unknown",
     "dep:check": "depcruise --config .dependency-cruiser.js apps packages",
     "knip": "knip",
     "test": "vitest run",
