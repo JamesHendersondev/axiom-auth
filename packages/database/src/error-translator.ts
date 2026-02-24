@@ -2,7 +2,7 @@ import { PostgresError } from 'postgres';
 import { ApiError } from '@axiom/utils';
 import { DB_CONSTRAINT_MAP } from './error-map';
 
-export const handleDatabaseError = async (err: unknown) => {
+export const handleDatabaseError = (err: unknown) => {
   if (err instanceof PostgresError) {
     if (err.code === '23505') {
       if (err.constraint_name && DB_CONSTRAINT_MAP[err.constraint_name]) {
