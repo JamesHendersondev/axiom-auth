@@ -1,11 +1,17 @@
+/** biome-ignore-all lint/style/useNamingConvention: Postgresql Lib uses */
 import { ApiError } from '@axiom/utils';
-import { PostgresError } from 'postgres';
 import { DB_CONSTRAINT_MAP } from './error-map';
+
+const isPostgresError = (err: any): err is { code: string; constraint_name?: string } => {
+  return (
+    typeof err === 'object' && err !== null && typeof err.code === 'string' && 'severity' in err
+  );
+};
 
 export const handleDatabaseError = (err: unknown) => {
   const dbError = err instanceof Error && 'cause' in err ? err.cause : err;
 
-  if (dbError instanceof PostgresError) {
+  if (isPostgresError(dbError)) {
     if (dbError.code === '23505') {
       if (dbError.constraint_name && DB_CONSTRAINT_MAP[dbError.constraint_name]) {
         throw new ApiError(DB_CONSTRAINT_MAP[dbError.constraint_name]);
