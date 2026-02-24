@@ -25,6 +25,7 @@ The system utilizes a **Data Plane / Control Plane** separation. The Data Plane 
   - Passwords hashed via **Argon2id** (WASM-optimized).
   - Key Management System (KMS) with support for active, standby, and retired keys.
 - **Transactional Integrity**: Implements the **Unit of Work** pattern to ensure atomic database operations and side-effect consistency (Outbox pattern).
+- **Social Identity Federation**: Supports OAuth 2.1 / OIDC providers (Google, GitHub) with automatic identity linking and database-driven configuration.
 
 ## 3. Documentation Map
 

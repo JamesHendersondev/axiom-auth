@@ -62,3 +62,14 @@ Axiom implements a split-token architecture with support for Multi-Factor Authen
 
 - **MFA Scope**: The `mfa_pending` token cannot be used to access protected API resources; it is strictly for the `/mfa/verify` endpoint.
 - **Brute Force**: Rate limiting is applied to the login and verify endpoints to prevent code guessing.
+
+## 6. Social Authentication Flow (OAuth/OIDC)
+
+1. **Redirect** – The client initiates authentication by hitting the social login endpoint (e.g., `/v1/auth/social/google`). The system generates a high-entropy `nonce`, signs a `state` payload containing the `tenantId` and `redirectTo` URL for CSRF protection, and redirects the user to the OAuth provider's authorization page.
+
+2. **Callback** – After the user authenticates, the provider redirects back to `/v1/auth/callback/{provider}` with an authorization `code` and the `state`. The system verifies the `state` signature against the `AUTH_PEPPER`, validates the nonce, and exchanges the `code` for an OIDC Access Token to retrieve the user's verified email and provider ID.
+
+3. **Identity Linking** – The system attempts to match the profile to an existing user record by email within the scoped tenant.
+   - **Match Found**: If the user exists but lacks an identity for this provider, a new `Identity` record is created and linked to the existing `User`.
+   - **No Match**: A new `User` record and the associated `Identity` record are created atomically within a `UnitOfWork`.
+   - **Finalization**: A stateful session is established, and a stateless PASETO v4 token is issued.
