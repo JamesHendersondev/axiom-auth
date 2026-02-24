@@ -1,10 +1,8 @@
-openapi: 3.0.3
+openapi: 3.2.0
 info:
   title: Axiom Auth API
   version: 1.0.0
-  description: >
-    The Edge-native authentication API for Axiom.
-    Handles registration, login, and token issuance.
+  description: The Edge-native authentication API for Axiom. Handles registration, login, MFA, and token issuance.
 servers:
   - url: https://auth.axiom.com/v1
     description: Production Edge
@@ -17,6 +15,10 @@ components:
       type: http
       scheme: bearer
       bearerFormat: PASETO
+    CookieAuth:
+      type: apiKey
+      in: cookie
+      name: __Host-refresh_token
 
   schemas:
     User:
@@ -25,48 +27,50 @@ components:
         id:
           type: string
           format: uuid
-          example: 'user_01HGP...'
+        tenantId:
+          type: string
+          format: uuid
         email:
           type: string
           format: email
-          example: 'alex@example.com'
         name:
           type: string
           nullable: true
-          example: 'Alex Chen'
         role:
           type: string
-          enum: [member, admin, owner]
-          example: 'member'
-
-    AuthResponse:
-      type: object
-      properties:
-        user:
-          $ref: '#/components/schemas/User'
-        accessToken:
+          enum: [admin, member, moderator]
+        createdAt:
           type: string
-          description: Short-lived PASETO v4 token
-          example: 'v4.public.eyJ...'
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
 
-    Error:
+    ErrorResponse:
       type: object
       properties:
+        success:
+          type: boolean
+          example: false
         error:
           type: string
-          example: 'ApiError'
         message:
           type: string
-          example: 'Invalid credentials'
+        code:
+          type: string
         traceId:
           type: string
-          example: 'req_abc123'
 
 paths:
-  /register:
+  /health:
+    get:
+      summary: Health Check
+      responses:
+        '200':
+          description: OK
+  /auth/register:
     post:
       summary: Register a new user
-      description: Creates a new User and Identity within the specified Tenant.
       parameters:
         - in: header
           name: X-Tenant-Id
@@ -74,16 +78,13 @@ paths:
           schema:
             type: string
             format: uuid
-          description: The ID of the workspace/tenant.
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required:
-                - email
-                - password
+              required: [email, password]
               properties:
                 email:
                   type: string
@@ -91,7 +92,6 @@ paths:
                 password:
                   type: string
                   minLength: 8
-                  description: Plain text password.
                 name:
                   type: string
       responses:
@@ -100,15 +100,23 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/User'
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                  code:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/User'
         '400':
-          description: Validation Error (Invalid email, weak password)
+          description: Validation Error
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Error'
-        '409':
-          description: Conflict (User already exists in this tenant)
+                $ref: '#/components/schemas/ErrorResponse'
 
   /login:
     post:
