@@ -11,7 +11,7 @@ import {
 import * as schema from '@axiom/database';
 import { BackupCodeRepository, UnitOfWork } from '@axiom/database';
 import type { Redis } from '@upstash/redis';
-import { SessionService } from 'node_modules/@axiom/core/src/services/session.service';
+import { SessionService } from '@axiom/core';
 import { ClientService } from '@/lib/client.service';
 import { CookieService } from '@/lib/cookie.service';
 import type { Connections, DatabaseConnection } from './infra';
