@@ -223,3 +223,151 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/ErrorResponse'
+/auth/refresh:
+  post:
+    summary: Refresh Access Token
+    security:
+      - CookieAuth: []
+    parameters:
+      - in: header
+        name: X-Tenant-Id
+        required: true
+        schema:
+          type: string
+          format: uuid
+    responses:
+      '200':
+        description: Token refreshed
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                success:
+                  type: boolean
+                  example: true
+                message:
+                  type: string
+                code:
+                  type: string
+                data:
+                  type: object
+                  properties:
+                    accessToken:
+                      type: string
+      '401':
+        description: Invalid Session
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ErrorResponse'
+/auth/logout:
+  post:
+    summary: Logout
+    security:
+      - CookieAuth: []
+    parameters:
+      - in: header
+        name: X-Tenant-Id
+        required: true
+        schema:
+          type: string
+          format: uuid
+    responses:
+      '200':
+        description: Logged out successfully
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                success:
+                  type: boolean
+                  example: true
+                message:
+                  type: string
+                code:
+                  type: string
+                data:
+                  type: object
+/auth/social/{provider}:
+  get:
+    summary: Initiate Social Login
+    parameters:
+      - in: header
+        name: X-Tenant-Id
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - in: path
+        name: provider
+        required: true
+        schema:
+          type: string
+          enum: [google, github]
+      - in: query
+        name: redirect_to
+        required: false
+        schema:
+          type: string
+    responses:
+      '302':
+        description: Redirect to OAuth provider
+/auth/callback/{provider}:
+  get:
+    summary: OAuth Provider Callback
+    parameters:
+      - in: path
+        name: provider
+        required: true
+        schema:
+          type: string
+          enum: [google, github]
+      - in: query
+        name: code
+        required: true
+        schema:
+          type: string
+      - in: query
+        name: state
+        required: true
+        schema:
+          type: string
+    responses:
+      '302':
+        description: Redirect to application
+/mfa/setup:
+  post:
+    summary: Initiate MFA Setup
+    security:
+      - BearerAuth: []
+    parameters:
+      - in: header
+        name: X-Tenant-Id
+        required: true
+        schema:
+          type: string
+          format: uuid
+    responses:
+      '200':
+        description: MFA setup initiated
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                success:
+                  type: boolean
+                  example: true
+                message:
+                  type: string
+                code:
+                  type: string
+                data:
+                  type: object
+                  properties:
+                    qrCode:
+                      type: string
+                    secret:
+                      type: string
