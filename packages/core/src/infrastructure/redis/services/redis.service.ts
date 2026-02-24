@@ -1,3 +1,5 @@
+/** biome-ignore-all lint/suspicious/noExplicitAny: Allowing Any Type for Redis interface */
+
 import { logger } from '@axiom/utils';
 
 export interface AxiomRedisAdapter {

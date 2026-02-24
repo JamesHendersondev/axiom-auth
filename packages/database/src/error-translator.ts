@@ -2,9 +2,13 @@
 import { ApiError } from '@axiom/utils';
 import { DB_CONSTRAINT_MAP } from './error-map';
 
-const isPostgresError = (err: any): err is { code: string; constraint_name?: string } => {
+const isPostgresError = (err: unknown): err is { code: string; constraint_name?: string } => {
   return (
-    typeof err === 'object' && err !== null && typeof err.code === 'string' && 'severity' in err
+    typeof err === 'object' &&
+    err !== null &&
+    'code' in err &&
+    typeof (err as { code: unknown }).code === 'string' &&
+    'severity' in err
   );
 };
 
