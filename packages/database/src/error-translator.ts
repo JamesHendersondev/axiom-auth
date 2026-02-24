@@ -1,5 +1,5 @@
-import { PostgresError } from 'postgres';
 import { ApiError } from '@axiom/utils';
+import { PostgresError } from 'postgres';
 import { DB_CONSTRAINT_MAP } from './error-map';
 
 export const handleDatabaseError = (err: unknown) => {

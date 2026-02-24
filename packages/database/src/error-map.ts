@@ -1,3 +1,4 @@
+/** biome-ignore-all lint/style/useNamingConvention: We can't really change these because we used these names in our database Schemas. */
 import type { MessageKey } from '@axiom/utils';
 
 export const DB_CONSTRAINT_MAP: Record<string, MessageKey> = {

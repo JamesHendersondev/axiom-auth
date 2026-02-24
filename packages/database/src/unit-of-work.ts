@@ -1,10 +1,10 @@
+import { OutboxStatus } from '@axiom/config';
 import { logger } from '@axiom/utils';
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
+import { handleDatabaseError } from './error-translator';
 import type * as schema from './schema';
 import { outbox } from './schema';
 import { TenantScope } from './tenant-access';
-import { handleDatabaseError } from './error-translator';
-import { OutboxStatus } from '@axiom/config';
 
 export class UnitOfWork {
   private db: PostgresJsDatabase<typeof schema>;

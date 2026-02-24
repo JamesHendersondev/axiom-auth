@@ -15,6 +15,6 @@ export * from './security/oauth-state.service';
 export * from './security/password.service';
 export * from './services/auth.service';
 export * from './services/outbox-sweeper.service';
+export * from './services/session.service.ts';
 export * from './testing';
 export * from './testing/test-context';
-export * from './services/session.service.ts';
