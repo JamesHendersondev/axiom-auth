@@ -70,7 +70,7 @@ describe('Tenant Isolation Layer', () => {
       tenantId: tenantIdB,
     };
 
-    const [newUser] = await scope.users.create(maliciousInput as any);
+    const newUser = await scope.users.create(maliciousInput as any);
 
     expect(newUser.tenantId).toBe(tenantIdA);
     expect(newUser.tenantId).not.toBe(tenantIdB);
