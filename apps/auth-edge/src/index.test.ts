@@ -2,7 +2,7 @@
 
 import { createTestRedis, KeyService } from '@axiom/core';
 import { KeyRepository } from '@axiom/database';
-import { env } from '@axiom/utils';
+import { env } from '@axiom/utils/env';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';

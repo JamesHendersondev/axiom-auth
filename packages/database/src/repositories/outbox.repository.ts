@@ -1,4 +1,5 @@
-import { and, eq, inArray, lt } from 'drizzle-orm';
+import { OutboxStatus } from '@axiom/config';
+import * as orm from 'drizzle-orm';
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
 import * as schema from '../schema';
 
@@ -9,7 +10,12 @@ export class OutboxRepository {
     return this.db
       .select()
       .from(schema.outbox)
-      .where(and(eq(schema.outbox.status, 'PENDING'), eq(schema.outbox.tenantId, tenantId)))
+      .where(
+        orm.and(
+          orm.eq(schema.outbox.status, OutboxStatus.PENDING),
+          orm.eq(schema.outbox.tenantId, tenantId),
+        ),
+      )
       .limit(limit);
   }
 
@@ -18,9 +24,9 @@ export class OutboxRepository {
       .select()
       .from(schema.outbox)
       .where(
-        and(
-          eq(schema.outbox.status, 'PENDING'),
-          lt(schema.outbox.createdAt, new Date(Date.now() - staleThresholdMs)),
+        orm.and(
+          orm.eq(schema.outbox.status, OutboxStatus.PENDING),
+          orm.lt(schema.outbox.createdAt, new Date(Date.now() - staleThresholdMs)),
         ),
       )
       .limit(limit);
@@ -30,7 +36,7 @@ export class OutboxRepository {
     if (ids.length === 0) return;
     return this.db
       .update(schema.outbox)
-      .set({ status: 'PROCESSED', processedAt: new Date() })
-      .where(inArray(schema.outbox.id, ids));
+      .set({ status: OutboxStatus.PROCESSED, processedAt: new Date() })
+      .where(orm.inArray(schema.outbox.id, ids));
   }
 }

@@ -1,11 +1,12 @@
 /** biome-ignore-all lint/style/useNamingConvention: we have to use those. */
 
 export const openApiSpec = {
-  openapi: '3.1.1',
+  openapi: '3.0.3',
   info: {
     title: 'Axiom Auth API',
     version: '1.0.0',
-    description: 'The Edge-native authentication API for Axiom.',
+    description:
+      'The Edge-native authentication API for Axiom. Handles registration, login, MFA, and token issuance.',
   },
   servers: [
     { url: 'https://auth.axiom.com/v1', description: 'Production Edge' },
@@ -18,38 +19,33 @@ export const openApiSpec = {
         scheme: 'bearer',
         bearerFormat: 'PASETO',
       },
+      CookieAuth: {
+        type: 'apiKey',
+        in: 'cookie',
+        name: '__Host-refresh_token',
+      },
     },
     schemas: {
       User: {
         type: 'object',
         properties: {
-          id: { type: 'string', format: 'uuid', example: 'user_01HGP...' },
-          email: {
-            type: 'string',
-            format: 'email',
-            example: 'alex@example.com',
-          },
-          name: { type: 'string', nullable: true, example: 'Alex Chen' },
-          role: {
-            type: 'string',
-            enum: ['member', 'admin', 'owner'],
-            example: 'member',
-          },
+          id: { type: 'string', format: 'uuid' },
+          tenantId: { type: 'string', format: 'uuid' },
+          email: { type: 'string', format: 'email' },
+          name: { type: 'string', nullable: true },
+          role: { type: 'string', enum: ['admin', 'member', 'moderator'] },
+          createdAt: { type: 'string', format: 'date-time' },
+          updatedAt: { type: 'string', format: 'date-time' },
         },
       },
-      AuthResponse: {
+      ErrorResponse: {
         type: 'object',
         properties: {
-          user: { $ref: '#/components/schemas/User' },
-          accessToken: { type: 'string', example: 'v4.public.eyJ...' },
-        },
-      },
-      Error: {
-        type: 'object',
-        properties: {
-          error: { type: 'string', example: 'ApiError' },
-          message: { type: 'string', example: 'Invalid credentials' },
-          traceId: { type: 'string', example: 'req_abc123' },
+          success: { type: 'boolean', example: false },
+          error: { type: 'string' },
+          message: { type: 'string' },
+          code: { type: 'string' },
+          traceId: { type: 'string' },
         },
       },
     },
@@ -58,7 +54,9 @@ export const openApiSpec = {
     '/health': {
       get: {
         summary: 'Health Check',
-        responses: { '200': { description: 'OK' } },
+        responses: {
+          '200': { description: 'OK' },
+        },
       },
     },
     '/auth/register': {
@@ -80,8 +78,8 @@ export const openApiSpec = {
                 type: 'object',
                 required: ['email', 'password'],
                 properties: {
-                  email: { type: 'string' },
-                  password: { type: 'string' },
+                  email: { type: 'string', format: 'email' },
+                  password: { type: 'string', minLength: 8 },
                   name: { type: 'string' },
                 },
               },
@@ -90,10 +88,26 @@ export const openApiSpec = {
         },
         responses: {
           '201': {
-            description: 'Created',
+            description: 'User created successfully',
             content: {
               'application/json': {
-                schema: { $ref: '#/components/schemas/User' },
+                schema: {
+                  type: 'object',
+                  properties: {
+                    success: { type: 'boolean', example: true },
+                    message: { type: 'string' },
+                    code: { type: 'string' },
+                    data: { $ref: '#/components/schemas/User' },
+                  },
+                },
+              },
+            },
+          },
+          '400': {
+            description: 'Validation Error',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/ErrorResponse' },
               },
             },
           },
@@ -102,7 +116,7 @@ export const openApiSpec = {
     },
     '/auth/login': {
       post: {
-        summary: 'Login',
+        summary: 'Authenticate a user',
         parameters: [
           {
             in: 'header',
@@ -119,7 +133,7 @@ export const openApiSpec = {
                 type: 'object',
                 required: ['email', 'password'],
                 properties: {
-                  email: { type: 'string' },
+                  email: { type: 'string', format: 'email' },
                   password: { type: 'string' },
                 },
               },
@@ -128,10 +142,94 @@ export const openApiSpec = {
         },
         responses: {
           '200': {
-            description: 'OK',
+            description: 'Login successful or MFA required',
             content: {
               'application/json': {
-                schema: { $ref: '#/components/schemas/AuthResponse' },
+                schema: {
+                  type: 'object',
+                  properties: {
+                    success: { type: 'boolean', example: true },
+                    message: { type: 'string' },
+                    code: { type: 'string' },
+                    data: {
+                      type: 'object',
+                      properties: {
+                        mfaRequired: { type: 'boolean' },
+                        user: { $ref: '#/components/schemas/User' },
+                        accessToken: { type: 'string' },
+                        mfaToken: { type: 'string' },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          '401': {
+            description: 'Unauthorized',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/ErrorResponse' },
+              },
+            },
+          },
+        },
+      },
+    },
+    '/auth/mfa/verify': {
+      post: {
+        summary: 'Verify MFA token and code',
+        parameters: [
+          {
+            in: 'header',
+            name: 'X-Tenant-Id',
+            required: true,
+            schema: { type: 'string', format: 'uuid' },
+          },
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['mfaToken', 'code'],
+                properties: {
+                  mfaToken: { type: 'string' },
+                  code: { type: 'string' },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '200': {
+            description: 'MFA verification successful',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: {
+                    success: { type: 'boolean', example: true },
+                    message: { type: 'string' },
+                    code: { type: 'string' },
+                    data: {
+                      type: 'object',
+                      properties: {
+                        user: { $ref: '#/components/schemas/User' },
+                        accessToken: { type: 'string' },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          '401': {
+            description: 'Invalid MFA code or token',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/ErrorResponse' },
               },
             },
           },
@@ -152,17 +250,34 @@ export const openApiSpec = {
         ],
         responses: {
           '200': {
-            description: 'OK',
+            description: 'Token refreshed',
             content: {
               'application/json': {
                 schema: {
                   type: 'object',
-                  properties: { accessToken: { type: 'string' } },
+                  properties: {
+                    success: { type: 'boolean', example: true },
+                    message: { type: 'string' },
+                    code: { type: 'string' },
+                    data: {
+                      type: 'object',
+                      properties: {
+                        accessToken: { type: 'string' },
+                      },
+                    },
+                  },
                 },
               },
             },
           },
-          '401': { description: 'Invalid Session' },
+          '401': {
+            description: 'Invalid Session',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/ErrorResponse' },
+              },
+            },
+          },
         },
       },
     },
@@ -178,7 +293,176 @@ export const openApiSpec = {
             schema: { type: 'string', format: 'uuid' },
           },
         ],
-        responses: { '200': { description: 'Logged out' } },
+        responses: {
+          '200': {
+            description: 'Logged out successfully',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: {
+                    success: { type: 'boolean', example: true },
+                    message: { type: 'string' },
+                    code: { type: 'string' },
+                    data: { type: 'object' },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    '/auth/social/{provider}': {
+      get: {
+        summary: 'Initiate Social Login',
+        parameters: [
+          {
+            in: 'header',
+            name: 'X-Tenant-Id',
+            required: true,
+            schema: { type: 'string', format: 'uuid' },
+          },
+          {
+            in: 'path',
+            name: 'provider',
+            required: true,
+            schema: { type: 'string', enum: ['google', 'github'] },
+          },
+          {
+            in: 'query',
+            name: 'redirect_to',
+            required: false,
+            schema: { type: 'string' },
+          },
+        ],
+        responses: {
+          '302': {
+            description: 'Redirect to OAuth provider',
+          },
+        },
+      },
+    },
+    '/auth/callback/{provider}': {
+      get: {
+        summary: 'OAuth Provider Callback',
+        parameters: [
+          {
+            in: 'path',
+            name: 'provider',
+            required: true,
+            schema: { type: 'string', enum: ['google', 'github'] },
+          },
+          {
+            in: 'query',
+            name: 'code',
+            required: true,
+            schema: { type: 'string' },
+          },
+          {
+            in: 'query',
+            name: 'state',
+            required: true,
+            schema: { type: 'string' },
+          },
+        ],
+        responses: {
+          '302': {
+            description: 'Redirect to application',
+          },
+        },
+      },
+    },
+    '/mfa/setup': {
+      post: {
+        summary: 'Initiate MFA Setup',
+        security: [{ BearerAuth: [] }],
+        parameters: [
+          {
+            in: 'header',
+            name: 'X-Tenant-Id',
+            required: true,
+            schema: { type: 'string', format: 'uuid' },
+          },
+        ],
+        responses: {
+          '200': {
+            description: 'MFA setup initiated',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: {
+                    success: { type: 'boolean', example: true },
+                    message: { type: 'string' },
+                    code: { type: 'string' },
+                    data: {
+                      type: 'object',
+                      properties: {
+                        qrCode: { type: 'string' },
+                        secret: { type: 'string' },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    '/mfa/activate': {
+      post: {
+        summary: 'Activate MFA',
+        security: [{ BearerAuth: [] }],
+        parameters: [
+          {
+            in: 'header',
+            name: 'X-Tenant-Id',
+            required: true,
+            schema: { type: 'string', format: 'uuid' },
+          },
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['code'],
+                properties: {
+                  code: { type: 'string' },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '200': {
+            description: 'MFA activated',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: {
+                    success: { type: 'boolean', example: true },
+                    message: { type: 'string' },
+                    code: { type: 'string' },
+                    data: {
+                      type: 'object',
+                      properties: {
+                        backupCodes: {
+                          type: 'array',
+                          items: { type: 'string' },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
       },
     },
   },

@@ -1,4 +1,4 @@
-import { env } from '@axiom/utils';
+import { env } from '@axiom/utils/env';
 import Redis from 'ioredis';
 import { Pool } from 'pg';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';

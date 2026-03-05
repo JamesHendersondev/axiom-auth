@@ -70,9 +70,27 @@ export const SESSION_CONFIG = {
 
 export const AUTH_CONFIG = {
   COOKIE_NAME: '__Host-refresh_token',
+  OAUTH_STATE_COOKIE: 'ax_oauth_state',
+  OAUTH_CALLBACK_PATH: '/v1/auth/callback',
   SESSION_EXPIRY_SECONDS: 30 * 24 * 60 * 60,
 };
 
 export const MFA_CONFIG = {
   ISSUER: 'Axiom',
 };
+
+export const OAUTH_CONFIG = {
+  GOOGLE: {
+    AUTH_URL: 'https://accounts.google.com/o/oauth2/v2/auth',
+    TOKEN_URL: 'https://oauth2.googleapis.com/token',
+    USER_INFO_URL: 'https://www.googleapis.com/oauth2/v3/userinfo',
+    SCOPES: ['openid', 'email', 'profile'],
+  },
+  GITHUB: {
+    AUTH_URL: 'https://github.com/login/oauth/authorize',
+    TOKEN_URL: 'https://github.com/login/oauth/access_token',
+    USER_URL: 'https://api.github.com/user',
+    EMAILS_URL: 'https://api.github.com/user/emails',
+    SCOPES: ['read:user', 'user:email'],
+  },
+} as const;

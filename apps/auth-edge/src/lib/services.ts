@@ -2,15 +2,16 @@ import {
   AuthService,
   KeyService,
   MfaService,
+  OauthStateService,
   PasswordService,
   RedisService,
+  SessionService,
   TokenService,
   UpstashAdapter,
 } from '@axiom/core';
 import * as schema from '@axiom/database';
 import { BackupCodeRepository, UnitOfWork } from '@axiom/database';
 import type { Redis } from '@upstash/redis';
-import { SessionService } from 'node_modules/@axiom/core/src/services/session.service';
 import { ClientService } from '@/lib/client.service';
 import { CookieService } from '@/lib/cookie.service';
 import type { Connections, DatabaseConnection } from './infra';
@@ -69,6 +70,7 @@ export const createServices = (connections: Connections, config: ServiceConfig) 
   const cookieService = new CookieService();
   const clientService = new ClientService();
   const mfaService = getMfaService(connections.db, passwordService);
+  const oauthStateService = new OauthStateService(config.authPepper);
 
   return {
     authService: new AuthService(uof, passwordService, tokenService, sessionService, mfaService),
@@ -79,5 +81,6 @@ export const createServices = (connections: Connections, config: ServiceConfig) 
     cookieService,
     clientService,
     mfaService,
+    oauthStateService,
   };
 };

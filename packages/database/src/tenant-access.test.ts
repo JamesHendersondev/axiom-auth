@@ -1,4 +1,4 @@
-import { env } from '@axiom/utils';
+import { env } from '@axiom/utils/env';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
@@ -70,7 +70,7 @@ describe('Tenant Isolation Layer', () => {
       tenantId: tenantIdB,
     };
 
-    const [newUser] = await scope.users.create(maliciousInput as any);
+    const newUser = await scope.users.create(maliciousInput as any);
 
     expect(newUser.tenantId).toBe(tenantIdA);
     expect(newUser.tenantId).not.toBe(tenantIdB);

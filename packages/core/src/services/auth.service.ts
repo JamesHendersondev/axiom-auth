@@ -8,7 +8,7 @@ import {
 } from '@axiom/database';
 import { ApiError, generateFingerprint } from '@axiom/utils';
 import { and, eq } from 'drizzle-orm';
-import type { TokenService } from '@/crypto/token.service';
+import type { TokenService } from '../crypto/token.service';
 import type { MfaService } from '../security/mfa.service';
 import type { PasswordService } from '../security/password.service';
 import type { SessionService } from './session.service';
@@ -53,7 +53,6 @@ export class AuthService {
     private readonly sessionService: SessionService,
     private readonly mfaService: MfaService,
   ) {}
-
   async register(data: RegisterSchema): Promise<typeof users.$inferSelect> {
     const email = data.email.toLowerCase().trim();
 
@@ -62,7 +61,7 @@ export class AuthService {
       if (existingUser) throw new ApiError('AUTH.USER_ALREADY_EXISTS');
 
       const passwordHash = await this.passwordService.hash(data.password);
-      const [user] = await scope.users.create({ email, name: data.name });
+      const user = await scope.users.create({ email, name: data.name });
 
       await scope.users.createIdentity(user.id, EMAIL_PROVIDER, email, {
         passwordHash,
@@ -100,6 +99,51 @@ export class AuthService {
       await scope.users.updateIdentitySignIn(identityRecord.id);
       return this.finalizeAuthentication(user, data.ip, data.userAgent);
     });
+  }
+
+  async loginWithSocial(
+    tenantId: string,
+    provider: string,
+    providerId: string,
+    email: string,
+    ip: string,
+    userAgent: string,
+  ): Promise<LoginResult> {
+    const normalizedEmail = email.toLowerCase().trim();
+
+    const user = await this.unitOfWork.execute(async (scope) => {
+      const existingUser = await scope.users.findByEmail(normalizedEmail);
+
+      if (existingUser) {
+        const identityRecord = existingUser.identities.find(
+          (id) => id.provider === provider && id.providerId === providerId,
+        );
+
+        if (identityRecord) {
+          await scope.users.updateIdentitySignIn(identityRecord.id);
+        } else {
+          await scope.users.createIdentity(existingUser.id, provider, providerId, {});
+        }
+        return existingUser;
+      }
+
+      const newUser = await scope.users.create({
+        email: normalizedEmail,
+      });
+
+      await scope.users.createIdentity(newUser.id, provider, providerId, {});
+
+      scope.queueEvent('USER.REGISTERED', {
+        userId: newUser.id,
+        email: newUser.email,
+        tenantId,
+        provider,
+      });
+
+      return newUser;
+    });
+
+    return this.finalizeAuthentication(user, ip, userAgent);
   }
 
   async verifyMfaLogin(

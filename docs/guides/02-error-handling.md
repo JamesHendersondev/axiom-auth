@@ -11,13 +11,13 @@ Located in `packages/utils/src/errors.ts`.
 When business logic fails, throw an `ApiError` with a **Message Key**:
 
 ```typescript
-import { ApiError } from "@axiom/utils";
+import { ApiError } from '@axiom/utils';
 
 // Throwing a known error
-throw new ApiError("AUTH.INVALID_CREDENTIALS");
+throw new ApiError('AUTH.INVALID_CREDENTIALS');
 
 // Throwing with an underlying cause (for internal logging)
-throw new ApiError("SYSTEM.INTERNAL_ERROR", originalError);
+throw new ApiError('SYSTEM.INTERNAL_ERROR', originalError);
 ```
 
 ## 3. Message Registry (`MESSAGES`)
@@ -33,8 +33,8 @@ export const MESSAGES = {
   AUTH: {
     INVALID_SESSION: {
       status: 401,
-      message: "Session is invalid or expired",
-      code: "INVALID_SESSION",
+      message: 'Session is invalid or expired',
+      code: 'INVALID_SESSION',
     },
     // ...
   },

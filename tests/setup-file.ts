@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
-import { env, logger } from '@axiom/utils';
+import { logger } from '@axiom/utils';
+import { env } from '@axiom/utils/env';
 import Redis from 'ioredis';
 import { Pool } from 'pg';
 import { afterAll, beforeAll } from 'vitest';

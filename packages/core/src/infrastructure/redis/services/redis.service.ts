@@ -1,20 +1,18 @@
 /** biome-ignore-all lint/suspicious/noExplicitAny: Allowing Any Type for Redis interface */
+
 import { logger } from '@axiom/utils';
 
 export interface AxiomRedisAdapter {
   get(key: string): Promise<string | null>;
   set(key: string, value: string, ttl?: number): Promise<void>;
   del(key: string): Promise<number>;
-
   eval(script: string, keys: string[], args: (string | number)[]): Promise<any>;
-
   xadd(key: string, id: string, fields: Record<string, string>): Promise<string>;
   xreadgroup(group: string, consumer: string, key: string, id: string): Promise<any[]>;
   xack(key: string, group: string, id: string): Promise<void>;
   xgroupCreate(key: string, group: string): Promise<void>;
   xlen(key: string): Promise<number>;
   setnx(key: string, value: string, ttl: number): Promise<boolean>;
-
   quit(): Promise<void>;
 }
 
@@ -26,7 +24,9 @@ export class RedisService {
     prefix?: string,
   ) {
     this.prefix = prefix;
-    logger.debug(`[Redis] Service initialized via adapter. Prefix: ${this.prefix || 'none'}`);
+    if (typeof logger?.debug === 'function') {
+      logger.debug(`[Redis] Service initialized via adapter. Prefix: ${this.prefix || 'none'}`);
+    }
   }
 
   private getKey(key: string) {

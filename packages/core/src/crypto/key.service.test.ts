@@ -1,7 +1,7 @@
 import { KeyStatus, UserRole } from '@axiom/config';
 import * as schema from '@axiom/database';
 import { KeyRepository, UnitOfWork } from '@axiom/database';
-import { env } from '@axiom/utils';
+import { env } from '@axiom/utils/env';
 import { eq } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import Redis from 'ioredis';

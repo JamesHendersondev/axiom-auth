@@ -1,4 +1,5 @@
-import { and, eq } from 'drizzle-orm';
+import { MfaStatus, MfaType } from '@axiom/config';
+import * as orm from 'drizzle-orm';
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
 import type * as schema from '../schema';
 import { mfaFactors } from '../schema';
@@ -10,30 +11,30 @@ export class MfaRepository {
     protected readonly unitOfWork?: UnitOfWork,
   ) {}
 
-  async findPendingByUserId(userId: string, type = 'totp') {
+  async findPendingByUserId(userId: string, type = MfaType.TOTP) {
     const [record] = await this.db
       .select()
       .from(mfaFactors)
       .where(
-        and(
-          eq(mfaFactors.userId, userId),
-          eq(mfaFactors.type, type),
-          eq(mfaFactors.status, 'pending'),
+        orm.and(
+          orm.eq(mfaFactors.userId, userId),
+          orm.eq(mfaFactors.type, type),
+          orm.eq(mfaFactors.status, MfaStatus.PENDING),
         ),
       )
       .limit(1);
     return record;
   }
 
-  async findActiveByUserId(userId: string, type = 'totp') {
+  async findActiveByUserId(userId: string, type = MfaType.TOTP) {
     const [record] = await this.db
       .select()
       .from(mfaFactors)
       .where(
-        and(
-          eq(mfaFactors.userId, userId),
-          eq(mfaFactors.type, type),
-          eq(mfaFactors.status, 'active'),
+        orm.and(
+          orm.eq(mfaFactors.userId, userId),
+          orm.eq(mfaFactors.type, type),
+          orm.eq(mfaFactors.status, MfaStatus.ACTIVE),
         ),
       )
       .limit(1);
@@ -44,7 +45,12 @@ export class MfaRepository {
     if (data.status === 'pending') {
       await this.db
         .delete(mfaFactors)
-        .where(and(eq(mfaFactors.userId, data.userId), eq(mfaFactors.status, 'pending')));
+        .where(
+          orm.and(
+            orm.eq(mfaFactors.userId, data.userId),
+            orm.eq(mfaFactors.status, MfaStatus.PENDING),
+          ),
+        );
     }
     const [record] = await this.db.insert(mfaFactors).values(data).returning({ id: mfaFactors.id });
     return { id: record.id };
@@ -53,7 +59,7 @@ export class MfaRepository {
   async activate(factorId: string) {
     await this.db
       .update(mfaFactors)
-      .set({ status: 'active', updatedAt: new Date() })
-      .where(eq(mfaFactors.id, factorId));
+      .set({ status: MfaStatus.ACTIVE, updatedAt: new Date() })
+      .where(orm.eq(mfaFactors.id, factorId));
   }
 }
