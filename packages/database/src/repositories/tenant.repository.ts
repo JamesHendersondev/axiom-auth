@@ -19,4 +19,13 @@ export class TenantRepository {
       .limit(1)
       .then((rows) => rows[0] ?? null);
   }
+
+  async getBranding(tenantId: string) {
+    return this.db
+      .select()
+      .from(schema.tenants)
+      .where(orm.eq(schema.tenants.id, tenantId))
+      .limit(1)
+      .then((rows) => rows[0] ?? null);
+  }
 }

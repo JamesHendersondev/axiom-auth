@@ -50,6 +50,13 @@
       "when": 1771914646496,
       "tag": "0006_fluffy_lake",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1772703587832,
+      "tag": "0007_steady_logan",
+      "breakpoints": true
     }
   ]
 }
