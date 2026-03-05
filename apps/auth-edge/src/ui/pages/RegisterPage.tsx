@@ -1,7 +1,11 @@
 import { html } from 'hono/html';
 import BaseLayout from '@/ui/layouts/BaseLayout';
 
-const RegisterPage = () => {
+const RegisterPage = (theme: {
+  primaryColor: string;
+  logoUrl: string | null;
+  companyName: string;
+}) => {
   const content = html`
     <div class="register-container">
       <h1>Create Your Account</h1>
@@ -26,7 +30,7 @@ const RegisterPage = () => {
     </div>
   `;
 
-  return BaseLayout('Create Account', content);
+  return BaseLayout('Create Account', content, theme);
 };
 
 export default RegisterPage;

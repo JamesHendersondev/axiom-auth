@@ -1,6 +1,14 @@
 import type { HtmlEscapedString } from 'hono/utils/html';
 
-const BaseLayout = (title: string, children: HtmlEscapedString | Promise<HtmlEscapedString>) => {
+const BaseLayout = (
+  title: string,
+  children: HtmlEscapedString | Promise<HtmlEscapedString>,
+  theme: {
+    primaryColor: string;
+    logoUrl: string | null;
+    companyName: string;
+  },
+) => {
   return `<!DOCTYPE html>
 <html lang="en">
   <head>
@@ -9,13 +17,14 @@ const BaseLayout = (title: string, children: HtmlEscapedString | Promise<HtmlEsc
     <title>${title} | Axiom Auth</title>
     <style>
       :root {
-        /* Tenant CSS variables will be injected here later */
+        --primary-color: ${theme.primaryColor};
       }
     </style>
     <link rel="stylesheet" href="/public/css/main.css" />
   </head>
   <body>
     <main id="axiom-container">
+      ${theme.logoUrl ? `<img src="${theme.logoUrl}" alt="${theme.companyName}" />` : ''}
       ${children}
     </main>
   </body>

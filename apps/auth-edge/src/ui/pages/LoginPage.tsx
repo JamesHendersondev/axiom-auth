@@ -1,7 +1,11 @@
 import { html } from 'hono/html';
 import BaseLayout from '@/ui/layouts/BaseLayout';
 
-const LoginPage = () => {
+const LoginPage = (theme: {
+  primaryColor: string;
+  logoUrl: string | null;
+  companyName: string;
+}) => {
   const content = html`
     <div class="login-container">
       <h1>Sign In to Your Account</h1>
@@ -22,7 +26,7 @@ const LoginPage = () => {
     </div>
   `;
 
-  return BaseLayout('Sign In', content);
+  return BaseLayout('Sign In', content, theme);
 };
 
 export default LoginPage;
