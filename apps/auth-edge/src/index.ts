@@ -28,7 +28,7 @@ app.use(
     xContentTypeOptions: 'nosniff',
     referrerPolicy: 'no-referrer',
     contentSecurityPolicy: {
-      defaultSrc: ["'self'"],
+      defaultSrc: ["'none'"],
       scriptSrc: ["'self'", "'unsafe-inline'", 'https://unpkg.com'],
       styleSrc: ["'self'", "'unsafe-inline'", 'https://unpkg.com'],
       connectSrc: ["'self'"],
