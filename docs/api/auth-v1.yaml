@@ -410,3 +410,25 @@ paths:
                         type: array
                         items:
                           type: string
+  /login:
+    get:
+      summary: Render the Universal Login Page
+      description: Returns the server-side rendered HTML login form for the scoped tenant.
+      responses:
+        '200':
+          description: The HTML login page
+          content:
+            text/html:
+              schema:
+                type: string
+  /register:
+    get:
+      summary: Render the Universal Registration Page
+      description: Returns the server-side rendered HTML registration form for the scoped tenant.
+      responses:
+        '200':
+          description: The HTML registration page
+          content:
+            text/html:
+              schema:
+                type: string

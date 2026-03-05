@@ -28,6 +28,11 @@ export const tenants = pg.pgTable('tenants', {
   id: pg.uuid('id').defaultRandom().primaryKey(),
   name: pg.text('name').notNull(),
   slug: pg.text('slug').notNull().unique(),
+  theme: pg.jsonb('theme').$type<{
+    primaryColor: string;
+    logoUrl: string | null;
+    companyName: string;
+  }>(),
   createdAt: pg.timestamp('created_at').defaultNow().notNull(),
   updatedAt: pg.timestamp('updated_at').defaultNow().notNull(),
 });

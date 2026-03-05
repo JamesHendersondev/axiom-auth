@@ -23,6 +23,11 @@ export interface AppVariables {
   logger: typeof logger;
   success: typeof success;
   user: UserPayload;
+  theme: {
+    primaryColor: string;
+    logoUrl: string | null;
+    companyName: string;
+  };
 }
 
 export type HonoContext = {

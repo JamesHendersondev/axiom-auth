@@ -11,6 +11,7 @@ import jwks from '@/routes/.well-known/jwks.json';
 import authRouter from '@/routes/auth';
 import docs from '@/routes/docs';
 import mfa from '@/routes/mfa';
+import uiRouter from '@/routes/ui';
 import type { HonoContext } from '@/types';
 
 const app = new Hono<HonoContext>();
@@ -27,7 +28,7 @@ app.use(
     xContentTypeOptions: 'nosniff',
     referrerPolicy: 'no-referrer',
     contentSecurityPolicy: {
-      defaultSrc: ["'self'"],
+      defaultSrc: ["'none'"],
       scriptSrc: ["'self'", "'unsafe-inline'", 'https://unpkg.com'],
       styleSrc: ["'self'", "'unsafe-inline'", 'https://unpkg.com'],
       connectSrc: ["'self'"],
@@ -62,6 +63,8 @@ app.route('/v1/docs', docs);
 app.route('/.well-known/jwks.json', jwks);
 app.route('/v1/auth', authRouter);
 app.route('/v1/mfa', mfa);
+
+app.route('/', uiRouter);
 
 app.get('/v1/health', (c) => c.json({ status: 'ok', env: c.env.APP_ENV }));
 
