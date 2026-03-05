@@ -18,11 +18,13 @@ export const loadTenantTheme = async (c: Context<HonoContext>, next: Next) => {
     return theme;
   });
 
-  c.set('theme', {
-    primaryColor: tenant.theme.primaryColor,
-    logoUrl: tenant.theme.logoUrl,
-    companyName: tenant.theme.companyName,
-  });
+  const theme = tenant.theme ?? {
+    primaryColor: '#000000',
+    logoUrl: null,
+    companyName: 'Axiom',
+  };
+
+  c.set('theme', theme);
 
   await next();
 };
