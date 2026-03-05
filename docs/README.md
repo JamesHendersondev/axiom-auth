@@ -49,6 +49,7 @@ _Practical details for backend developers building features._
 - **[Error Handling](./guides/02-error-handling.md)**: Standardized `ApiError` usage and response envelopes.
 - **[Configuration & Infrastructure](./guides/03-configuration-redis.md)**: Environment variables and Redis key factories.
 - **[MFA Integration](./guides/04-mfa-integration.md)**: TOTP setup, activation, and verification flows.
+- **[Universal Login UI (SSR Renderer)](./docs\guides\05-theming-customization.md)**: Edge-rendered login pages with multi-tenant branding and strong security (CSP, escaping, secure cookies).
 
 ### 🧪 Testing
 
