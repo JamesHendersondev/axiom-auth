@@ -21,11 +21,34 @@ export class TenantRepository {
   }
 
   async getBranding(tenantId: string) {
-    return this.db
+    return await this.db
       .select()
       .from(schema.tenants)
       .where(orm.eq(schema.tenants.id, tenantId))
       .limit(1)
       .then((rows) => rows[0] ?? null);
+  }
+
+  async updateBranding(
+    tenantId: string,
+    theme: {
+      primaryColor: string;
+      logoUrl: string | null;
+      companyName: string;
+    },
+  ) {
+    const [updatedTenant] = await this.db
+      .update(schema.tenants)
+      .set({
+        theme: {
+          primaryColor: theme.primaryColor,
+          logoUrl: theme.logoUrl,
+          companyName: theme.companyName,
+        },
+      })
+      .where(orm.eq(schema.tenants.id, tenantId))
+      .returning();
+
+    return updatedTenant ?? null;
   }
 }
