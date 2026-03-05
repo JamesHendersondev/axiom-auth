@@ -18,6 +18,7 @@ const app = new Hono<HonoContext>();
 app.use('*', requestId());
 app.use('*', initMiddleware);
 app.use('*', outboxProcessor);
+
 app.use(
   '*',
   secureHeaders({
@@ -26,7 +27,11 @@ app.use(
     xContentTypeOptions: 'nosniff',
     referrerPolicy: 'no-referrer',
     contentSecurityPolicy: {
-      defaultSrc: ["'none'"],
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'", "'unsafe-inline'", 'https://unpkg.com'],
+      styleSrc: ["'self'", "'unsafe-inline'", 'https://unpkg.com'],
+      connectSrc: ["'self'"],
+      imgSrc: ["'self'", 'data:', 'https://unpkg.com'],
       baseUri: ["'none'"],
       formAction: ["'self'"],
       frameAncestors: ["'none'"],

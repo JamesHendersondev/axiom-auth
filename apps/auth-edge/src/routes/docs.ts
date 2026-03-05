@@ -33,7 +33,7 @@ docs.get('/doc', (c) => {
         <script>
           window.onload = () => {
             window.ui = SwaggerUIBundle({
-              url: '/v1/openapi.json',
+              url: '/v1/docs/openapi.json',
               dom_id: '#swagger-ui',
               presets: [SwaggerUIBundle.presets.apis, SwaggerUIBundle.SwaggerUIStandalonePreset],
               layout: 'BaseLayout',

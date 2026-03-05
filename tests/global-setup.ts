@@ -1,4 +1,6 @@
-import { env, loadEnv, logger } from '@axiom/utils';
+import { logger } from '@axiom/utils';
+import { env } from '@axiom/utils/env';
+import { loadEnv } from '@axiom/utils/env-loader';
 import Redis from 'ioredis';
 import { Client } from 'pg';
 
