@@ -1,6 +1,6 @@
 import type { HtmlEscapedString } from 'hono/utils/html';
 
-const BaseLayout = (title: string, children: HtmlEscapedString) => {
+const BaseLayout = (title: string, children: HtmlEscapedString | Promise<HtmlEscapedString>) => {
   return `<!DOCTYPE html>
 <html lang="en">
   <head>
