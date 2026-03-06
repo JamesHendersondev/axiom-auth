@@ -14,6 +14,7 @@
       "@axiom/types": ["./packages/types/src/index.ts"],
       "@axiom/config": ["./packages/config/src/index.ts"],
       "@axiom/database": ["./packages/database/src/index.ts"],
+      "@axiom/protos": ["./packages/protos/src/index.ts"],
       "@/*": ["./src/*"]
     },
     "strict": true,

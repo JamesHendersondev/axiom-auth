@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package axiom.audit.v1;
+
+message CreateAuditLogRequest {
+  string tenant_id = 1;
+  string actor_id = 2;
+  string event = 3;
+  string ip_address = 4;
+  string metadata_json = 5;
+}
+
+message AuditLogResponse {
+  bool success = 1;
+}
+
+service AuditService {
+  rpc RecordEvent (CreateAuditLogRequest) returns (AuditLogResponse);
+}

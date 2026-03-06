@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package axiom.tenant.v1;
+
+message GetTenantRequest {
+  string id = 1;
+}
+
+message TenantResponse {
+  string id = 1;
+  string name = 2;
+  string slug = 3;
+  optional string primary_color = 4;
+  optional string logo_url = 5;
+}
+
+service TenantService {
+  rpc GetTenantConfig (GetTenantRequest) returns (TenantResponse);
+}

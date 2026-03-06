@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package axiom.user.v1;
+
+message GetUserRequest {
+  string id = 1;
+}
+
+message UserResponse {
+  string id = 1;
+  string email = 2;
+  optional string name = 3;
+  string role = 4;
+  string tenant_id = 5;
+}
+
+service UserService {
+  rpc GetUser (GetUserRequest) returns (UserResponse);
+}
