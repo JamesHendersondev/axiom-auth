@@ -148,3 +148,5 @@ vite.config.ts.timestamp-*
 # Wrangler local state
 apps/auth-edge/.wrangler/
 apps\auth-edge\.wrangler
+
+packages/protos/src/generated/
