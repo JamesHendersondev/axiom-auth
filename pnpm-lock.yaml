@@ -197,6 +197,10 @@ importers:
         version: 5.9.3
 
   packages/protos:
+    dependencies:
+      '@bufbuild/protobuf':
+        specifier: ^2.11.0
+        version: 2.11.0
     devDependencies:
       ts-proto:
         specifier: ^2.11.4
