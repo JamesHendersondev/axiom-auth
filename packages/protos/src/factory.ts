@@ -7,10 +7,26 @@ import {
 
 const clientFactory = createClientFactory();
 
-export const createAxiomClient = <Service extends ServiceDefinition>(
-  definition: Service,
+interface TsProtoMethodDefinition {
+  readonly name: string;
+  readonly requestType: object;
+  readonly requestStream: boolean;
+  readonly responseType: object;
+  readonly responseStream: boolean;
+  readonly options: object;
+}
+
+interface TsProtoServiceDefinition {
+  readonly [method: string]: TsProtoMethodDefinition;
+}
+
+export const createAxiomClient = <T extends TsProtoServiceDefinition>(
+  definition: { methods: T },
   baseUrl: string,
-): Client<Service> => {
+): Client<T & ServiceDefinition> => {
   const channel = createChannel(baseUrl);
-  return clientFactory.create(definition, channel);
+  return clientFactory.create(
+    definition.methods as unknown as ServiceDefinition,
+    channel,
+  ) as Client<T & ServiceDefinition>;
 };
