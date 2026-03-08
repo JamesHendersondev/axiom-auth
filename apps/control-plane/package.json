@@ -1,0 +1,29 @@
+{
+  "name": "@axiom/control-plane",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsup src/index.ts --format esm",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@axiom/config": "workspace:*",
+    "@axiom/core": "workspace:*",
+    "@axiom/database": "workspace:*",
+    "@axiom/protos": "workspace:*",
+    "@axiom/utils": "workspace:*",
+    "@grpc/grpc-js": "^1.14.3",
+    "drizzle-orm": "^0.45.1",
+    "fastify": "^5.8.2",
+    "reflect-metadata": "^0.2.2",
+    "tsyringe": "^4.10.0"
+  },
+  "devDependencies": {
+    "@types/node": "^25.2.3",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
+  }
+}
