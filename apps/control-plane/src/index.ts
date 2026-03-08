@@ -1,6 +1,11 @@
 import 'reflect-metadata';
 import { logger } from '@axiom/utils';
 import fastify, { type FastifyInstance } from 'fastify';
+import { container } from 'tsyringe';
+import { GetUserHandler } from '@/application/queries/get-user.handler';
+import { GetUserQuery } from '@/application/queries/get-user.query';
+import { QueryBus } from '@/infrastructure/bus/query-bus';
+import { GrpcServer } from '@/infrastructure/grpc/grpc-server';
 
 class HttpServer {
   constructor(private app: FastifyInstance = fastify()) {}
@@ -20,6 +25,9 @@ class HttpServer {
 }
 
 const bootstrap = async () => {
+  container.resolve(QueryBus).register(GetUserQuery, GetUserHandler);
+  container.resolve(GrpcServer).start(50051);
+
   const httpServer = new HttpServer();
   await httpServer.start(8000);
 };
