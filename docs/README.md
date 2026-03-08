@@ -40,6 +40,7 @@ _High-level design docs for understanding system topology and security._
 - **[Authentication Flow](./architecture/03-authentication-flow.md)**: Sequence of registration, login (including MFA), and token verification.
 - **[Session Management](./architecture/04-session-management.md)**: Rotation logic, revocation, and cookie security.
 - **[Security & Cryptography](./architecture/05-security-cryptography.md)**: KMS implementation and hashing standards.
+- [CQRS & Bus Architecture](./architecture/06-cqrs-bus-architecture.md): Internal messaging and transactional integrity.
 
 ### 📘 Guides (Implementation)
 
