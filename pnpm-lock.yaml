@@ -139,9 +139,6 @@ importers:
       '@grpc/grpc-js':
         specifier: ^1.14.3
         version: 1.14.3
-      drizzle-orm:
-        specifier: ^0.45.1
-        version: 0.45.1(@cloudflare/workers-types@4.20260214.0)(@types/pg@8.16.0)(@upstash/redis@1.36.2)(pg@8.18.0)(postgres@3.4.8)
       fastify:
         specifier: ^5.8.2
         version: 5.8.2
@@ -151,16 +148,6 @@ importers:
       tsyringe:
         specifier: ^4.10.0
         version: 4.10.0
-    devDependencies:
-      '@types/node':
-        specifier: ^25.2.3
-        version: 25.2.3
-      tsx:
-        specifier: ^4.21.0
-        version: 4.21.0
-      typescript:
-        specifier: ^5.9.3
-        version: 5.9.3
 
   packages/config:
     devDependencies:
@@ -5742,6 +5729,7 @@ snapshots:
       get-tsconfig: 4.13.6
     optionalDependencies:
       fsevents: 2.3.3
+    optional: true
 
   tsyringe@4.10.0:
     dependencies:
