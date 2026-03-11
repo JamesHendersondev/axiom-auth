@@ -16,7 +16,6 @@
     "@upstash/redis": "^1.36.2",
     "hono": "^4.11.7",
     "pino": "^10.3.0",
-    "postgres": "^3.4.8",
     "valibot": "^1.2.0"
   },
   "devDependencies": {

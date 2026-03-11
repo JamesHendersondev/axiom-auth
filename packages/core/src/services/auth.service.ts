@@ -1,5 +1,7 @@
 import { MfaStatus, TokenScope } from '@axiom/config';
 import {
+  and,
+  eq,
   mfaFactors,
   type sessions,
   type TenantScope,
@@ -7,7 +9,6 @@ import {
   users,
 } from '@axiom/database';
 import { ApiError, generateFingerprint } from '@axiom/utils';
-import { and, eq } from 'drizzle-orm';
 import type { TokenService } from '../crypto/token.service';
 import type { MfaService } from '../security/mfa.service';
 import type { PasswordService } from '../security/password.service';

@@ -1,7 +1,6 @@
 import * as schema from '@axiom/database';
-import { KeyRepository, UnitOfWork } from '@axiom/database';
+import { drizzle, KeyRepository, type PostgresJsDatabase, UnitOfWork } from '@axiom/database';
 import { env } from '@axiom/utils/env';
-import { drizzle, type PostgresJsDatabase } from 'drizzle-orm/postgres-js';
 import Redis from 'ioredis';
 import postgres from 'postgres';
 import { KeyService } from '../crypto/key.service';

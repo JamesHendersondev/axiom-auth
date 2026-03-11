@@ -1,7 +1,6 @@
 import crypto from 'node:crypto';
 import { AUTH_CONFIG } from '@axiom/config';
-import { sessions, type UnitOfWork, type users } from '@axiom/database';
-import { eq } from 'drizzle-orm';
+import { eq, sessions, type UnitOfWork, type users } from '@axiom/database';
 
 type SessionType = typeof sessions.$inferSelect & {
   user: typeof users.$inferSelect;
