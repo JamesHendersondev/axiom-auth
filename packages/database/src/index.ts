@@ -1,4 +1,6 @@
 export * from 'drizzle-orm';
+export type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
+export { drizzle } from 'drizzle-orm/postgres-js';
 export * from './repositories/backup-code.repository';
 export * from './repositories/key.repository';
 export * from './repositories/mfa.repository.ts';

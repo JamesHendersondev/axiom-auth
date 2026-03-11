@@ -1,9 +1,8 @@
 /** biome-ignore-all lint/style/useNamingConvention: ENV */
 
 import { createTestRedis, KeyService } from '@axiom/core';
-import { KeyRepository } from '@axiom/database';
+import { drizzle, KeyRepository } from '@axiom/database';
 import { env } from '@axiom/utils/env';
-import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import app from '@/index';

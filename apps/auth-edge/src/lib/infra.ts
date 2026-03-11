@@ -1,6 +1,6 @@
 import * as schema from '@axiom/database';
+import { drizzle, type PostgresJsDatabase } from '@axiom/database';
 import { Redis } from '@upstash/redis';
-import { drizzle, type PostgresJsDatabase } from 'drizzle-orm/postgres-js';
 import type { Context } from 'hono';
 import postgres from 'postgres';
 import type { HonoContext } from '@/types';
