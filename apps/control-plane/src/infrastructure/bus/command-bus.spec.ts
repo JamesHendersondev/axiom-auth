@@ -1,8 +1,7 @@
 import 'reflect-metadata';
 import { TestContext } from '@axiom/core';
 import type { TenantScope } from '@axiom/database';
-import { tenants } from '@axiom/database';
-import { eq } from 'drizzle-orm';
+import { eq, tenants } from '@axiom/database';
 import { container, injectable } from 'tsyringe';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Command } from '@/application/core/command';
