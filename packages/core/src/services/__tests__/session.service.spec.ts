@@ -1,6 +1,5 @@
 import * as schema from '@axiom/database';
 import { insertTenant, insertUser } from '@axiom/database';
-import { eq } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { TestContext } from '@/testing/test-context';
 
@@ -27,7 +26,7 @@ describe('Session Service Unit Testing', async () => {
       await ctx.db
         .select()
         .from(schema.sessions)
-        .where(eq(schema.sessions.id, token.session.id))
+        .where(schema.eq(schema.sessions.id, token.session.id))
         .limit(1)
         .execute()
     )[0];

@@ -2,7 +2,6 @@ import * as schema from '@axiom/database';
 import { drizzle, KeyRepository, type PostgresJsDatabase, UnitOfWork } from '@axiom/database';
 import { env } from '@axiom/utils/env';
 import Redis from 'ioredis';
-import postgres from 'postgres';
 import { KeyService } from '../crypto/key.service';
 import { TokenService } from '../crypto/token.service';
 import { IoRedisAdapter } from '../infrastructure/redis/adapters/ioredis.adapter';
@@ -22,13 +21,13 @@ export class TestContext {
   public uow: UnitOfWork;
   public sessionService: SessionService;
   public readonly tenantId: string;
-  private sql: postgres.Sql;
+  private sql: schema.postgres.Sql;
   private redisClient: Redis;
   public mfaService: MfaService;
 
   private constructor(tenantId: string, pepper: string) {
     this.tenantId = tenantId;
-    this.sql = postgres(env.DATABASE_URL, { max: 10 });
+    this.sql = schema.postgres(env.DATABASE_URL, { max: 10 });
     this.db = drizzle(this.sql, { schema });
     this.redisClient = new Redis(env.REDIS_URL);
     this.redis = new RedisService(

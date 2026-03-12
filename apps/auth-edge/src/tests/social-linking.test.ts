@@ -1,6 +1,5 @@
 import { TestContext } from '@axiom/core';
 import * as schema from '@axiom/database';
-import * as orm from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 describe('Social Identity Linking Integration', () => {
@@ -37,13 +36,16 @@ describe('Social Identity Linking Integration', () => {
       await ctx.db
         .select()
         .from(schema.users)
-        .where(orm.eq(schema.users.email, 'sarah@example.com'))
+        .where(schema.eq(schema.users.email, 'sarah@example.com'))
     ).filter((userOnDb) => userOnDb.id === user.id && userOnDb.name === user.name);
 
     expect(isAssertIntegrity.length).toBe(1);
 
     const isAssertLinking = (
-      await ctx.db.select().from(schema.identities).where(orm.eq(schema.identities.userId, user.id))
+      await ctx.db
+        .select()
+        .from(schema.identities)
+        .where(schema.eq(schema.identities.userId, user.id))
     ).filter((identities) => identities.userId === user.id);
 
     expect(isAssertLinking.length).toBe(2);
