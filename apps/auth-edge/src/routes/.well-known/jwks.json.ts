@@ -1,9 +1,8 @@
 import { KeyService, RedisService, UpstashAdapter } from '@axiom/core';
 import * as schema from '@axiom/database';
-import { drizzle, KeyRepository } from '@axiom/database';
+import { drizzle, KeyRepository, postgres } from '@axiom/database';
 import { Redis } from '@upstash/redis';
 import { Hono } from 'hono';
-import postgres from 'postgres';
 import type { HonoContext } from '@/types';
 
 const jwks = new Hono<HonoContext>();
