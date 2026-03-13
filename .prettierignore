@@ -1,0 +1,14 @@
+# Package Manager
+pnpm-lock.yaml
+
+# Build Outputs
+dist
+.next
+.turbo
+
+# System/IDE
+.env
+.env.*
+.vscode
+.idea
+node_modules

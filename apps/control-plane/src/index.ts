@@ -1,0 +1,45 @@
+import 'reflect-metadata';
+import { connect } from '@axiom/database';
+import { logger } from '@axiom/utils';
+import fastify, { type FastifyInstance } from 'fastify';
+import { container } from 'tsyringe';
+import { GetUserHandler } from '@/application/queries/get-user.handler';
+import { GetUserQuery } from '@/application/queries/get-user.query';
+import { QueryBus } from '@/infrastructure/bus/query-bus';
+import { GrpcServer } from '@/infrastructure/grpc/grpc-server';
+
+class HttpServer {
+  constructor(private app: FastifyInstance = fastify()) {}
+
+  async start(port = 8000) {
+    return new Promise<void>((resolve, reject) => {
+      this.app.listen({ port, host: '0.0.0.0' }, (err, address) => {
+        if (err) {
+          logger.error(err);
+          return reject(err);
+        }
+        logger.info(`Control Plane Server listening at ${address}`);
+        resolve();
+      });
+    });
+  }
+}
+
+const bootstrap = async () => {
+  const dbUrl = process.env.DATABASE_URL;
+  if (!dbUrl) {
+    throw new Error('DATABASE_URL environment variable is required');
+  }
+  connect(dbUrl);
+
+  container.resolve(QueryBus).register(GetUserQuery, GetUserHandler);
+  container.resolve(GrpcServer).start(50051);
+
+  const httpServer = new HttpServer();
+  await httpServer.start(8000);
+};
+
+await bootstrap().catch((err) => {
+  logger.error(err);
+  process.exit(1);
+});

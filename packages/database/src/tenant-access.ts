@@ -1,8 +1,7 @@
-import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
+import type { DatabaseInstance } from './connection';
 import { BackupCodeRepository } from './repositories/backup-code.repository';
 import { TenantRepository } from './repositories/tenant.repository';
 import { UserRepository } from './repositories/user.repository';
-import type * as schema from './schema';
 
 export class TenantScope {
   private postCommitHooks: Array<() => Promise<void>> = [];
@@ -12,7 +11,7 @@ export class TenantScope {
   public readonly tenants: TenantRepository;
 
   constructor(
-    public readonly db: PostgresJsDatabase<typeof schema>,
+    public readonly db: DatabaseInstance,
     readonly tenantId: string,
   ) {
     this.users = new UserRepository(db, tenantId);

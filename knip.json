@@ -1,26 +1,45 @@
 {
   "$schema": "https://unpkg.com/knip@5/schema.json",
-  "ignore": ["**/*.d.ts", ".dependency-cruiser.js"],
+  "ignore": ["**/*.d.ts", "**/*.snap", ".dependency-cruiser.js", "**/dist/**", "**/drizzle/**"],
   "ignoreDependencies": [
     "pnpm",
     "turbo",
     "@biomejs/biome",
     "knip",
     "dependency-cruiser",
-    "typescript"
+    "typescript",
+    "tsx",
+    "tsup",
+    "wrangler",
+    "drizzle-kit",
+    "protoc",
+    "ts-proto",
+    "pino-pretty"
   ],
   "workspaces": {
     ".": {
-      "entry": ["scripts/*.ts"]
+      "entry": ["vitest.config.ts", "commitlint.config.js"]
     },
     "apps/auth-edge": {
-      "entry": ["src/index.ts", "src/worker.ts"]
+      "entry": "src/index.ts"
     },
     "apps/control-plane": {
-      "entry": ["src/index.ts", "src/server.ts"]
+      "entry": "src/index.ts"
+    },
+    "packages/database": {
+      "entry": ["src/index.ts", "drizzle.config.ts"]
+    },
+    "packages/utils": {
+      "entry": ["src/index.ts", "src/testing.ts", "src/config/env.ts", "src/config/env-loader.ts"]
+    },
+    "packages/protos": {
+      "entry": ["src/index.ts", "src/generated/*.ts"]
     },
     "packages/*": {
-      "entry": ["src/index.ts"]
+      "entry": "src/index.ts"
+    },
+    "tests": {
+      "entry": ["global-setup.ts", "setup-file.ts"]
     }
   }
 }

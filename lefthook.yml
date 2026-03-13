@@ -5,7 +5,7 @@ pre-push:
       run: pnpm biome check {all_files}
     prettier-check:
       glob: '*.{js,ts,cjs,mjs,d.cts,d.mts,json,jsonc,md,yml,yaml}'
-      run: pnpm prettier --check --ignore-unknown {all_files}
+      run: pnpm prettier --check . --ignore-unknown
     dep-cruise:
       run: pnpm dep:check
     typecheck:

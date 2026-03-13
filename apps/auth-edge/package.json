@@ -13,17 +13,12 @@
     "@axiom/core": "workspace:*",
     "@axiom/database": "workspace:*",
     "@axiom/utils": "workspace:*",
-    "@upstash/redis": "^1.36.2",
-    "drizzle-orm": "^0.45.1",
-    "hono": "^4.11.7",
-    "pino": "^10.3.0",
-    "postgres": "^3.4.8",
+    "@upstash/redis": "^1.37.0",
+    "hono": "^4.12.7",
     "valibot": "^1.2.0"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^4.20260205.0",
-    "otpauth": "^9.5.0",
-    "typescript": "^5.9.3",
-    "wrangler": "^4.63.0"
+    "@cloudflare/workers-types": "^4.20260313.1",
+    "otpauth": "^9.5.0"
   }
 }

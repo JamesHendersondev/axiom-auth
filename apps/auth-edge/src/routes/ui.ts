@@ -1,5 +1,5 @@
-import type { Context } from 'Hono';
-import { Hono } from 'Hono';
+import type { Context } from 'hono';
+import { Hono } from 'hono';
 import { secureHeaders } from 'hono/secure-headers';
 import { servicesMiddleware } from '@/middleware/services';
 import { loadTenantTheme } from '@/middleware/theme';
