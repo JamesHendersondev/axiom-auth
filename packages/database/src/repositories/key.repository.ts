@@ -1,10 +1,10 @@
 import { and, desc, eq, or } from 'drizzle-orm';
 import type { DatabaseInstance } from '@/connection';
-import { keys } from '../schema';
+import * as schema from '../schema';
 import type { TenantScope } from '../tenant-access';
 import type { UnitOfWork } from '../unit-of-work';
 
-export type KeyRecord = typeof keys.$inferSelect;
+export type KeyRecord = typeof schema.keys.$inferSelect;
 
 export class KeyRepository {
   constructor(
@@ -12,8 +12,11 @@ export class KeyRepository {
     protected readonly unitOfWork?: UnitOfWork,
   ) {}
 
-  async create(data: typeof keys.$inferInsert): Promise<{ kid: string }> {
-    const [{ id }] = await this.db.insert(keys).values(data).returning({ id: keys.id });
+  async create(data: typeof schema.keys.$inferInsert): Promise<{ kid: string }> {
+    const [{ id }] = await this.db
+      .insert(schema.keys)
+      .values(data)
+      .returning({ id: schema.keys.id });
 
     return { kid: id };
   }
@@ -21,11 +24,15 @@ export class KeyRepository {
   async findById(id: string): Promise<KeyRecord | undefined> {
     const result = await this.db
       .select()
-      .from(keys)
+      .from(schema.keys)
       .where(
         and(
-          eq(keys.id, id),
-          or(eq(keys.status, 'active'), eq(keys.status, 'standby'), eq(keys.status, 'retired')),
+          eq(schema.keys.id, id),
+          or(
+            eq(schema.keys.status, 'active'),
+            eq(schema.keys.status, 'standby'),
+            eq(schema.keys.status, 'retired'),
+          ),
         ),
       )
       .limit(1);
@@ -36,46 +43,56 @@ export class KeyRepository {
     if (recordKey) {
       const result = await this.db
         .select()
-        .from(keys)
-        .where(and(eq(keys.status, 'active'), eq(keys.id, recordKey)));
+        .from(schema.keys)
+        .where(and(eq(schema.keys.status, 'active'), eq(schema.keys.id, recordKey)));
       return result[0];
     }
     const result = await this.db
       .select()
-      .from(keys)
-      .where(eq(keys.status, 'active'))
-      .orderBy(desc(keys.createdAt))
+      .from(schema.keys)
+      .where(eq(schema.keys.status, 'active'))
+      .orderBy(desc(schema.keys.createdAt))
       .limit(1);
     return result[0];
   }
 
   async findAllPublicKeys(): Promise<string[]> {
     const result = await this.db
-      .select({ publicKey: keys.publicKey })
-      .from(keys)
-      .where(or(eq(keys.status, 'active'), eq(keys.status, 'standby')))
-      .orderBy(desc(keys.createdAt));
+      .select({ publicKey: schema.keys.publicKey })
+      .from(schema.keys)
+      .where(or(eq(schema.keys.status, 'active'), eq(schema.keys.status, 'standby')))
+      .orderBy(desc(schema.keys.createdAt));
 
     return result.map((r) => r.publicKey);
   }
 
   async updateStatus(id: string, status: 'active' | 'standby' | 'retired'): Promise<KeyRecord> {
-    const result = await this.db.update(keys).set({ status }).where(eq(keys.id, id)).returning();
+    const result = await this.db
+      .update(schema.keys)
+      .set({ status })
+      .where(eq(schema.keys.id, id))
+      .returning();
 
     return result[0];
   }
 
   async rotateKey(
     this: KeyRepository & { unitOfWork: UnitOfWork },
-    data: typeof keys.$inferInsert,
+    data: typeof schema.keys.$inferInsert,
     oldKeyId: string,
   ): Promise<KeyRecord> {
     return await this.unitOfWork.execute(async (scope: TenantScope) => {
-      await scope.db.update(keys).set({ status: 'retired' }).where(eq(keys.status, 'standby'));
+      await scope.db
+        .update(schema.keys)
+        .set({ status: 'retired' })
+        .where(eq(schema.keys.status, 'standby'));
 
-      await scope.db.update(keys).set({ status: 'standby' }).where(eq(keys.id, oldKeyId));
+      await scope.db
+        .update(schema.keys)
+        .set({ status: 'standby' })
+        .where(eq(schema.keys.id, oldKeyId));
 
-      return (await scope.db.insert(keys).values(data).returning())[0];
+      return (await scope.db.insert(schema.keys).values(data).returning())[0];
     });
   }
 }
