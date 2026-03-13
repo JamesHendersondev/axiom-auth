@@ -57,12 +57,10 @@ const getMfaService = (passwordService: PasswordService): MfaService => {
   return mfaServiceInstance;
 };
 
-export interface ServiceConfig {
-  tenantId: string;
-  authPepper: string;
-}
-
-export const createServices = (connections: Connections, config: ServiceConfig) => {
+export const createServices = (
+  connections: Connections,
+  config: { tenantId: string; authPepper: string },
+) => {
   const redisService = getRedisService(connections.redis);
   const tokenService = getTokenService(redisService);
   const passwordService = getPasswordService(config.authPepper);

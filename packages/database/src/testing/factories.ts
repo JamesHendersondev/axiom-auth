@@ -1,6 +1,9 @@
+import { getFakeIp, getFakeUserAgent } from '@axiom/utils/testing';
 import { faker } from '@faker-js/faker';
 import type { DatabaseInstance } from '../connection';
 import * as schema from '../schema';
+
+export { getFakeIp, getFakeUserAgent };
 
 export const createTenantData = (overrides?: Partial<typeof schema.tenants.$inferInsert>) => {
   const name = faker.company.name();
@@ -59,7 +62,3 @@ export const insertIdentity = async (
     .returning();
   return record;
 };
-
-export const getFakeIp = (): string => faker.internet.ip();
-
-export const getFakeUserAgent = (): string => faker.internet.userAgent();

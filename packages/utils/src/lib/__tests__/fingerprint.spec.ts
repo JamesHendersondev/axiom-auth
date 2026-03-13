@@ -1,5 +1,5 @@
-import { getFakeIp, getFakeUserAgent } from '@axiom/database';
 import { describe, expect, it } from 'vitest';
+import { getFakeIp, getFakeUserAgent } from '../../testing';
 import { generateFingerprint } from '../fingerprint';
 
 describe('Fingerprint Unit Testing', () => {
