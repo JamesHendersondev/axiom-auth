@@ -1,3 +1,4 @@
+import { connect } from '@axiom/database';
 import { logger as baseLogger } from '@axiom/utils';
 import type { Context, Next } from 'hono';
 import { getConnectionsFromEnv } from '@/lib/infra';
@@ -19,5 +20,6 @@ export const initMiddleware = async (c: Context<HonoContext>, next: Next) => {
     const _ignore = e;
   }
 
+  connect(c.env.DATABASE_URL);
   return await next();
 };
