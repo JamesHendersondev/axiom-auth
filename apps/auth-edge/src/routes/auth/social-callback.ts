@@ -11,6 +11,10 @@ socialCallback.get('/:provider', async (c: Context<HonoContext>) => {
   const { code, state } = c.req.query();
   const services = c.get('services');
 
+  if (!provider || !code || !state) {
+    throw new ApiError('SYSTEM.INVALID_REQUEST_BODY', 'Missing required OAuth parameters.');
+  }
+
   const cookieState = services.cookieService.getOauthStateCookie(c);
   if (!cookieState) {
     throw new ApiError('AUTH.INVALID_SESSION');
@@ -48,7 +52,6 @@ socialCallback.get('/:provider', async (c: Context<HonoContext>) => {
 
   if (result.status === 'SUCCESS') {
     services.cookieService.setSessionCookie(c, result.refreshToken, result.session.expiresAt);
-
     services.cookieService.clearOauthStateCookie(c);
 
     const destination = validated.rd || '/dashboard';
