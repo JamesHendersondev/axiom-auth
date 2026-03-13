@@ -1,5 +1,5 @@
 import { faker } from '@faker-js/faker';
-import type { DatabaseInstance } from '@/connection';
+import type { DatabaseInstance } from '../connection';
 import * as schema from '../schema';
 
 export const createTenantData = (overrides?: Partial<typeof schema.tenants.$inferInsert>) => {

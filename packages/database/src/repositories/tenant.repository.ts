@@ -1,5 +1,5 @@
 import * as orm from 'drizzle-orm';
-import type { DatabaseInstance } from '@/connection';
+import type { DatabaseInstance } from '../connection';
 import * as schema from '../schema';
 
 export class TenantRepository {
@@ -17,7 +17,7 @@ export class TenantRepository {
         ),
       )
       .limit(1)
-      .then((rows) => rows[0] ?? null);
+      .then((rows: (typeof schema.tenantOauthConfigs.$inferSelect)[]) => rows[0] ?? null);
   }
 
   async getBranding(tenantId: string) {
@@ -26,7 +26,7 @@ export class TenantRepository {
       .from(schema.tenants)
       .where(orm.eq(schema.tenants.id, tenantId))
       .limit(1)
-      .then((rows) => rows[0] ?? null);
+      .then((rows: (typeof schema.tenants.$inferSelect)[]) => rows[0] ?? null);
   }
 
   async updateBranding(

@@ -1,6 +1,6 @@
 import { OutboxStatus } from '@axiom/config';
 import * as orm from 'drizzle-orm';
-import type { DatabaseInstance } from '@/connection';
+import type { DatabaseInstance } from '../connection';
 import * as schema from '../schema';
 
 export class OutboxRepository {

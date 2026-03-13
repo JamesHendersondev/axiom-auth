@@ -46,10 +46,11 @@ export class AuthService {
     private readonly sessionService: SessionService,
     private readonly mfaService: MfaService,
   ) {}
+
   async register(data: RegisterSchema): Promise<typeof schema.users.$inferSelect> {
     const email = data.email.toLowerCase().trim();
 
-    return await this.unitOfWork.execute(async (scope) => {
+    return await this.unitOfWork.execute(async (scope: TenantScope) => {
       const existingUser = await scope.users.findByEmail(email);
       if (existingUser) throw new ApiError('AUTH.USER_ALREADY_EXISTS');
 
@@ -72,9 +73,11 @@ export class AuthService {
 
   async login(data: LoginInput): Promise<LoginResult> {
     const email = data.email.toLowerCase().trim();
-    return this.unitOfWork.execute(async (scope) => {
+    return this.unitOfWork.execute(async (scope: TenantScope) => {
       const user = await scope.users.findByEmail(email);
-      const identityRecord = user?.identities.find((id) => id.provider === EMAIL_PROVIDER);
+      const identityRecord = user?.identities.find(
+        (id: { provider: string }) => id.provider === EMAIL_PROVIDER,
+      );
       const hashToVerify = identityRecord?.passwordHash || this.passwordService.dummyHash;
       const isValid = await this.passwordService.verify(hashToVerify, data.password);
 
@@ -107,12 +110,13 @@ export class AuthService {
   ): Promise<LoginResult> {
     const normalizedEmail = email.toLowerCase().trim();
 
-    const user = await this.unitOfWork.execute(async (scope) => {
+    const user = await this.unitOfWork.execute(async (scope: TenantScope) => {
       const existingUser = await scope.users.findByEmail(normalizedEmail);
 
       if (existingUser) {
         const identityRecord = existingUser.identities.find(
-          (id) => id.provider === provider && id.providerId === providerId,
+          (id: { provider: string; providerId: string }) =>
+            id.provider === provider && id.providerId === providerId,
         );
 
         if (identityRecord) {
@@ -156,7 +160,7 @@ export class AuthService {
 
     const userId = payload.sub;
 
-    return this.unitOfWork.execute(async (scope) => {
+    return this.unitOfWork.execute(async (scope: TenantScope) => {
       const user = await scope.db.query.users.findFirst({
         where: eq(schema.users.id, userId),
       });

@@ -46,7 +46,7 @@ export class UnitOfWork {
     if (usedScope) {
       const hooks = usedScope.getHooks();
       if (hooks.length > 0) {
-        Promise.allSettled(hooks.map((hook) => hook())).catch((err) => {
+        Promise.allSettled(hooks.map((hook) => hook())).catch((err: unknown) => {
           logger.error({ err, tenantId: this.tenantId }, 'UnitOfWork: Post-commit hook failed');
         });
       }

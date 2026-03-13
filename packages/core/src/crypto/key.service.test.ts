@@ -1,6 +1,12 @@
 import { KeyStatus, UserRole } from '@axiom/config';
-import * as schema from '@axiom/database';
-import { KeyRepository, UnitOfWork } from '@axiom/database';
+import {
+  connect,
+  type DatabaseInstance,
+  eq,
+  KeyRepository,
+  schema,
+  UnitOfWork,
+} from '@axiom/database';
 import { env } from '@axiom/utils/env';
 import Redis from 'ioredis';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -12,9 +18,8 @@ import { TokenService } from './token.service';
 
 describe('Crypto testing', async () => {
   const filePrefix = crypto.randomUUID();
-  const queryClient = schema.postgres(env.DATABASE_URL);
-  const db = schema.drizzle(queryClient, { schema }) as any;
-  const unitOfWork = new UnitOfWork(db, filePrefix);
+  const db: DatabaseInstance = connect(env.DATABASE_URL);
+  const unitOfWork = new UnitOfWork(filePrefix, db);
   const keyRepository = new KeyRepository(db, unitOfWork);
   const redisClient = new Redis(env.REDIS_URL);
   const adapter = new IoRedisAdapter(redisClient);
@@ -27,7 +32,6 @@ describe('Crypto testing', async () => {
   });
 
   afterAll(async () => {
-    await queryClient.end();
     await redisClient.quit();
   });
 
@@ -91,7 +95,7 @@ describe('Crypto testing', async () => {
     const keyC = await keyService.rotateKeys(keyB.kid);
     if (!keyC || typeof keyC === 'boolean') throw new Error('keyC is not generated');
 
-    await db.delete(schema.keys).where(schema.eq(schema.keys.id, kid));
+    await db.delete(schema.keys).where(eq(schema.keys.id, kid));
 
     await redisService.del(CacheKeys.kms.publicKey(kid));
     await redisService.del(CacheKeys.kms.jwks());

@@ -1,5 +1,5 @@
 import { and, eq, isNull } from 'drizzle-orm';
-import type { DatabaseInstance } from '@/connection';
+import type { DatabaseInstance } from '../connection';
 import * as schema from '../schema';
 
 export class BackupCodeRepository {

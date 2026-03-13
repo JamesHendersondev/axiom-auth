@@ -1,10 +1,6 @@
-import * as schema from '@axiom/database';
-import { drizzle, postgres } from '@axiom/database';
 import { Redis } from '@upstash/redis';
 import type { Context } from 'hono';
 import type { HonoContext } from '@/types';
-
-export type DatabaseConnection = schema.DatabaseInstance;
 
 export interface RedisConfig {
   url: string;
@@ -13,30 +9,9 @@ export interface RedisConfig {
 
 export interface Connections {
   redis: Redis;
-  db: DatabaseConnection;
 }
 
-let dbInstance: DatabaseConnection | null = null;
 let redisInstance: Redis | null = null;
-let sqlClient: postgres.Sql | null = null;
-
-export const getDb = (
-  url: string,
-  options?: postgres.Options<Record<string, never>>,
-): DatabaseConnection => {
-  if (!dbInstance) {
-    sqlClient = postgres(url, {
-      max: 10,
-      // biome-ignore lint/style/useNamingConvention: Library requirement
-      idle_timeout: 20,
-      // biome-ignore lint/style/useNamingConvention: Library requirement
-      connect_timeout: 10,
-      ...options,
-    });
-    dbInstance = drizzle(sqlClient, { schema });
-  }
-  return dbInstance;
-};
 
 export const getRedis = (url: string, token: string): Redis => {
   if (!redisInstance) {
@@ -52,30 +27,15 @@ export const getRedis = (url: string, token: string): Redis => {
   return redisInstance;
 };
 
-export const getConnections = (databaseUrl: string, redis: RedisConfig): Connections => {
-  return {
-    db: getDb(databaseUrl),
-    redis: getRedis(redis.url, redis.token),
-  };
-};
-
-export const closeConnections = async (): Promise<void> => {
-  if (sqlClient) {
-    await sqlClient.end();
-    sqlClient = null;
-  }
-  dbInstance = null;
-  redisInstance = null;
-};
-
 export const getConnectionsFromEnv = (c: Context<HonoContext>): Connections => {
-  const databaseUrl = c.env.DATABASE_URL;
   const redisUrl = c.env.EDGE_REDIS_URL;
   const redisToken = c.env.EDGE_REDIS_TOKEN;
 
-  if (!databaseUrl || !redisUrl || !redisToken) {
-    throw new Error('Missing required environment variables');
+  if (!redisUrl || !redisToken) {
+    throw new Error('Missing required Redis environment variables');
   }
 
-  return getConnections(databaseUrl, { url: redisUrl, token: redisToken });
+  return {
+    redis: getRedis(redisUrl, redisToken),
+  };
 };

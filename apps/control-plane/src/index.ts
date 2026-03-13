@@ -1,4 +1,5 @@
 import 'reflect-metadata';
+import { connect } from '@axiom/database';
 import { logger } from '@axiom/utils';
 import fastify, { type FastifyInstance } from 'fastify';
 import { container } from 'tsyringe';
@@ -25,6 +26,12 @@ class HttpServer {
 }
 
 const bootstrap = async () => {
+  const dbUrl = process.env.DATABASE_URL;
+  if (!dbUrl) {
+    throw new Error('DATABASE_URL environment variable is required');
+  }
+  connect(dbUrl);
+
   container.resolve(QueryBus).register(GetUserQuery, GetUserHandler);
   container.resolve(GrpcServer).start(50051);
 

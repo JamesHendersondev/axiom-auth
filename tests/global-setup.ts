@@ -1,36 +1,25 @@
-import { logger } from '@axiom/utils';
+import { close, connect, sql } from '@axiom/database';
 import { env } from '@axiom/utils/env';
 import { loadEnv } from '@axiom/utils/env-loader';
 import Redis from 'ioredis';
-import { Client } from 'pg';
 
 loadEnv({ env: 'test' });
 
 const setup = async () => {
-  logger.info('🔍 Checking Local Test Environment...');
-
   const dbUrl = env.DATABASE_URL;
   const redisUrl = env.REDIS_URL;
 
   if (!dbUrl || !redisUrl) {
-    throw new Error('❌ Missing DATABASE_URL or REDIS_URL in .env.test');
+    throw new Error('DATABASE_URL or REDIS_URL missing in .env.test');
   }
 
-  if (!dbUrl.includes('test') && !dbUrl.includes('localhost') && !dbUrl.includes('127.0.0.1')) {
-    logger.warn('⚠️  WARNING: You are running tests against a non-local database!');
-    logger.warn(`   Target: ${dbUrl}`);
-  }
-
-  const client = new Client({ connectionString: dbUrl });
+  const db = connect(dbUrl);
   const redis = new Redis(redisUrl);
 
   try {
-    await client.connect();
-    await client.query('SELECT 1');
     await redis.ping();
-    logger.info('✅ Connected to Test Database and Redis.');
 
-    await client.query(`
+    await db.execute(sql`
       DO $$ DECLARE
         r RECORD;
       BEGIN
@@ -41,14 +30,9 @@ const setup = async () => {
     `);
 
     await redis.flushall();
-    logger.info('🧹 Database tables truncated and Redis flushed.');
-
-    await client.end();
+  } finally {
     await redis.quit();
-  } catch (error) {
-    logger.error('❌ Could not set up Test Database or Redis.');
-    logger.error('   Ensure your .env.test is correct and Postgres/Redis are running.');
-    throw error;
+    await close();
   }
 };
 

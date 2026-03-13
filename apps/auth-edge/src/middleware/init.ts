@@ -10,6 +10,7 @@ export const initMiddleware = async (c: Context<HonoContext>, next: Next) => {
   const log = baseLogger?.child ? baseLogger.child({ traceId }) : baseLogger;
 
   c.set('success', success);
+  connect(c.env.DATABASE_URL);
   c.set('connections', getConnectionsFromEnv);
   c.set('traceId', traceId);
   c.set('logger', log);
@@ -20,6 +21,5 @@ export const initMiddleware = async (c: Context<HonoContext>, next: Next) => {
     const _ignore = e;
   }
 
-  connect(c.env.DATABASE_URL);
   return await next();
 };

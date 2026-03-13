@@ -1,5 +1,5 @@
 import { and, desc, eq, or } from 'drizzle-orm';
-import type { DatabaseInstance } from '@/connection';
+import type { DatabaseInstance } from '../connection';
 import * as schema from '../schema';
 import type { TenantScope } from '../tenant-access';
 import type { UnitOfWork } from '../unit-of-work';
@@ -63,7 +63,7 @@ export class KeyRepository {
       .where(or(eq(schema.keys.status, 'active'), eq(schema.keys.status, 'standby')))
       .orderBy(desc(schema.keys.createdAt));
 
-    return result.map((r) => r.publicKey);
+    return result.map((r: { publicKey: string }) => r.publicKey);
   }
 
   async updateStatus(id: string, status: 'active' | 'standby' | 'retired'): Promise<KeyRecord> {
