@@ -2,27 +2,20 @@
 
 import { OutboxStatus } from '@axiom/config';
 import { RedisService, UpstashAdapter } from '@axiom/core';
-import * as schema from '@axiom/database';
-import { outbox } from '@axiom/database';
+import { and, drizzle, eq, postgres, schema } from '@axiom/database';
 import { env } from '@axiom/utils/env';
 import { Redis } from '@upstash/redis';
-import { and, eq } from 'drizzle-orm';
-import { drizzle } from 'drizzle-orm/postgres-js';
 import type { Context } from 'hono';
-import postgres from 'postgres';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { outboxProcessor } from './outbox-processor';
 
 describe('Outbox Processor Middleware', () => {
   const sql = postgres(env.DATABASE_URL);
-
   const db = drizzle(sql, { schema });
-
   const redisClient = new Redis({
     url: env.EDGE_REDIS_URL,
     token: env.EDGE_REDIS_TOKEN,
   });
-
   const redisService = new RedisService(new UpstashAdapter(redisClient));
 
   let tenantId: string;
@@ -48,7 +41,7 @@ describe('Outbox Processor Middleware', () => {
     const payload = { test: true };
 
     const [event] = await db
-      .insert(outbox)
+      .insert(schema.outbox)
       .values({
         status: OutboxStatus.PENDING,
         payload,
@@ -93,8 +86,8 @@ describe('Outbox Processor Middleware', () => {
 
     const processedEvent = await db
       .select()
-      .from(outbox)
-      .where(and(eq(outbox.id, event.id), eq(outbox.status, OutboxStatus.PROCESSED)))
+      .from(schema.outbox)
+      .where(and(eq(schema.outbox.id, event.id), eq(schema.outbox.status, OutboxStatus.PROCESSED)))
       .limit(1);
 
     expect(processedEvent.length).toBe(1);

@@ -10,5 +10,3 @@ export const DB_CONSTRAINT_MAP: Record<string, MessageKey> = {
   backup_codes_code_hash_idx: 'SYSTEM.INTERNAL_ERROR',
   tenant_provider_idx: 'SYSTEM.INVALID_REQUEST_BODY',
 } as const;
-
-export type KnownDatabaseConstraint = keyof typeof DB_CONSTRAINT_MAP;

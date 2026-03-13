@@ -1,3 +1,4 @@
+import { faker } from '@faker-js/faker';
 import { expect } from 'vitest';
 import { getMessage, type MessageKey } from './lib/messages';
 import type { ApiResponse } from './types';
@@ -5,8 +6,10 @@ import type { ApiResponse } from './types';
 export * from './testing/auth-helpers';
 export * from './testing/test-env';
 
-// biome-ignore lint/suspicious/noExplicitAny: The 'any' type is a necessary escape hatch here
-export const assertApiResponse = async <T = any>(
+export const getFakeIp = (): string => faker.internet.ip();
+export const getFakeUserAgent = (): string => faker.internet.userAgent();
+
+export const assertApiResponse = async <T = unknown>(
   res: Response,
   expectedKey: MessageKey,
 ): Promise<ApiResponse<T> & { status: number; headers: Record<string, string> }> => {

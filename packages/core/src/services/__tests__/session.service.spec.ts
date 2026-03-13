@@ -1,13 +1,11 @@
-import * as schema from '@axiom/database';
-import { insertTenant, insertUser } from '@axiom/database';
-import { eq } from 'drizzle-orm';
+import { eq, getFakeIp, getFakeUserAgent, insertTenant, insertUser, schema } from '@axiom/database';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { TestContext } from '@/testing/test-context';
 
 describe('Session Service Unit Testing', async () => {
   let ctx: TestContext;
-  let tenant: Omit<typeof schema.tenants.$inferInsert, 'id'> & { id: string };
-  let user: Omit<typeof schema.users.$inferInsert, 'id'> & { id: string };
+  let tenant: typeof schema.tenants.$inferSelect;
+  let user: typeof schema.users.$inferSelect;
 
   beforeEach(async () => {
     ctx = await TestContext.create();
@@ -20,8 +18,8 @@ describe('Session Service Unit Testing', async () => {
   });
 
   it('should return a raw token and save the hashed version', async () => {
-    const ip = schema.getFakeIp();
-    const token = await ctx.sessionService.createSession(user.id, schema.getFakeUserAgent(), ip);
+    const ip = getFakeIp();
+    const token = await ctx.sessionService.createSession(user.id, getFakeUserAgent(), ip);
 
     const sessions = (
       await ctx.db
@@ -39,8 +37,8 @@ describe('Session Service Unit Testing', async () => {
   });
 
   it('should return the session if the token is valid and not expired.', async () => {
-    const ip = schema.getFakeIp();
-    const token = await ctx.sessionService.createSession(user.id, schema.getFakeUserAgent(), ip);
+    const ip = getFakeIp();
+    const token = await ctx.sessionService.createSession(user.id, getFakeUserAgent(), ip);
 
     const isValid = await ctx.sessionService.validateSession(token.refreshToken);
     if (!isValid) throw new Error('Token Is not Valid');

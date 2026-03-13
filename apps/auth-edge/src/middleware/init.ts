@@ -1,3 +1,4 @@
+import { connect } from '@axiom/database';
 import { logger as baseLogger } from '@axiom/utils';
 import type { Context, Next } from 'hono';
 import { getConnectionsFromEnv } from '@/lib/infra';
@@ -9,6 +10,7 @@ export const initMiddleware = async (c: Context<HonoContext>, next: Next) => {
   const log = baseLogger?.child ? baseLogger.child({ traceId }) : baseLogger;
 
   c.set('success', success);
+  connect(c.env.DATABASE_URL);
   c.set('connections', getConnectionsFromEnv);
   c.set('traceId', traceId);
   c.set('logger', log);

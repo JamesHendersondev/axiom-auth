@@ -1,6 +1,5 @@
 import { KeyStatus, UserRole } from '@axiom/config';
-import * as schema from '@axiom/database';
-import { eq } from 'drizzle-orm';
+import { eq, schema } from '@axiom/database';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CacheKeys } from '../infrastructure/redis/utils/keys';
 import { TestContext } from '../testing/test-context';

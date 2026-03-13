@@ -1,13 +1,6 @@
 import { MfaStatus, TokenScope } from '@axiom/config';
-import {
-  mfaFactors,
-  type sessions,
-  type TenantScope,
-  type UnitOfWork,
-  users,
-} from '@axiom/database';
+import { and, eq, schema, type TenantScope, type UnitOfWork } from '@axiom/database';
 import { ApiError, generateFingerprint } from '@axiom/utils';
-import { and, eq } from 'drizzle-orm';
 import type { TokenService } from '../crypto/token.service';
 import type { MfaService } from '../security/mfa.service';
 import type { PasswordService } from '../security/password.service';
@@ -30,10 +23,10 @@ interface LoginInput {
 
 export type SuccessfulLoginResult = {
   status: 'SUCCESS';
-  user: typeof users.$inferSelect;
+  user: typeof schema.users.$inferSelect;
   accessToken: string;
   refreshToken: string;
-  session: typeof sessions.$inferSelect;
+  session: typeof schema.sessions.$inferSelect;
 };
 
 export type LoginResult =
@@ -53,10 +46,11 @@ export class AuthService {
     private readonly sessionService: SessionService,
     private readonly mfaService: MfaService,
   ) {}
-  async register(data: RegisterSchema): Promise<typeof users.$inferSelect> {
+
+  async register(data: RegisterSchema): Promise<typeof schema.users.$inferSelect> {
     const email = data.email.toLowerCase().trim();
 
-    return await this.unitOfWork.execute(async (scope) => {
+    return await this.unitOfWork.execute(async (scope: TenantScope) => {
       const existingUser = await scope.users.findByEmail(email);
       if (existingUser) throw new ApiError('AUTH.USER_ALREADY_EXISTS');
 
@@ -79,16 +73,21 @@ export class AuthService {
 
   async login(data: LoginInput): Promise<LoginResult> {
     const email = data.email.toLowerCase().trim();
-    return this.unitOfWork.execute(async (scope) => {
+    return this.unitOfWork.execute(async (scope: TenantScope) => {
       const user = await scope.users.findByEmail(email);
-      const identityRecord = user?.identities.find((id) => id.provider === EMAIL_PROVIDER);
+      const identityRecord = user?.identities.find(
+        (id: { provider: string }) => id.provider === EMAIL_PROVIDER,
+      );
       const hashToVerify = identityRecord?.passwordHash || this.passwordService.dummyHash;
       const isValid = await this.passwordService.verify(hashToVerify, data.password);
 
       if (!user || !identityRecord || !isValid) throw new ApiError('AUTH.INVALID_CREDENTIALS');
 
       const activeFactor = await scope.db.query.mfaFactors.findFirst({
-        where: and(eq(mfaFactors.userId, user.id), eq(mfaFactors.status, MfaStatus.ACTIVE)),
+        where: and(
+          eq(schema.mfaFactors.userId, user.id),
+          eq(schema.mfaFactors.status, MfaStatus.ACTIVE),
+        ),
       });
 
       if (activeFactor) {
@@ -111,12 +110,13 @@ export class AuthService {
   ): Promise<LoginResult> {
     const normalizedEmail = email.toLowerCase().trim();
 
-    const user = await this.unitOfWork.execute(async (scope) => {
+    const user = await this.unitOfWork.execute(async (scope: TenantScope) => {
       const existingUser = await scope.users.findByEmail(normalizedEmail);
 
       if (existingUser) {
         const identityRecord = existingUser.identities.find(
-          (id) => id.provider === provider && id.providerId === providerId,
+          (id: { provider: string; providerId: string }) =>
+            id.provider === provider && id.providerId === providerId,
         );
 
         if (identityRecord) {
@@ -160,9 +160,9 @@ export class AuthService {
 
     const userId = payload.sub;
 
-    return this.unitOfWork.execute(async (scope) => {
+    return this.unitOfWork.execute(async (scope: TenantScope) => {
       const user = await scope.db.query.users.findFirst({
-        where: eq(users.id, userId),
+        where: eq(schema.users.id, userId),
       });
 
       if (!user) {
@@ -185,7 +185,10 @@ export class AuthService {
     scope: TenantScope,
   ): Promise<boolean> {
     const activeFactor = await scope.db.query.mfaFactors.findFirst({
-      where: and(eq(mfaFactors.userId, userId), eq(mfaFactors.status, MfaStatus.ACTIVE)),
+      where: and(
+        eq(schema.mfaFactors.userId, userId),
+        eq(schema.mfaFactors.status, MfaStatus.ACTIVE),
+      ),
     });
 
     if (activeFactor) {
@@ -206,7 +209,7 @@ export class AuthService {
   }
 
   private async finalizeAuthentication(
-    user: typeof users.$inferSelect,
+    user: typeof schema.users.$inferSelect,
     ip: string,
     userAgent: string,
   ): Promise<LoginResult> {

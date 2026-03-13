@@ -1,11 +1,14 @@
 import { KeyStatus, UserRole } from '@axiom/config';
-import * as schema from '@axiom/database';
-import { KeyRepository, UnitOfWork } from '@axiom/database';
+import {
+  connect,
+  type DatabaseInstance,
+  eq,
+  KeyRepository,
+  schema,
+  UnitOfWork,
+} from '@axiom/database';
 import { env } from '@axiom/utils/env';
-import { eq } from 'drizzle-orm';
-import { drizzle } from 'drizzle-orm/postgres-js';
 import Redis from 'ioredis';
-import postgres from 'postgres';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { IoRedisAdapter } from '../infrastructure/redis/adapters/ioredis.adapter';
 import { RedisService } from '../infrastructure/redis/services/redis.service';
@@ -15,9 +18,8 @@ import { TokenService } from './token.service';
 
 describe('Crypto testing', async () => {
   const filePrefix = crypto.randomUUID();
-  const queryClient = postgres(env.DATABASE_URL);
-  const db = drizzle(queryClient, { schema }) as any;
-  const unitOfWork = new UnitOfWork(db, filePrefix);
+  const db: DatabaseInstance = connect(env.DATABASE_URL);
+  const unitOfWork = new UnitOfWork(filePrefix, db);
   const keyRepository = new KeyRepository(db, unitOfWork);
   const redisClient = new Redis(env.REDIS_URL);
   const adapter = new IoRedisAdapter(redisClient);
@@ -30,7 +32,6 @@ describe('Crypto testing', async () => {
   });
 
   afterAll(async () => {
-    await queryClient.end();
     await redisClient.quit();
   });
 

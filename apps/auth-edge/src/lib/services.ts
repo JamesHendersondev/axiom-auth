@@ -9,12 +9,17 @@ import {
   TokenService,
   UpstashAdapter,
 } from '@axiom/core';
-import * as schema from '@axiom/database';
-import { BackupCodeRepository, UnitOfWork } from '@axiom/database';
+import {
+  BackupCodeRepository,
+  getDb,
+  KeyRepository,
+  MfaRepository,
+  UnitOfWork,
+} from '@axiom/database';
 import type { Redis } from '@upstash/redis';
 import { ClientService } from '@/lib/client.service';
 import { CookieService } from '@/lib/cookie.service';
-import type { Connections, DatabaseConnection } from './infra';
+import type { Connections } from './infra';
 
 let redisServiceInstance: RedisService | null = null;
 let tokenServiceInstance: TokenService | null = null;
@@ -28,48 +33,42 @@ const getRedisService = (redis: Redis): RedisService => {
   return redisServiceInstance;
 };
 
-const getTokenService = (db: DatabaseConnection, redisService: RedisService): TokenService => {
+const getTokenService = (redisService: RedisService): TokenService => {
   if (!tokenServiceInstance) {
-    const keyRepository = new schema.KeyRepository(db);
-    const keyService = new KeyService(keyRepository, redisService);
-    tokenServiceInstance = new TokenService(keyService);
+    const keyRepository = new KeyRepository(getDb());
+    tokenServiceInstance = new TokenService(new KeyService(keyRepository, redisService));
   }
   return tokenServiceInstance;
 };
 
 const getPasswordService = (authPepper: string): PasswordService => {
   if (!passwordServiceInstance) {
-    if (!authPepper) {
-      throw new Error('AUTH_PEPPER is required');
-    }
     passwordServiceInstance = new PasswordService(authPepper);
   }
   return passwordServiceInstance;
 };
 
-const getMfaService = (db: DatabaseConnection, passwordService: PasswordService): MfaService => {
+const getMfaService = (passwordService: PasswordService): MfaService => {
   if (!mfaServiceInstance) {
-    const mfaRepository = new schema.MfaRepository(db);
-    const backupCodeRepository = new BackupCodeRepository(db);
+    const mfaRepository = new MfaRepository(getDb());
+    const backupCodeRepository = new BackupCodeRepository(getDb());
     mfaServiceInstance = new MfaService(mfaRepository, backupCodeRepository, passwordService);
   }
   return mfaServiceInstance;
 };
 
-export interface ServiceConfig {
-  tenantId: string;
-  authPepper: string;
-}
-
-export const createServices = (connections: Connections, config: ServiceConfig) => {
+export const createServices = (
+  connections: Connections,
+  config: { tenantId: string; authPepper: string },
+) => {
   const redisService = getRedisService(connections.redis);
-  const tokenService = getTokenService(connections.db, redisService);
+  const tokenService = getTokenService(redisService);
   const passwordService = getPasswordService(config.authPepper);
-  const uof = new UnitOfWork(connections.db, config.tenantId);
+  const uof = new UnitOfWork(config.tenantId, getDb());
   const sessionService = new SessionService(uof);
   const cookieService = new CookieService();
   const clientService = new ClientService();
-  const mfaService = getMfaService(connections.db, passwordService);
+  const mfaService = getMfaService(passwordService);
   const oauthStateService = new OauthStateService(config.authPepper);
 
   return {

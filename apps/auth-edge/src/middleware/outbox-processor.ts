@@ -1,8 +1,7 @@
 import { redisConstants, StreamProducer } from '@axiom/core';
-import { OutboxRepository } from '@axiom/database';
+import { getDb, OutboxRepository } from '@axiom/database';
 import { logger } from '@axiom/utils';
 import type { Context, Next } from 'hono';
-import { getConnectionsFromEnv } from '@/lib/infra';
 import type { HonoContext } from '@/types';
 
 export const outboxProcessor = async (c: Context<HonoContext>, next: Next) => {
@@ -12,7 +11,7 @@ export const outboxProcessor = async (c: Context<HonoContext>, next: Next) => {
     const services = c.get('services');
     if (!services?.redisService) return;
 
-    const { db } = getConnectionsFromEnv(c);
+    const db = getDb();
     const repo = new OutboxRepository(db);
     const producer = new StreamProducer(services.redisService);
 

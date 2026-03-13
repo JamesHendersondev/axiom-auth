@@ -1,10 +1,10 @@
 import * as orm from 'drizzle-orm';
-import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
+import type { DatabaseInstance } from '../connection';
 import * as schema from '../schema';
 
 export class UserRepository {
   constructor(
-    readonly db: PostgresJsDatabase<typeof schema>,
+    readonly db: DatabaseInstance,
     private readonly tenantId: string,
   ) {}
 
@@ -37,7 +37,7 @@ export class UserRepository {
         tenantId: this.tenantId,
       })
       .returning()
-      .then((rows) => rows[0]);
+      .then((rows: (typeof schema.users.$inferSelect)[]) => rows[0]);
   }
 
   async createIdentity(
@@ -58,7 +58,7 @@ export class UserRepository {
         providerId: providerId.toLowerCase().trim(),
       })
       .returning()
-      .then((rows) => rows[0]);
+      .then((rows: (typeof schema.identities.$inferSelect)[]) => rows[0]);
   }
 
   async updateIdentitySignIn(identityId: string) {

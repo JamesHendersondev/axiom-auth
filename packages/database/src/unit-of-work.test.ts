@@ -22,7 +22,7 @@ describe('UnitOfWork Transaction', () => {
       .returning();
 
     tenantId = tenant.id;
-    uof = new UnitOfWork(db, tenantId);
+    uof = new UnitOfWork(tenantId, db);
   });
 
   afterAll(async () => {

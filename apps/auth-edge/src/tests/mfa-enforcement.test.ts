@@ -3,8 +3,7 @@
 
 import { AUTH_CONFIG, UserRole } from '@axiom/config';
 import { TestContext } from '@axiom/core';
-import * as schema from '@axiom/database';
-import { insertTenant, insertUser } from '@axiom/database';
+import { insertTenant, insertUser, schema } from '@axiom/database';
 import { assertApiResponse, getAuthHeaders, getTestBindings } from '@axiom/utils/testing';
 import { Secret, TOTP } from 'otpauth';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';

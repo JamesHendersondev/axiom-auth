@@ -1,8 +1,6 @@
 import 'reflect-metadata';
 import { TestContext } from '@axiom/core';
-import type { TenantScope } from '@axiom/database';
-import { tenants } from '@axiom/database';
-import { eq } from 'drizzle-orm';
+import { eq, schema, type TenantScope } from '@axiom/database';
 import { container, injectable } from 'tsyringe';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Command } from '@/application/core/command';
@@ -19,7 +17,7 @@ class SuccessCommand implements Command {
 @injectable()
 class SuccessHandler implements CommandHandler<SuccessCommand, void> {
   async handle(command: SuccessCommand, scope: TenantScope): Promise<void> {
-    await scope.db.insert(tenants).values({
+    await scope.db.insert(schema.tenants).values({
       name: command.name,
       slug: command.slug,
     });
@@ -29,7 +27,7 @@ class SuccessHandler implements CommandHandler<SuccessCommand, void> {
 @injectable()
 class FailHandler implements CommandHandler<SuccessCommand, void> {
   async handle(command: SuccessCommand, scope: TenantScope): Promise<void> {
-    await scope.db.insert(tenants).values({
+    await scope.db.insert(schema.tenants).values({
       name: command.name,
       slug: command.slug,
     });
@@ -57,7 +55,10 @@ describe('CommandBus Integration', () => {
 
       await bus.execute(new SuccessCommand(testName, testSlug));
 
-      const result = await ctx.db.select().from(tenants).where(eq(tenants.slug, testSlug));
+      const result = await ctx.db
+        .select()
+        .from(schema.tenants)
+        .where(eq(schema.tenants.slug, testSlug));
 
       expect(result.length).toBe(1);
       expect(result[0].name).toBe(testName);
@@ -81,7 +82,10 @@ describe('CommandBus Integration', () => {
         'VOLUNTARY_CRASH',
       );
 
-      const result = await ctx.db.select().from(tenants).where(eq(tenants.slug, testSlug));
+      const result = await ctx.db
+        .select()
+        .from(schema.tenants)
+        .where(eq(schema.tenants.slug, testSlug));
 
       expect(result.length).toBe(0);
     } finally {
