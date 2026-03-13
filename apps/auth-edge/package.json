@@ -13,13 +13,13 @@
     "@axiom/core": "workspace:*",
     "@axiom/database": "workspace:*",
     "@axiom/utils": "workspace:*",
-    "@upstash/redis": "^1.36.2",
-    "hono": "^4.11.7",
-    "pino": "^10.3.0",
+    "@upstash/redis": "^1.37.0",
+    "hono": "^4.12.7",
+    "pino": "^10.3.1",
     "valibot": "^1.2.0"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^4.20260205.0",
+    "@cloudflare/workers-types": "^4.20260313.1",
     "otpauth": "^9.5.0"
   }
 }
