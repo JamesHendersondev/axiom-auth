@@ -1,10 +1,9 @@
 import { and, eq, isNull } from 'drizzle-orm';
-import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
-import type * as schema from '../schema';
+import type { DatabaseInstance } from '@/connection';
 import { backupCodes } from '../schema';
 
 export class BackupCodeRepository {
-  constructor(private readonly db: PostgresJsDatabase<typeof schema>) {}
+  constructor(private readonly db: DatabaseInstance) {}
 
   async create(codeHash: string, userId: string): Promise<void> {
     await this.db.insert(backupCodes).values({ userId, codeHash });

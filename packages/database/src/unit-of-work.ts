@@ -1,17 +1,16 @@
 import { OutboxStatus } from '@axiom/config';
 import { logger } from '@axiom/utils';
-import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
+import { type DatabaseInstance, getDb } from './connection';
 import { handleDatabaseError } from './error-translator';
-import type * as schema from './schema';
-import { outbox } from './schema';
+import * as schema from './schema';
 import { TenantScope } from './tenant-access';
 
 export class UnitOfWork {
-  private db: PostgresJsDatabase<typeof schema>;
+  private db: DatabaseInstance;
   private tenantId: string;
 
-  constructor(db: PostgresJsDatabase<typeof schema>, tenantId = 'system') {
-    this.db = db;
+  constructor(tenantId = 'system', db?: DatabaseInstance) {
+    this.db = db ?? getDb();
     this.tenantId = tenantId;
   }
 
@@ -27,7 +26,7 @@ export class UnitOfWork {
 
         const events = scope.getStagedEvents();
         if (events.length > 0) {
-          await tx.insert(outbox).values(
+          await tx.insert(schema.outbox).values(
             events.map((e) => ({
               tenantId: this.tenantId,
               eventName: e.eventName,
@@ -48,7 +47,7 @@ export class UnitOfWork {
       const hooks = usedScope.getHooks();
       if (hooks.length > 0) {
         Promise.allSettled(hooks.map((hook) => hook())).catch((err) => {
-          logger.error('Post-commit hook failed', err);
+          logger.error({ err, tenantId: this.tenantId }, 'UnitOfWork: Post-commit hook failed');
         });
       }
     }

@@ -1,10 +1,10 @@
 import * as schema from '@axiom/database';
-import { drizzle, type PostgresJsDatabase, postgres } from '@axiom/database';
+import { drizzle, postgres } from '@axiom/database';
 import { Redis } from '@upstash/redis';
 import type { Context } from 'hono';
 import type { HonoContext } from '@/types';
 
-export type DatabaseConnection = PostgresJsDatabase<typeof schema>;
+export type DatabaseConnection = schema.DatabaseInstance;
 
 export interface RedisConfig {
   url: string;

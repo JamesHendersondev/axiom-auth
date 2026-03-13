@@ -1,5 +1,5 @@
 import { faker } from '@faker-js/faker';
-import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
+import type { DatabaseInstance } from '@/connection';
 import * as schema from '../schema';
 
 export const createTenantData = (overrides?: Partial<typeof schema.tenants.$inferInsert>) => {
@@ -24,7 +24,7 @@ export const createUserData = (
 };
 
 export const insertTenant = async (
-  db: PostgresJsDatabase<typeof schema>,
+  db: DatabaseInstance,
   overrides?: Partial<typeof schema.tenants.$inferInsert>,
 ) => {
   const data = createTenantData(overrides);
@@ -33,7 +33,7 @@ export const insertTenant = async (
 };
 
 export const insertUser = async (
-  db: PostgresJsDatabase<typeof schema>,
+  db: DatabaseInstance,
   tenantId: string,
   overrides?: Partial<typeof schema.users.$inferInsert>,
 ) => {
@@ -43,7 +43,7 @@ export const insertUser = async (
 };
 
 export const insertIdentity = async (
-  db: PostgresJsDatabase<typeof schema>,
+  db: DatabaseInstance,
   userId: string,
   overrides?: Partial<typeof schema.identities.$inferInsert>,
 ) => {

@@ -1,6 +1,5 @@
 import { and, desc, eq, or } from 'drizzle-orm';
-import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
-import type * as schema from '../schema';
+import type { DatabaseInstance } from '@/connection';
 import { keys } from '../schema';
 import type { TenantScope } from '../tenant-access';
 import type { UnitOfWork } from '../unit-of-work';
@@ -9,7 +8,7 @@ export type KeyRecord = typeof keys.$inferSelect;
 
 export class KeyRepository {
   constructor(
-    private readonly db: PostgresJsDatabase<typeof schema>,
+    private readonly db: DatabaseInstance,
     protected readonly unitOfWork?: UnitOfWork,
   ) {}
 

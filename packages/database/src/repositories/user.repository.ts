@@ -1,10 +1,10 @@
 import * as orm from 'drizzle-orm';
-import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
+import type { DatabaseInstance } from '@/connection';
 import * as schema from '../schema';
 
 export class UserRepository {
   constructor(
-    readonly db: PostgresJsDatabase<typeof schema>,
+    readonly db: DatabaseInstance,
     private readonly tenantId: string,
   ) {}
 
