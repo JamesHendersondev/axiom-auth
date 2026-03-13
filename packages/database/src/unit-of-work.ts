@@ -1,5 +1,4 @@
 import { OutboxStatus } from '@axiom/config';
-import { logger } from '@axiom/utils';
 import { type DatabaseInstance, getDb } from './connection';
 import { handleDatabaseError } from './error-translator';
 import * as schema from './schema';
@@ -15,13 +14,9 @@ export class UnitOfWork {
   }
 
   async execute<T>(callback: (scope: TenantScope) => Promise<T>): Promise<T> {
-    let usedScope: TenantScope | undefined;
-
-    const result = await this.db.transaction(async (tx) => {
+    return await this.db.transaction(async (tx) => {
       try {
         const scope = new TenantScope(tx, this.tenantId);
-        usedScope = scope;
-
         const data = await callback(scope);
 
         const events = scope.getStagedEvents();
@@ -42,16 +37,5 @@ export class UnitOfWork {
         throw error;
       }
     });
-
-    if (usedScope) {
-      const hooks = usedScope.getHooks();
-      if (hooks.length > 0) {
-        Promise.allSettled(hooks.map((hook) => hook())).catch((err: unknown) => {
-          logger.error({ err, tenantId: this.tenantId }, 'UnitOfWork: Post-commit hook failed');
-        });
-      }
-    }
-
-    return result;
   }
 }

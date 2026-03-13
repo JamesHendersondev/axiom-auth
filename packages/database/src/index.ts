@@ -1,14 +1,15 @@
 export * from 'drizzle-orm';
-export { and, asc, desc, eq, not, or, sql } from 'drizzle-orm';
-export type { PostgresJsDatabase } from 'drizzle-orm/postgres-js';
+export { and, asc, desc, eq, inArray, not, or, sql } from 'drizzle-orm';
 export { drizzle } from 'drizzle-orm/postgres-js';
 export { default as postgres } from 'postgres';
 export { close, connect, type DatabaseInstance, getDb } from './connection';
+export * from './error-translator';
 export * from './repositories/backup-code.repository';
 export * from './repositories/key.repository';
 export * from './repositories/mfa.repository';
 export * from './repositories/outbox.repository';
 export * from './repositories/tenant.repository';
+export * from './repositories/user.repository';
 export * as schema from './schema';
 export * from './tenant-access';
 export * from './testing/factories';

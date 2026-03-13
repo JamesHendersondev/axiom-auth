@@ -28,9 +28,7 @@ export const connect = (
 
 export const getDb = (): DatabaseInstance => {
   if (!instance) {
-    throw new Error(
-      'Database not initialized. You must call connect(url) once at the application entry point (e.g., in middleware).',
-    );
+    throw new Error('Database not initialized. Call connect(url) first.');
   }
   return instance;
 };
