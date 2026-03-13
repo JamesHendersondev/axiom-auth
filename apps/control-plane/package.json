@@ -10,7 +10,6 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@axiom/config": "workspace:*",
     "@axiom/core": "workspace:*",
     "@axiom/database": "workspace:*",
     "@axiom/protos": "workspace:*",

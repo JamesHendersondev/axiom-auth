@@ -10,7 +10,6 @@
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "ts-proto": "^2.11.5",
     "typescript": "^5.9.3"
   },
   "dependencies": {

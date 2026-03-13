@@ -15,7 +15,6 @@
     "@axiom/utils": "workspace:*",
     "@upstash/redis": "^1.37.0",
     "hono": "^4.12.7",
-    "pino": "^10.3.1",
     "valibot": "^1.2.0"
   },
   "devDependencies": {
