@@ -1,13 +1,5 @@
 import { MfaStatus, TokenScope } from '@axiom/config';
-import {
-  and,
-  eq,
-  mfaFactors,
-  type sessions,
-  type TenantScope,
-  type UnitOfWork,
-  users,
-} from '@axiom/database';
+import { and, eq, schema, type TenantScope, type UnitOfWork } from '@axiom/database';
 import { ApiError, generateFingerprint } from '@axiom/utils';
 import type { TokenService } from '../crypto/token.service';
 import type { MfaService } from '../security/mfa.service';
@@ -31,10 +23,10 @@ interface LoginInput {
 
 export type SuccessfulLoginResult = {
   status: 'SUCCESS';
-  user: typeof users.$inferSelect;
+  user: typeof schema.users.$inferSelect;
   accessToken: string;
   refreshToken: string;
-  session: typeof sessions.$inferSelect;
+  session: typeof schema.sessions.$inferSelect;
 };
 
 export type LoginResult =
@@ -54,7 +46,7 @@ export class AuthService {
     private readonly sessionService: SessionService,
     private readonly mfaService: MfaService,
   ) {}
-  async register(data: RegisterSchema): Promise<typeof users.$inferSelect> {
+  async register(data: RegisterSchema): Promise<typeof schema.users.$inferSelect> {
     const email = data.email.toLowerCase().trim();
 
     return await this.unitOfWork.execute(async (scope) => {
@@ -89,7 +81,10 @@ export class AuthService {
       if (!user || !identityRecord || !isValid) throw new ApiError('AUTH.INVALID_CREDENTIALS');
 
       const activeFactor = await scope.db.query.mfaFactors.findFirst({
-        where: and(eq(mfaFactors.userId, user.id), eq(mfaFactors.status, MfaStatus.ACTIVE)),
+        where: and(
+          eq(schema.mfaFactors.userId, user.id),
+          eq(schema.mfaFactors.status, MfaStatus.ACTIVE),
+        ),
       });
 
       if (activeFactor) {
@@ -163,7 +158,7 @@ export class AuthService {
 
     return this.unitOfWork.execute(async (scope) => {
       const user = await scope.db.query.users.findFirst({
-        where: eq(users.id, userId),
+        where: eq(schema.users.id, userId),
       });
 
       if (!user) {
@@ -186,7 +181,10 @@ export class AuthService {
     scope: TenantScope,
   ): Promise<boolean> {
     const activeFactor = await scope.db.query.mfaFactors.findFirst({
-      where: and(eq(mfaFactors.userId, userId), eq(mfaFactors.status, MfaStatus.ACTIVE)),
+      where: and(
+        eq(schema.mfaFactors.userId, userId),
+        eq(schema.mfaFactors.status, MfaStatus.ACTIVE),
+      ),
     });
 
     if (activeFactor) {
@@ -207,7 +205,7 @@ export class AuthService {
   }
 
   private async finalizeAuthentication(
-    user: typeof users.$inferSelect,
+    user: typeof schema.users.$inferSelect,
     ip: string,
     userAgent: string,
   ): Promise<LoginResult> {

@@ -1,9 +1,9 @@
 import crypto from 'node:crypto';
 import { AUTH_CONFIG } from '@axiom/config';
-import { eq, sessions, type UnitOfWork, type users } from '@axiom/database';
+import { eq, schema, type UnitOfWork } from '@axiom/database';
 
-type SessionType = typeof sessions.$inferSelect & {
-  user: typeof users.$inferSelect;
+type SessionType = typeof schema.sessions.$inferSelect & {
+  user: typeof schema.users.$inferSelect;
 };
 
 export class SessionService {
@@ -24,7 +24,7 @@ export class SessionService {
 
     return await this.unitOfWork.execute(async (scope) => {
       const [createdSession] = await scope.db
-        .insert(sessions)
+        .insert(schema.sessions)
         .values({
           tokenHash,
           userAgent,
@@ -38,7 +38,7 @@ export class SessionService {
         .returning();
 
       const session = await scope.db.query.sessions.findFirst({
-        where: eq(sessions.id, createdSession.id),
+        where: eq(schema.sessions.id, createdSession.id),
         with: {
           user: true,
         },
@@ -57,7 +57,7 @@ export class SessionService {
 
     return await this.unitOfWork.execute(async (scope) => {
       const session = await scope.db.query.sessions.findFirst({
-        where: eq(sessions.tokenHash, hashedToken),
+        where: eq(schema.sessions.tokenHash, hashedToken),
         with: {
           user: true,
         },
@@ -66,14 +66,14 @@ export class SessionService {
       if (!session) return null;
 
       if (session.expiresAt < new Date()) {
-        await scope.db.delete(sessions).where(eq(sessions.id, session.id));
+        await scope.db.delete(schema.sessions).where(eq(schema.sessions.id, session.id));
         return null;
       }
 
       await scope.db
-        .update(sessions)
+        .update(schema.sessions)
         .set({ lastActiveAt: new Date() })
-        .where(eq(sessions.id, session.id));
+        .where(eq(schema.sessions.id, session.id));
 
       return session;
     });
@@ -81,7 +81,7 @@ export class SessionService {
 
   async revokeSession(sessionId: string): Promise<void> {
     await this.unitOfWork.execute(async (scope) => {
-      await scope.db.delete(sessions).where(eq(sessions.id, sessionId));
+      await scope.db.delete(schema.sessions).where(eq(schema.sessions.id, sessionId));
     });
   }
 }
