@@ -1,5 +1,5 @@
 import { KeyStatus, UserRole } from '@axiom/config';
-import * as schema from '@axiom/database';
+import { eq, schema } from '@axiom/database';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CacheKeys } from '../infrastructure/redis/utils/keys';
 import { TestContext } from '../testing/test-context';
@@ -129,7 +129,7 @@ describe('Crypto testing', () => {
       throw new Error('keyC is not generated');
     }
 
-    await ctx.db.delete(schema.keys).where(schema.eq(schema.keys.id, kid));
+    await ctx.db.delete(schema.keys).where(eq(schema.keys.id, kid));
 
     await ctx.redis.del(CacheKeys.kms.publicKey(kid));
     await ctx.redis.del(CacheKeys.kms.jwks());
