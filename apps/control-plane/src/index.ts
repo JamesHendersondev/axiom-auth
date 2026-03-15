@@ -1,10 +1,13 @@
 import 'reflect-metadata';
-import { connect } from '@axiom/database';
+import { connect, UnitOfWork } from '@axiom/database';
 import { logger } from '@axiom/utils';
 import fastify, { type FastifyInstance } from 'fastify';
 import { container } from 'tsyringe';
+import { CreateTenantCommand } from '@/application/commands/create-tenant.command';
+import { CreateTenantHandler } from '@/application/commands/create-tenant.handler';
 import { GetUserHandler } from '@/application/queries/get-user.handler';
 import { GetUserQuery } from '@/application/queries/get-user.query';
+import { CommandBus } from '@/infrastructure/bus/command-bus';
 import { QueryBus } from '@/infrastructure/bus/query-bus';
 import { GrpcServer } from '@/infrastructure/grpc/grpc-server';
 
@@ -30,8 +33,11 @@ const bootstrap = async () => {
   if (!dbUrl) {
     throw new Error('DATABASE_URL environment variable is required');
   }
-  connect(dbUrl);
+  const db = connect(dbUrl);
 
+  container.registerInstance('database', db);
+  container.registerInstance('UnitOfWork', new UnitOfWork('system', db));
+  container.resolve(CommandBus).register(CreateTenantCommand, CreateTenantHandler);
   container.resolve(QueryBus).register(GetUserQuery, GetUserHandler);
   container.resolve(GrpcServer).start(50051);
 

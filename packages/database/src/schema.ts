@@ -198,6 +198,31 @@ export const backupCodes = pg.pgTable(
 );
 
 // -----------------------------------------------------------------------------
+// apiKeys
+// -----------------------------------------------------------------------------
+
+export const apiKeys = pg.pgTable(
+  'api_keys',
+  {
+    id: pg.uuid('id').defaultRandom().primaryKey(),
+    tenantId: pg
+      .uuid('tenant_id')
+      .notNull()
+      .references(() => tenants.id, { onDelete: 'cascade' }),
+    name: pg.text().notNull(),
+    keyHash: pg.text().notNull(),
+    keyPreview: pg.text().notNull(),
+    createdAt: pg.timestamp('created_at').defaultNow().notNull(),
+    updatedAt: pg.timestamp('updated_at').defaultNow().notNull(),
+    lastUsedAt: pg.timestamp('last_used_at'),
+  },
+  (table) => [
+    pg.uniqueIndex('api_keys_key_hash_idx').on(table.keyHash),
+    pg.index('api_keys_tenant_id_idx').on(table.tenantId),
+  ],
+);
+
+// -----------------------------------------------------------------------------
 // Relations
 // -----------------------------------------------------------------------------
 export const usersRelations = relations(users, ({ one, many }) => ({
@@ -255,4 +280,12 @@ export const tenantOauthConfigsRelations = relations(tenantOauthConfigs, ({ one 
 export const tenantsRelations = relations(tenants, ({ many }) => ({
   users: many(users),
   oauthConfigs: many(tenantOauthConfigs),
+  apiKeys: many(apiKeys),
+}));
+
+export const apiKeysRelations = relations(apiKeys, ({ one }) => ({
+  tenant: one(tenants, {
+    fields: [apiKeys.tenantId],
+    references: [tenants.id],
+  }),
 }));

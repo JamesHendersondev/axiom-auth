@@ -12,6 +12,7 @@ export const servicesMiddleware = async (c: Context<HonoContext>, next: Next) =>
   const services = createServices(connections, {
     authPepper: c.env.AUTH_PEPPER,
     tenantId,
+    redisPrefix: c.env.REDIS_PREFIX,
   });
   c.set('services', services);
   return await next();

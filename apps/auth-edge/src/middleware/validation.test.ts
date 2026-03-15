@@ -1,11 +1,11 @@
 /** biome-ignore-all lint/style/useNamingConvention: ENV */
 
-import { env } from '@axiom/utils/env';
-import { assertApiResponse } from '@axiom/utils/testing';
+import { assertApiResponse, getTestBindings } from '@axiom/utils/testing';
 import { Hono } from 'hono';
 import { requestId } from 'hono/request-id';
 import * as v from 'valibot';
-import { describe, it } from 'vitest';
+import { beforeAll, describe, it } from 'vitest';
+import { clearServicesCache } from '@/lib/services';
 import { globalErrorHandler } from '@/middleware/error-handler';
 import { initMiddleware } from '@/middleware/init';
 import { validate } from '@/middleware/validation';
@@ -15,13 +15,12 @@ describe('Validation Middleware', () => {
   const testApp = new Hono<HonoContext>();
 
   const testEnv: AppBindings = {
-    APP_ENV: 'test',
-    DATABASE_URL: env.DATABASE_URL,
-    EDGE_REDIS_URL: env.EDGE_REDIS_URL,
-    EDGE_REDIS_TOKEN: env.EDGE_REDIS_TOKEN,
-    AUTH_PEPPER: 'test-pepper',
-    ALLOWED_ORIGINS: '',
+    ...getTestBindings(`test-${crypto.randomUUID()}`),
   };
+
+  beforeAll(() => {
+    clearServicesCache();
+  });
 
   testApp.use('*', requestId());
   testApp.use('*', initMiddleware);

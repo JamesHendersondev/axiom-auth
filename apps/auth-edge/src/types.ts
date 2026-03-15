@@ -13,6 +13,7 @@ export interface AppBindings {
   APP_ENV: 'development' | 'production' | 'test';
   AUTH_PEPPER: string;
   ALLOWED_ORIGINS: string;
+  REDIS_PREFIX?: string;
 }
 
 export interface AppVariables {

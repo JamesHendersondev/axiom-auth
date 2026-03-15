@@ -8,8 +8,9 @@ import { assertApiResponse, getAuthHeaders, getTestBindings } from '@axiom/utils
 import { Secret, TOTP } from 'otpauth';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import app from '../index';
+import { clearServicesCache } from '../lib/services';
 
-const testEnv = getTestBindings();
+let testEnv = getTestBindings();
 
 describe('MFA Lifecycle Integration', () => {
   let ctx: TestContext;
@@ -18,6 +19,9 @@ describe('MFA Lifecycle Integration', () => {
 
   beforeEach(async () => {
     ctx = await TestContext.create(undefined, testEnv.AUTH_PEPPER);
+    testEnv = getTestBindings(ctx.redisPrefix);
+    clearServicesCache();
+
     await ctx.keyService.generateKey('active');
 
     const tenant = await insertTenant(ctx.db);

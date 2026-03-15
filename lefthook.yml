@@ -2,7 +2,7 @@ pre-push:
   commands:
     biome-check:
       glob: '*.{js,ts,cjs,mjs,d.cts,d.mts,json,jsonc}'
-      run: pnpm biome check {all_files}
+      run: pnpm biome check .
     prettier-check:
       glob: '*.{js,ts,cjs,mjs,d.cts,d.mts,json,jsonc,md,yml,yaml}'
       run: pnpm prettier --check . --ignore-unknown
