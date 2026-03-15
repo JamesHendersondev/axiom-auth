@@ -1,0 +1,46 @@
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import 'reflect-metadata';
+import { TestContext } from '@axiom/core';
+import { eq, insertTenant, schema } from '@axiom/database';
+import { logger } from '@axiom/utils';
+import { container } from 'tsyringe';
+import { CreateTenantCommand } from '@/application/commands/create-tenant.command';
+import { CreateTenantHandler } from '@/application/commands/create-tenant.handler';
+import { CommandBus } from '@/infrastructure/bus/command-bus';
+
+describe('Create Tenant', () => {
+  let ctx: TestContext;
+  let bus: CommandBus;
+  beforeEach(async () => {
+    ctx = await TestContext.create();
+    await insertTenant(ctx.db, { id: ctx.tenantId });
+    container.registerInstance('UnitOfWork', ctx.uow);
+    bus = container.resolve(CommandBus);
+    bus.register(CreateTenantCommand, CreateTenantHandler);
+  });
+
+  afterEach(async () => {
+    await ctx.teardown();
+    container.clearInstances();
+  });
+
+  it('should persist tenant and queue creation event', async () => {
+    await bus.execute(new CreateTenantCommand('Acme', '123ABC'));
+
+    const verifyTenant = await ctx.db
+      .select()
+      .from(schema.tenants)
+      .where(eq(schema.tenants.slug, '123ABC'));
+
+    const verifyOutbox = await ctx.db
+      .select()
+      .from(schema.outbox)
+      .where(eq(schema.outbox.eventName, 'TENANT.CREATED'));
+
+    logger.info(verifyTenant);
+    logger.info(verifyOutbox);
+
+    expect(verifyTenant.length).toBe(1);
+    expect(verifyOutbox[0].eventName).toBe('TENANT.CREATED');
+  });
+});
