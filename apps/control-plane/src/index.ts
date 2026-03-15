@@ -30,8 +30,9 @@ const bootstrap = async () => {
   if (!dbUrl) {
     throw new Error('DATABASE_URL environment variable is required');
   }
-  connect(dbUrl);
+  const db = connect(dbUrl);
 
+  container.registerInstance('database', db);
   container.resolve(QueryBus).register(GetUserQuery, GetUserHandler);
   container.resolve(GrpcServer).start(50051);
 
