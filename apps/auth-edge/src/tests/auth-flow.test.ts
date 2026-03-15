@@ -12,8 +12,9 @@ import {
 } from '@axiom/utils/testing';
 import { describe, expect, it } from 'vitest';
 import app from '../index';
+import { clearServicesCache } from '../lib/services';
 
-const testEnv = getTestBindings();
+let testEnv = getTestBindings();
 
 const createTestCredentials = () => ({
   email: `bob-${crypto.randomUUID()}@example.com`,
@@ -51,7 +52,7 @@ const loginUser = async (email: string, password: string, tenantId: string) => {
   }>(res, 'AUTH.LOGIN_SUCCESS');
 };
 
-const validateCookieHeaders = (setCookie?: string) => {
+const validateCookieHeaders = (setCookie?: string | null) => {
   expect(setCookie).toBeTruthy();
   expect(setCookie).toContain(`${AUTH_CONFIG.COOKIE_NAME}=`);
   expect(setCookie).toContain('HttpOnly');
@@ -100,6 +101,8 @@ const refreshToken = async (cookiePair: string, tenantId: string) => {
 describe('Authentication Flow Integration', () => {
   it('should enforce tenant isolation for same email', async () => {
     const ctx = await TestContext.create(undefined, testEnv.AUTH_PEPPER);
+    testEnv = getTestBindings(ctx.redisPrefix);
+    clearServicesCache();
 
     const tenantA = await insertTenant(ctx.db);
     const tenantB = await insertTenant(ctx.db);
@@ -122,6 +125,9 @@ describe('Authentication Flow Integration', () => {
 
 describe('Session Management & Token Rotation', async () => {
   const ctx = await TestContext.create(undefined, testEnv.AUTH_PEPPER);
+  testEnv = getTestBindings(ctx.redisPrefix);
+  clearServicesCache();
+
   const tenantA = await insertTenant(ctx.db);
 
   it('should issue a refresh cookie on successful login', async () => {
@@ -175,6 +181,7 @@ describe('Session Management & Token Rotation', async () => {
     );
 
     const setCookieLogout = logOutRes.headers.get('set-cookie');
+    expect(setCookieLogout).toBeTruthy();
     expect(setCookieLogout).toContain(`${AUTH_CONFIG.COOKIE_NAME}=`);
     expect(setCookieLogout).toContain('Max-Age=0');
     await assertApiResponse(logOutRes, 'AUTH.LOGOUT_SUCCESS');

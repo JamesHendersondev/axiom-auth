@@ -1,6 +1,5 @@
 import {
   BackupCodeRepository,
-  close,
   connect,
   type DatabaseInstance,
   KeyRepository,
@@ -28,17 +27,16 @@ export class TestContext {
   public uow: UnitOfWork;
   public sessionService: SessionService;
   public readonly tenantId: string;
+  public readonly redisPrefix: string;
   private redisClient: Redis;
   public mfaService: MfaService;
 
   private constructor(tenantId: string, pepper: string) {
     this.tenantId = tenantId;
+    this.redisPrefix = `test-${crypto.randomUUID()}`;
     this.db = connect(env.DATABASE_URL);
     this.redisClient = new Redis(env.REDIS_URL);
-    this.redis = new RedisService(
-      new IoRedisAdapter(this.redisClient),
-      `test-${crypto.randomUUID()}`,
-    );
+    this.redis = new RedisService(new IoRedisAdapter(this.redisClient), this.redisPrefix);
 
     this.uow = new UnitOfWork(this.tenantId, this.db);
     this.sessionService = new SessionService(this.uow);
@@ -65,6 +63,6 @@ export class TestContext {
   }
 
   async teardown() {
-    await Promise.allSettled([close(), this.redisClient.quit()]);
+    await Promise.allSettled([this.redisClient.quit()]);
   }
 }

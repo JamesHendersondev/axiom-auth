@@ -26,9 +26,16 @@ let tokenServiceInstance: TokenService | null = null;
 let mfaServiceInstance: MfaService | null = null;
 let passwordServiceInstance: PasswordService | null = null;
 
-const getRedisService = (redis: Redis): RedisService => {
+export const clearServicesCache = () => {
+  redisServiceInstance = null;
+  tokenServiceInstance = null;
+  mfaServiceInstance = null;
+  passwordServiceInstance = null;
+};
+
+const getRedisService = (redis: Redis, prefix?: string): RedisService => {
   if (!redisServiceInstance) {
-    redisServiceInstance = new RedisService(new UpstashAdapter(redis));
+    redisServiceInstance = new RedisService(new UpstashAdapter(redis), prefix);
   }
   return redisServiceInstance;
 };
@@ -59,9 +66,9 @@ const getMfaService = (passwordService: PasswordService): MfaService => {
 
 export const createServices = (
   connections: Connections,
-  config: { tenantId: string; authPepper: string },
+  config: { tenantId: string; authPepper: string; redisPrefix?: string },
 ) => {
-  const redisService = getRedisService(connections.redis);
+  const redisService = getRedisService(connections.redis, config.redisPrefix);
   const tokenService = getTokenService(redisService);
   const passwordService = getPasswordService(config.authPepper);
   const uof = new UnitOfWork(config.tenantId, getDb());

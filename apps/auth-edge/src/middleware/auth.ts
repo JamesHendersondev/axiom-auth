@@ -18,7 +18,7 @@ const requireAuth = async (c: Context<HonoContext>, next: Next) => {
     c.set('user', payload);
     await next();
   } catch (error) {
-    new ApiError('AUTH.INVALID_SESSION', error);
+    throw new ApiError('AUTH.INVALID_SESSION', error);
   }
 };
 

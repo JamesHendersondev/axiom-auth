@@ -2,9 +2,10 @@
 
 import { createTestRedis, KeyService } from '@axiom/core';
 import { drizzle, KeyRepository, postgres } from '@axiom/database';
-import { env } from '@axiom/utils/env';
+import { getTestBindings } from '@axiom/utils/testing';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import app from '@/index';
+import { clearServicesCache } from '@/lib/services';
 import type { AppBindings } from '@/types';
 
 const mockHandler = vi.fn().mockImplementation(() => {
@@ -12,13 +13,9 @@ const mockHandler = vi.fn().mockImplementation(() => {
 });
 
 describe('edge Redis testing', async () => {
+  const prefix = `test-${crypto.randomUUID()}`;
   const testEnv: AppBindings = {
-    APP_ENV: 'test',
-    DATABASE_URL: env.DATABASE_URL,
-    EDGE_REDIS_URL: env.EDGE_REDIS_URL,
-    EDGE_REDIS_TOKEN: env.EDGE_REDIS_TOKEN,
-    AUTH_PEPPER: 'test-pepper-secret-value-123456',
-    ALLOWED_ORIGINS: 'http://localhost:3000',
+    ...getTestBindings(prefix),
   };
 
   const clientService = createTestRedis();
@@ -26,6 +23,7 @@ describe('edge Redis testing', async () => {
   const keyService = new KeyService(repo, clientService);
 
   beforeAll(async () => {
+    clearServicesCache();
     app.get('/boom', mockHandler);
   });
 
