@@ -43,4 +43,19 @@ describe('Create Tenant', () => {
     expect(verifyTenant.length).toBe(1);
     expect(verifyOutbox[0].eventName).toBe('TENANT.CREATED');
   });
+
+  it('should rollback if the slug is a duplicate', async () => {
+    await bus.execute(new CreateTenantCommand('Acme', 'duplicate'));
+
+    const secondAttempt = bus.execute(new CreateTenantCommand('Other Corp', 'duplicate'));
+
+    await expect(secondAttempt).rejects.toThrow();
+
+    const checkFail = await ctx.db
+      .select()
+      .from(schema.tenants)
+      .where(eq(schema.tenants.name, 'Other Corp'));
+
+    expect(checkFail.length).toBe(0);
+  });
 });
