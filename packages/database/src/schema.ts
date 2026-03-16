@@ -223,6 +223,109 @@ export const apiKeys = pg.pgTable(
 );
 
 // -----------------------------------------------------------------------------
+// organizations
+// -----------------------------------------------------------------------------
+
+export const organizations = pg.pgTable(
+  'organizations',
+  {
+    id: pg.uuid('id').defaultRandom().primaryKey(),
+    tenantId: pg
+      .uuid('tenant_id')
+      .notNull()
+      .references(() => tenants.id, { onDelete: 'cascade' }),
+    name: pg.text().notNull(),
+    slug: pg.text().notNull(),
+    logoUrl: pg.text(),
+    createdAt: pg.timestamp('created_at').defaultNow().notNull(),
+    updatedAt: pg.timestamp('updated_at').defaultNow().notNull(),
+  },
+  (table) => [
+    pg.index('organizations_tenant_id_idx').on(table.tenantId),
+    pg.index('organizations_slug_idx').on(table.slug),
+  ],
+);
+
+// -----------------------------------------------------------------------------
+// roles
+// -----------------------------------------------------------------------------
+
+export const roles = pg.pgTable(
+  'roles',
+  {
+    id: pg.uuid('id').defaultRandom().primaryKey(),
+    tenantId: pg
+      .uuid('tenant_id')
+      .notNull()
+      .references(() => tenants.id, { onDelete: 'cascade' }),
+    name: pg.text().notNull(),
+    description: pg.text(),
+    isSystem: pg.boolean().default(false),
+    createdAt: pg.timestamp('created_at').defaultNow().notNull(),
+    updatedAt: pg.timestamp('updated_at').defaultNow().notNull(),
+  },
+  (table) => [pg.index('roles_tenant_id_idx').on(table.tenantId)],
+);
+
+// -----------------------------------------------------------------------------
+// permissions
+// -----------------------------------------------------------------------------
+
+export const permissions = pg.pgTable('permissions', {
+  id: pg.uuid('id').defaultRandom().primaryKey(),
+  key: pg.text().notNull().unique(),
+  description: pg.text(),
+  createdAt: pg.timestamp('created_at').defaultNow().notNull(),
+  updatedAt: pg.timestamp('updated_at').defaultNow().notNull(),
+});
+
+// -----------------------------------------------------------------------------
+// rolePermissions
+// -----------------------------------------------------------------------------
+
+export const rolePermissions = pg.pgTable(
+  'role_permissions',
+  {
+    roleId: pg
+      .uuid('role_id')
+      .notNull()
+      .references(() => roles.id, { onDelete: 'cascade' }),
+    permissionId: pg
+      .uuid('permission_id')
+      .notNull()
+      .references(() => permissions.id, { onDelete: 'cascade' }),
+  },
+  (table) => [pg.primaryKey({ columns: [table.roleId, table.permissionId] })],
+);
+
+// -----------------------------------------------------------------------------
+// organization_members
+// -----------------------------------------------------------------------------
+
+export const organizationMembers = pg.pgTable(
+  'organization_members',
+  {
+    organizationId: pg
+      .uuid('organizationId_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    userId: pg
+      .uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    roleId: pg
+      .uuid('role_id')
+      .notNull()
+      .references(() => roles.id, { onDelete: 'cascade' }),
+    createdAt: pg.timestamp('created_at').defaultNow().notNull(),
+  },
+  (table) => [
+    pg.index('organization_members_organization_id_idx').on(table.organizationId),
+    pg.index('organization_members_user_id_idx').on(table.userId),
+  ],
+);
+
+// -----------------------------------------------------------------------------
 // Relations
 // -----------------------------------------------------------------------------
 export const usersRelations = relations(users, ({ one, many }) => ({
