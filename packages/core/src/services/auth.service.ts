@@ -270,4 +270,34 @@ export class AuthService {
     const session = await this.sessionService.validateSession(refreshToken);
     if (session) await this.sessionService.revokeSession(session.id);
   }
+
+  async switchOrganization(userId: string, targetOrgId: string): Promise<string> {
+    return await this.unitOfWork.execute(async (scope) => {
+      const orgMem = await scope.db.query.organizationMembers.findFirst({
+        where: and(
+          eq(schema.organizationMembers.userId, userId),
+          eq(schema.organizationMembers.organizationId, targetOrgId),
+        ),
+      });
+
+      if (!orgMem) throw new ApiError('AUTH.INVALID_SESSION');
+
+      const permissions = await scope.organizations.getMemberPermissions(userId, targetOrgId);
+      const user = await scope.users.findById(userId);
+
+      if (!user) throw new ApiError('AUTH.USER_NOT_FOUND');
+
+      const accessToken = await this.tokenService.signAccessToken({
+        sub: user.id,
+        tid: user.tenantId,
+        email: user.email,
+        role: user.role,
+        orgId: targetOrgId,
+        orgRole: orgMem.roleId,
+        orgPermissions: permissions,
+      });
+
+      return accessToken;
+    });
+  }
 }

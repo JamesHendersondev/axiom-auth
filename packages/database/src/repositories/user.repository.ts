@@ -26,6 +26,15 @@ export class UserRepository {
     });
   }
 
+  async findById(userId: string) {
+    return this.db.query.users.findFirst({
+      where: orm.and(orm.eq(schema.users.tenantId, this.tenantId), orm.eq(schema.users.id, userId)),
+      with: {
+        identities: true,
+      },
+    });
+  }
+
   async create(
     data: Omit<typeof schema.users.$inferInsert, 'id' | 'tenantId' | 'createdAt' | 'updatedAt'>,
   ) {

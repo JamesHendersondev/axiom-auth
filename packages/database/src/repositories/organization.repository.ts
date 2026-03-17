@@ -62,8 +62,7 @@ export class OrganizationRepository {
           eq(schema.organizationMembers.organizationId, organizationId),
           eq(schema.organizationMembers.userId, userId),
         ),
-      )
-      .limit(1);
+      );
     return [...new Set(rows.map((r) => r.key))];
   }
 }
