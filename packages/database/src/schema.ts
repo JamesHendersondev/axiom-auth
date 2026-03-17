@@ -336,6 +336,7 @@ export const usersRelations = relations(users, ({ one, many }) => ({
   identities: many(identities),
   mfaFactors: many(mfaFactors),
   backupCodes: many(backupCodes),
+  organizationMembers: many(organizationMembers),
 }));
 
 export const identitiesRelations = relations(identities, ({ one }) => ({
@@ -384,11 +385,35 @@ export const tenantsRelations = relations(tenants, ({ many }) => ({
   users: many(users),
   oauthConfigs: many(tenantOauthConfigs),
   apiKeys: many(apiKeys),
+  organizations: many(organizations),
 }));
 
 export const apiKeysRelations = relations(apiKeys, ({ one }) => ({
   tenant: one(tenants, {
     fields: [apiKeys.tenantId],
     references: [tenants.id],
+  }),
+}));
+
+export const organizationsRelations = relations(organizations, ({ many, one }) => ({
+  tenant: one(tenants, {
+    fields: [organizations.tenantId],
+    references: [tenants.id],
+  }),
+  organizationMembers: many(organizationMembers),
+}));
+
+export const organizationMembersRelations = relations(organizationMembers, ({ one }) => ({
+  user: one(users, {
+    fields: [organizationMembers.userId],
+    references: [users.id],
+  }),
+  organization: one(organizations, {
+    fields: [organizationMembers.organizationId],
+    references: [organizations.id],
+  }),
+  role: one(roles, {
+    fields: [organizationMembers.roleId],
+    references: [roles.id],
   }),
 }));
