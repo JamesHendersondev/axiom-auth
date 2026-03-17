@@ -261,6 +261,7 @@ export const roles = pg.pgTable(
     name: pg.text().notNull(),
     description: pg.text(),
     isSystem: pg.boolean().default(false),
+    role: rolesEnum('role').notNull().default(UserRole.MEMBER),
     createdAt: pg.timestamp('created_at').defaultNow().notNull(),
     updatedAt: pg.timestamp('updated_at').defaultNow().notNull(),
   },
