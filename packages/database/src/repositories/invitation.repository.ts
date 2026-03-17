@@ -2,7 +2,7 @@ import { and, eq, gt, type InferInsertModel } from 'drizzle-orm';
 import type { DatabaseInstance } from '../connection';
 import * as schema from '../schema';
 
-export class KeyRepository {
+export class InvitationRepository {
   constructor(
     private readonly db: DatabaseInstance,
     protected readonly tenantId: string,
