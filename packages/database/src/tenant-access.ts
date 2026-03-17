@@ -1,5 +1,6 @@
 import type { DatabaseInstance } from './connection';
 import { BackupCodeRepository } from './repositories/backup-code.repository';
+import { OrganizationRepository } from './repositories/organization.repository';
 import { TenantRepository } from './repositories/tenant.repository';
 import { UserRepository } from './repositories/user.repository';
 
@@ -9,6 +10,7 @@ export class TenantScope {
   public readonly users: UserRepository;
   public readonly backupCodes: BackupCodeRepository;
   public readonly tenants: TenantRepository;
+  public readonly organizations: OrganizationRepository;
 
   constructor(
     public readonly db: DatabaseInstance,
@@ -17,6 +19,7 @@ export class TenantScope {
     this.users = new UserRepository(db, tenantId);
     this.backupCodes = new BackupCodeRepository(db);
     this.tenants = new TenantRepository(db);
+    this.organizations = new OrganizationRepository(db, tenantId);
   }
 
   public addPostCommitHook(fn: () => Promise<void>) {
