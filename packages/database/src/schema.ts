@@ -327,6 +327,38 @@ export const organizationMembers = pg.pgTable(
 );
 
 // -----------------------------------------------------------------------------
+// organization_invitations
+// -----------------------------------------------------------------------------
+
+export const organizationInvitations = pg.pgTable(
+  'organization_invitations',
+  {
+    id: pg.uuid('id').defaultRandom().primaryKey(),
+    tenantId: pg
+      .uuid('tenant_id')
+      .notNull()
+      .references(() => tenants.id, { onDelete: 'cascade' }),
+    organizationId: pg
+      .uuid('organizations_id')
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    roleId: pg
+      .uuid('role_id')
+      .notNull()
+      .references(() => roles.id),
+    invitedBy: pg
+      .uuid('invited_by_id')
+      .notNull()
+      .references(() => users.id),
+    email: pg.text().notNull(),
+    token: pg.text().notNull(),
+    expiresAt: pg.timestamp('expires_at').defaultNow().notNull(),
+    createdAt: pg.timestamp('created_at').defaultNow().notNull(),
+  },
+  (table) => [pg.uniqueIndex('organization_invitations_token_idx').on(table.token)],
+);
+
+// -----------------------------------------------------------------------------
 // Relations
 // -----------------------------------------------------------------------------
 export const usersRelations = relations(users, ({ one, many }) => ({

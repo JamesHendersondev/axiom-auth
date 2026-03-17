@@ -78,6 +78,13 @@
       "when": 1773719330668,
       "tag": "0010_productive_hiroim",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1773735843191,
+      "tag": "0011_bumpy_living_tribunal",
+      "breakpoints": true
     }
   ]
 }
