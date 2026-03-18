@@ -11,6 +11,7 @@ import jwks from '@/routes/.well-known/jwks.json';
 import authRouter from '@/routes/auth';
 import docs from '@/routes/docs';
 import mfa from '@/routes/mfa';
+import orgsRouter from '@/routes/orgs';
 import uiRouter from '@/routes/ui';
 import type { HonoContext } from '@/types';
 
@@ -65,6 +66,7 @@ app.route('/v1/auth', authRouter);
 app.route('/v1/mfa', mfa);
 
 app.route('/', uiRouter);
+app.route('/v1/orgs', orgsRouter);
 
 app.get('/v1/health', (c) => c.json({ status: 'ok', env: c.env.APP_ENV }));
 

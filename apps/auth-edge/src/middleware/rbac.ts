@@ -1,0 +1,40 @@
+import { ApiError } from '@axiom/utils';
+import type { Context, Next } from 'hono';
+import type { HonoContext } from '@/types';
+
+export const requirePermission = (permission: string) => {
+  return async (c: Context<HonoContext>, next: Next) => {
+    const user = c.get('user');
+
+    if (!user) {
+      throw new ApiError('AUTH.INVALID_SESSION', 'User context not found.');
+    }
+
+    if (!user.orgId || !user.orgPermissions) {
+      throw new ApiError(
+        'AUTH.SESSION_HIJACKED',
+        'Active organization context required. Please select an organization.',
+      );
+    }
+
+    const hasPermission = user.orgPermissions.includes(permission);
+
+    if (!hasPermission) {
+      const logger = c.get('logger');
+      logger.warn({
+        message: 'Unauthorized permission attempt',
+        userId: user.sub,
+        orgId: user.orgId,
+        requiredPermission: permission,
+        traceId: c.get('traceId'),
+      });
+
+      throw new ApiError(
+        'AUTH.SESSION_HIJACKED',
+        `Access denied. Missing required permission: ${permission}`,
+      );
+    }
+
+    await next();
+  };
+};
