@@ -4,14 +4,8 @@ import type { CreateTenantCommand } from '@/application/commands/create-tenant.c
 import type { CommandHandler } from '@/application/core/command-handler';
 
 @singleton()
-export class CreateTenantHandler implements CommandHandler<
-  CreateTenantCommand,
-  typeof schema.tenants.$inferSelect
-> {
-  async handle(
-    command: CreateTenantCommand,
-    scope: TenantScope,
-  ): Promise<typeof schema.tenants.$inferSelect> {
+export class CreateTenantHandler implements CommandHandler<CreateTenantCommand, schema.Tenant> {
+  async handle(command: CreateTenantCommand, scope: TenantScope): Promise<schema.Tenant> {
     const [res] = await scope.db
       .insert(schema.tenants)
       .values({
