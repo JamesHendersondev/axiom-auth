@@ -14,6 +14,7 @@ The system utilizes a **Data Plane / Control Plane** separation. The Data Plane 
 
 - **Edge-Native Authentication**: Full authentication lifecycle (Registration, Login, Token Issuance) running on Cloudflare Workers.
 - **Strict Multi-Tenancy**: Data isolation enforced via the `TenantScope` pattern and Row-Level Security logic in the repository layer.
+- **Fractal Identity**: Support for multiple Organizations per user with context-specific permissions.
 - **Split-Token Architecture**:
   - **Stateless Access Tokens**: PASETO v4 (Public) signed with Ed25519.
   - **Stateful Refresh Tokens**: Opaque, high-entropy tokens stored in `__Host-` prefixed HttpOnly cookies.
@@ -40,7 +41,8 @@ _High-level design docs for understanding system topology and security._
 - **[Authentication Flow](./architecture/03-authentication-flow.md)**: Sequence of registration, login (including MFA), and token verification.
 - **[Session Management](./architecture/04-session-management.md)**: Rotation logic, revocation, and cookie security.
 - **[Security & Cryptography](./architecture/05-security-cryptography.md)**: KMS implementation and hashing standards.
-- [CQRS & Bus Architecture](./architecture/06-cqrs-bus-architecture.md): Internal messaging and transactional integrity.
+- **[CQRS & Bus Architecture](./architecture/06-cqrs-bus-architecture.md)**: Internal messaging and transactional integrity.
+- **[Fractal Identity & Context Switching](./architecture/07-fractal-identity.md)**: Hierarchical B2B authorization and token re-minting.
 
 ### 📘 Guides (Implementation)
 
@@ -50,7 +52,8 @@ _Practical details for backend developers building features._
 - **[Error Handling](./guides/02-error-handling.md)**: Standardized `ApiError` usage and response envelopes.
 - **[Configuration & Infrastructure](./guides/03-configuration-redis.md)**: Environment variables and Redis key factories.
 - **[MFA Integration](./guides/04-mfa-integration.md)**: TOTP setup, activation, and verification flows.
-- **[Universal Login UI (SSR Renderer)](./docs\guides\05-theming-customization.md)**: Edge-rendered login pages with multi-tenant branding and strong security (CSP, escaping, secure cookies).
+- **[Universal Login UI (SSR Renderer)](./guides/05-theming-customization.md)**: Edge-rendered login pages with multi-tenant branding.
+- **[RBAC Reference](./guides/06-rbac-reference.md)**: Default roles and granular permission keys.
 
 ### 🧪 Testing
 
