@@ -23,10 +23,10 @@ interface LoginInput {
 
 export type SuccessfulLoginResult = {
   status: 'SUCCESS';
-  user: typeof schema.users.$inferSelect;
+  user: schema.User;
   accessToken: string;
   refreshToken: string;
-  session: typeof schema.sessions.$inferSelect;
+  session: schema.Session;
 };
 
 export type LoginResult =
@@ -47,7 +47,7 @@ export class AuthService {
     private readonly mfaService: MfaService,
   ) {}
 
-  async register(data: RegisterSchema): Promise<typeof schema.users.$inferSelect> {
+  async register(data: RegisterSchema): Promise<schema.User> {
     const email = data.email.toLowerCase().trim();
 
     return await this.unitOfWork.execute(async (scope: TenantScope) => {
@@ -209,7 +209,7 @@ export class AuthService {
   }
 
   private async finalizeAuthentication(
-    user: typeof schema.users.$inferSelect,
+    user: schema.User,
     ip: string,
     userAgent: string,
   ): Promise<LoginResult> {

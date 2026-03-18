@@ -1,4 +1,4 @@
-import { TokenScope, type UserRole } from '@axiom/config';
+import { type Permission, TokenScope, type UserRole } from '@axiom/config';
 import { BaseError } from '@axiom/utils';
 import { base64url } from 'jose';
 import { V4 } from 'paseto';
@@ -12,7 +12,7 @@ export type UserPayload = {
   scope: TokenScope;
   orgId?: string;
   orgRole?: string;
-  orgPermissions?: string[];
+  orgPermissions?: Permission[];
   [key: string]: unknown;
 };
 
