@@ -25,13 +25,16 @@ export class OrganizationRepository {
     return res;
   }
 
-  async findById(orgId: string): Promise<typeof schema.organizations.$inferSelect> {
-    const [res] = await this.db
+  async findById(orgId: string): Promise<typeof schema.organizations.$inferSelect | undefined> {
+    const res = await this.db
       .select()
       .from(schema.organizations)
-      .where(eq(schema.organizations.id, orgId))
+      .where(
+        and(eq(schema.organizations.id, orgId), eq(schema.organizations.tenantId, this.tenantId)),
+      )
       .limit(1);
-    return res;
+
+    return res[0];
   }
 
   async addMember(
@@ -63,6 +66,7 @@ export class OrganizationRepository {
           eq(schema.organizationMembers.userId, userId),
         ),
       );
+
     return [...new Set(rows.map((r) => r.key))];
   }
 }
