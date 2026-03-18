@@ -1,8 +1,9 @@
+import type { Permission } from '@axiom/config';
 import { ApiError } from '@axiom/utils';
 import type { Context, Next } from 'hono';
 import type { HonoContext } from '@/types';
 
-export const requirePermission = (permission: string) => {
+export const requirePermission = (permission: Permission) => {
   return async (c: Context<HonoContext>, next: Next) => {
     const user = c.get('user');
 
