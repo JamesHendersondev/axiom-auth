@@ -1,6 +1,15 @@
+import type { Permission } from '@axiom/config';
 import { and, eq } from 'drizzle-orm';
 import type { DatabaseInstance } from '../connection';
-import * as schema from '../schema';
+import {
+  type Organization,
+  type OrganizationMember,
+  organizationMembers,
+  organizations,
+  permissions,
+  rolePermissions,
+  roles,
+} from '../schema/index';
 
 export class OrganizationRepository {
   constructor(
@@ -8,13 +17,9 @@ export class OrganizationRepository {
     private readonly tenantId: string,
   ) {}
 
-  async create(
-    name: string,
-    slug: string,
-    logoUrl?: string,
-  ): Promise<typeof schema.organizations.$inferSelect> {
+  async create(name: string, slug: string, logoUrl?: string): Promise<Organization> {
     const [res] = await this.db
-      .insert(schema.organizations)
+      .insert(organizations)
       .values({
         name,
         slug,
@@ -25,13 +30,11 @@ export class OrganizationRepository {
     return res;
   }
 
-  async findById(orgId: string): Promise<typeof schema.organizations.$inferSelect | undefined> {
+  async findById(orgId: string): Promise<Organization | undefined> {
     const res = await this.db
       .select()
-      .from(schema.organizations)
-      .where(
-        and(eq(schema.organizations.id, orgId), eq(schema.organizations.tenantId, this.tenantId)),
-      )
+      .from(organizations)
+      .where(and(eq(organizations.id, orgId), eq(organizations.tenantId, this.tenantId)))
       .limit(1);
 
     return res[0];
@@ -41,9 +44,9 @@ export class OrganizationRepository {
     organizationId: string,
     userId: string,
     roleId: string,
-  ): Promise<typeof schema.organizationMembers.$inferSelect> {
+  ): Promise<OrganizationMember> {
     const [res] = await this.db
-      .insert(schema.organizationMembers)
+      .insert(organizationMembers)
       .values({
         organizationId,
         userId,
@@ -53,20 +56,20 @@ export class OrganizationRepository {
     return res;
   }
 
-  async getMemberPermissions(organizationId: string, userId: string): Promise<string[]> {
+  async getMemberPermissions(organizationId: string, userId: string): Promise<Permission[]> {
     const rows = await this.db
-      .select({ key: schema.permissions.key })
-      .from(schema.organizationMembers)
-      .innerJoin(schema.roles, eq(schema.organizationMembers.roleId, schema.roles.id))
-      .innerJoin(schema.rolePermissions, eq(schema.rolePermissions.roleId, schema.roles.id))
-      .innerJoin(schema.permissions, eq(schema.rolePermissions.permissionId, schema.permissions.id))
+      .select({ key: permissions.key })
+      .from(organizationMembers)
+      .innerJoin(roles, eq(organizationMembers.roleId, roles.id))
+      .innerJoin(rolePermissions, eq(rolePermissions.roleId, roles.id))
+      .innerJoin(permissions, eq(rolePermissions.permissionId, permissions.id))
       .where(
         and(
-          eq(schema.organizationMembers.organizationId, organizationId),
-          eq(schema.organizationMembers.userId, userId),
+          eq(organizationMembers.organizationId, organizationId),
+          eq(organizationMembers.userId, userId),
         ),
       );
 
-    return [...new Set(rows.map((r) => r.key))];
+    return [...new Set(rows.map((r) => r.key as Permission))];
   }
 }

@@ -1,32 +1,32 @@
 import * as orm from 'drizzle-orm';
 import type { DatabaseInstance } from '../connection';
-import * as schema from '../schema';
+import { type Tenant, type TenantOauthConfig, tenantOauthConfigs, tenants } from '../schema/index';
 
 export class TenantRepository {
   constructor(readonly db: DatabaseInstance) {}
 
-  async getOauthConfig(tenantId: string, provider: string) {
+  async getOauthConfig(tenantId: string, provider: string): Promise<TenantOauthConfig | null> {
     return this.db
       .select()
-      .from(schema.tenantOauthConfigs)
+      .from(tenantOauthConfigs)
       .where(
         orm.and(
-          orm.eq(schema.tenantOauthConfigs.tenantId, tenantId),
-          orm.eq(schema.tenantOauthConfigs.provider, provider),
-          orm.eq(schema.tenantOauthConfigs.isEnabled, true),
+          orm.eq(tenantOauthConfigs.tenantId, tenantId),
+          orm.eq(tenantOauthConfigs.provider, provider),
+          orm.eq(tenantOauthConfigs.isEnabled, true),
         ),
       )
       .limit(1)
-      .then((rows: (typeof schema.tenantOauthConfigs.$inferSelect)[]) => rows[0] ?? null);
+      .then((rows) => rows[0] ?? null);
   }
 
-  async getBranding(tenantId: string) {
+  async getBranding(tenantId: string): Promise<Tenant | null> {
     return await this.db
       .select()
-      .from(schema.tenants)
-      .where(orm.eq(schema.tenants.id, tenantId))
+      .from(tenants)
+      .where(orm.eq(tenants.id, tenantId))
       .limit(1)
-      .then((rows: (typeof schema.tenants.$inferSelect)[]) => rows[0] ?? null);
+      .then((rows) => rows[0] ?? null);
   }
 
   async updateBranding(
@@ -36,9 +36,9 @@ export class TenantRepository {
       logoUrl: string | null;
       companyName: string;
     },
-  ) {
+  ): Promise<Tenant | null> {
     const [updatedTenant] = await this.db
-      .update(schema.tenants)
+      .update(tenants)
       .set({
         theme: {
           primaryColor: theme.primaryColor,
@@ -46,7 +46,7 @@ export class TenantRepository {
           companyName: theme.companyName,
         },
       })
-      .where(orm.eq(schema.tenants.id, tenantId))
+      .where(orm.eq(tenants.id, tenantId))
       .returning();
 
     return updatedTenant ?? null;
