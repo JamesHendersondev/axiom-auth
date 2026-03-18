@@ -2,22 +2,20 @@ import { and, eq, gt, type InferInsertModel } from 'drizzle-orm';
 import type { DatabaseInstance } from '../connection';
 import * as schema from '../schema';
 
+type OrgInviteType = InferInsertModel<typeof schema.organizationInvitations>;
+
 export class InvitationRepository {
   constructor(
     private readonly db: DatabaseInstance,
     protected readonly tenantId: string,
   ) {}
 
-  async create(
-    params: InferInsertModel<typeof schema.organizationInvitations>,
-  ): Promise<InferInsertModel<typeof schema.organizationInvitations>> {
+  async create(params: OrgInviteType): Promise<OrgInviteType> {
     const [res] = await this.db.insert(schema.organizationInvitations).values(params).returning();
     return res;
   }
 
-  async findByToken(
-    token: string,
-  ): Promise<InferInsertModel<typeof schema.organizationInvitations> | null> {
+  async findByToken(token: string): Promise<OrgInviteType | null> {
     const result = await this.db
       .select()
       .from(schema.organizationInvitations)
