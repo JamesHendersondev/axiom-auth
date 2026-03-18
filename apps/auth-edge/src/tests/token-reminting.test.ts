@@ -1,3 +1,4 @@
+import { Permission } from '@axiom/config';
 import { TestContext } from '@axiom/core';
 import { schema } from '@axiom/database';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -7,7 +8,6 @@ describe('Token Re-minting & Claims Integrity', () => {
 
   beforeEach(async () => {
     ctx = await TestContext.create();
-
     await ctx.keyService.generateKey('active');
   });
 
@@ -32,12 +32,12 @@ describe('Token Re-minting & Claims Integrity', () => {
 
       const [p1] = await scope.db
         .insert(schema.permissions)
-        .values({ key: 'org:delete', description: 'Can delete the org' })
+        .values({ key: Permission.ORG_DELETE, description: 'Can delete the org' })
         .returning();
 
       const [p2] = await scope.db
         .insert(schema.permissions)
-        .values({ key: 'member:invite', description: 'Can invite members' })
+        .values({ key: Permission.MEMBER_INVITE, description: 'Can invite members' })
         .returning();
 
       const [role] = await scope.db
@@ -64,8 +64,8 @@ describe('Token Re-minting & Claims Integrity', () => {
     expect(claims.orgRole).toBe('Admin');
 
     expect(claims.orgPermissions).toBeDefined();
-    expect(claims.orgPermissions).toContain('org:delete');
-    expect(claims.orgPermissions).toContain('member:invite');
+    expect(claims.orgPermissions).toContain(Permission.ORG_DELETE);
+    expect(claims.orgPermissions).toContain(Permission.MEMBER_INVITE);
     expect(claims.orgPermissions).toHaveLength(2);
 
     expect(claims.scope).toBe('access');

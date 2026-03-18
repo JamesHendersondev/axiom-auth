@@ -1,3 +1,4 @@
+import { Permission } from '@axiom/config';
 import { TestContext } from '@axiom/core';
 import { assertApiResponse, getAuthHeaders, getTestBindings } from '@axiom/utils/testing';
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -24,12 +25,12 @@ describe('RBAC Middleware Integration', () => {
       validate({ headerSchema: AuthHeadersSchema }),
       servicesMiddleware,
       requireAuth,
-      requirePermission('org:admin'),
+      requirePermission(Permission.ORG_DELETE),
       (c) => c.json({ allowed: true }),
     );
   });
 
-  const getScopedToken = async (permissions: string[] | undefined, orgId?: string) => {
+  const getScopedToken = async (permissions: Permission[] | undefined, orgId?: string) => {
     return await ctx.tokenService.signAccessToken({
       sub: crypto.randomUUID(),
       email: 'test@axiom.com',
@@ -41,7 +42,7 @@ describe('RBAC Middleware Integration', () => {
   };
 
   it('should allow access (200 OK) when the token contains the required permission', async () => {
-    const token = await getScopedToken(['org:admin'], 'org_123');
+    const token = await getScopedToken([Permission.ORG_DELETE], 'org_123');
 
     const res = await app.request(
       '/v1/test/admin-only',
@@ -58,7 +59,7 @@ describe('RBAC Middleware Integration', () => {
   });
 
   it('should block access (403 Forbidden) when the token lacks the required permission', async () => {
-    const token = await getScopedToken(['member:read'], 'org_123');
+    const token = await getScopedToken([Permission.MEMBER_READ], 'org_123');
 
     const res = await app.request(
       '/v1/test/admin-only',

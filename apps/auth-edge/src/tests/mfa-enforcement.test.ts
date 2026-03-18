@@ -15,7 +15,7 @@ let testEnv = getTestBindings();
 describe('MFA Lifecycle Integration', () => {
   let ctx: TestContext;
   let tenantId: string;
-  let user: typeof schema.users.$inferSelect;
+  let user: schema.User;
 
   beforeEach(async () => {
     ctx = await TestContext.create(undefined, testEnv.AUTH_PEPPER);
