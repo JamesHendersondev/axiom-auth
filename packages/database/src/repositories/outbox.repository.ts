@@ -1,7 +1,7 @@
 import { OutboxStatus } from '@axiom/config';
 import * as orm from 'drizzle-orm';
 import type { DatabaseInstance } from '../connection';
-import * as schema from '../schema';
+import { outbox } from '../schema/index';
 
 export class OutboxRepository {
   constructor(private readonly db: DatabaseInstance) {}
@@ -9,12 +9,9 @@ export class OutboxRepository {
   async findPendingByTenant(tenantId: string, limit = 50) {
     return this.db
       .select()
-      .from(schema.outbox)
+      .from(outbox)
       .where(
-        orm.and(
-          orm.eq(schema.outbox.status, OutboxStatus.PENDING),
-          orm.eq(schema.outbox.tenantId, tenantId),
-        ),
+        orm.and(orm.eq(outbox.status, OutboxStatus.PENDING), orm.eq(outbox.tenantId, tenantId)),
       )
       .limit(limit);
   }
@@ -22,11 +19,11 @@ export class OutboxRepository {
   async findStalePending(limit = 100, staleThresholdMs = 60000) {
     return this.db
       .select()
-      .from(schema.outbox)
+      .from(outbox)
       .where(
         orm.and(
-          orm.eq(schema.outbox.status, OutboxStatus.PENDING),
-          orm.lt(schema.outbox.createdAt, new Date(Date.now() - staleThresholdMs)),
+          orm.eq(outbox.status, OutboxStatus.PENDING),
+          orm.lt(outbox.createdAt, new Date(Date.now() - staleThresholdMs)),
         ),
       )
       .limit(limit);
@@ -35,8 +32,8 @@ export class OutboxRepository {
   async markProcessed(ids: string[]) {
     if (ids.length === 0) return;
     return this.db
-      .update(schema.outbox)
+      .update(outbox)
       .set({ status: OutboxStatus.PROCESSED, processedAt: new Date() })
-      .where(orm.inArray(schema.outbox.id, ids));
+      .where(orm.inArray(outbox.id, ids));
   }
 }
