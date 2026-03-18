@@ -3,7 +3,7 @@ import { eq } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import * as schema from './schema';
+import * as schema from './schema/index';
 import { UnitOfWork } from './unit-of-work';
 
 describe('UnitOfWork Transaction', () => {
