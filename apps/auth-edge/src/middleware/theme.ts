@@ -5,22 +5,29 @@ export const loadTenantTheme = async (c: Context<HonoContext>, next: Next) => {
   const services = c.get('services');
   const tenantId = c.get('tenantId');
 
-  if (!services || !tenantId) await next();
+  if (!services || !tenantId) {
+    return await next();
+  }
 
   const tenant = await services.uof.execute(async (scope) => {
-    const theme = await scope.tenants.getBranding(tenantId);
+    const tenantRecord = await scope.tenants.getBranding(tenantId);
 
-    if (!theme.theme) {
+    if (!tenantRecord) {
+      return null;
+    }
+
+    if (!tenantRecord.theme) {
       return await scope.tenants.updateBranding(tenantId, {
         primaryColor: '#000000',
         logoUrl: null,
         companyName: 'Axiom',
       });
     }
-    return theme;
+
+    return tenantRecord;
   });
 
-  const theme = tenant.theme ?? {
+  const theme = tenant?.theme ?? {
     primaryColor: '#000000',
     logoUrl: null,
     companyName: 'Axiom',
@@ -28,5 +35,5 @@ export const loadTenantTheme = async (c: Context<HonoContext>, next: Next) => {
 
   c.set('theme', theme);
 
-  await next();
+  return await next();
 };
