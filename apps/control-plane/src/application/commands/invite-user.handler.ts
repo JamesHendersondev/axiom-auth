@@ -1,4 +1,5 @@
 import { randomBytes } from 'node:crypto';
+import { AxiomEvent } from '@axiom/config';
 import type { schema, TenantScope } from '@axiom/database';
 import { singleton } from 'tsyringe';
 import type { InviteUserCommand } from '@/application/commands/invite-user.command';
@@ -26,7 +27,7 @@ export class InviteUserHandler implements CommandHandler<
       tenantId: scope.tenantId,
     });
 
-    scope.queueEvent('ORG_INVITE.CREATED', { email: res.email, token: res.token });
+    scope.queueEvent(AxiomEvent.ORG_INVITE_CREATED, { email: res.email, token: res.token });
 
     return res;
   }

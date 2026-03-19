@@ -13,6 +13,7 @@ import docs from '@/routes/docs';
 import mfa from '@/routes/mfa';
 import orgsRouter from '@/routes/orgs';
 import uiRouter from '@/routes/ui';
+import stripeWebhook from '@/routes/webhooks/stripe';
 import type { HonoContext } from '@/types';
 
 const app = new Hono<HonoContext>();
@@ -54,6 +55,8 @@ app.use('*', (c, next) => {
   });
   return corsMiddleware(c, next);
 });
+
+app.route('/v1/webhooks/stripe', stripeWebhook);
 
 app.use('*', loggerMiddleware);
 app.use('/v1/*', rateLimiter);

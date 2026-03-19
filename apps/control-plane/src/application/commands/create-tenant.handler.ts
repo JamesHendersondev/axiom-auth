@@ -1,3 +1,4 @@
+import { AxiomEvent } from '@axiom/config';
 import { schema, type TenantScope } from '@axiom/database';
 import { singleton } from 'tsyringe';
 import type { CreateTenantCommand } from '@/application/commands/create-tenant.command';
@@ -14,7 +15,7 @@ export class CreateTenantHandler implements CommandHandler<CreateTenantCommand, 
       })
       .returning();
 
-    scope.queueEvent('TENANT.CREATED', { tenantId: res.id, slug: res.slug });
+    scope.queueEvent(AxiomEvent.TENANT_CREATED, { tenantId: res.id, slug: res.slug });
 
     return res;
   }

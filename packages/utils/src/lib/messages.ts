@@ -1,5 +1,4 @@
-/** biome-ignore-all lint/style/useNamingConvention: Using this naming convention intentionally for constant keys.
-. */
+/** biome-ignore-all lint/style/useNamingConvention: Using this naming convention intentionally for constant keys. */
 
 export const MESSAGES = {
   AUTH: {
@@ -89,7 +88,30 @@ export const MESSAGES = {
     },
   },
 
+  BILLING: {
+    PORTAL_SESSION_CREATED: {
+      status: 200,
+      message: 'Billing management session initialized successfully',
+      code: 'BILLING_PORTAL_READY',
+    },
+    CHECKOUT_SESSION_CREATED: {
+      status: 201,
+      message: 'Checkout session created successfully',
+      code: 'CHECKOUT_READY',
+    },
+    WEBHOOK_RECEIVED: {
+      status: 200,
+      message: 'Billing event processed successfully',
+      code: 'BILLING_EVENT_PROCESSED',
+    },
+  },
+
   SYSTEM: {
+    SUCCESS: {
+      status: 200,
+      message: 'Operation completed successfully',
+      code: 'SUCCESS',
+    },
     INTERNAL_ERROR: {
       status: 500,
       message: 'Internal server error',
@@ -130,7 +152,18 @@ export const MESSAGES = {
       message: 'Foreign key constraint violation',
       code: 'FOREIGN_KEY_VIOLATION',
     },
+    STRIPE_INVALID_SIGNATURE: {
+      status: 400,
+      message: 'Invalid Stripe signature header',
+      code: 'STRIPE_INVALID_SIGNATURE',
+    },
+    STRIPE_PORTAL_SESSION_FAILED: {
+      status: 500,
+      message: 'Failed to create Stripe portal session',
+      code: 'STRIPE_PORTAL_SESSION_FAILED',
+    },
   },
+
   JWKS: {
     FETCH_SUCCESS: {
       status: 200,
@@ -143,6 +176,7 @@ export const MESSAGES = {
       code: 'JWKS_FETCH_FAILED',
     },
   },
+
   ORG: {
     CREATED: {
       status: 201,
@@ -158,6 +192,14 @@ export const MESSAGES = {
       status: 404,
       message: 'Organization not found',
       code: 'ORG_NOT_FOUND',
+    },
+  },
+
+  TENANT: {
+    NOT_FOUND: {
+      status: 404,
+      message: 'Tenant not found',
+      code: 'TENANT_NOT_FOUND',
     },
   },
 } as const;

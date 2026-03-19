@@ -1,11 +1,13 @@
 import {
   AuthService,
+  EntitlementService,
   KeyService,
   MfaService,
   OauthStateService,
   PasswordService,
   RedisService,
   SessionService,
+  StripeService,
   TokenService,
   UpstashAdapter,
 } from '@axiom/core';
@@ -77,6 +79,8 @@ export const createServices = (
   const clientService = new ClientService();
   const mfaService = getMfaService(passwordService);
   const oauthStateService = new OauthStateService(config.authPepper);
+  const stripeService = new StripeService();
+  const entitlementService = new EntitlementService(uof);
 
   return {
     authService: new AuthService(uof, passwordService, tokenService, sessionService, mfaService),
@@ -88,5 +92,7 @@ export const createServices = (
     clientService,
     mfaService,
     oauthStateService,
+    stripeService,
+    entitlementService,
   };
 };

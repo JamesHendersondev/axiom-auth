@@ -10,6 +10,8 @@ export const getTestBindings = (prefix?: string) => ({
   AUTH_PEPPER: 'test-pepper-secret-value-123456',
   ALLOWED_ORIGINS: 'http://localhost:3000',
   REDIS_PREFIX: prefix,
+  STRIPE_SECRET_KEY: 'sk_test_dummy_key',
+  STRIPE_WEBHOOK_SECRET: 'whsec_dummy_secret',
 });
 
 export type TestBindings = ReturnType<typeof getTestBindings>;

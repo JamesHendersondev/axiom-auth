@@ -2,7 +2,7 @@ import { relations } from 'drizzle-orm';
 import { backupCodes, identities, mfaFactors, sessions } from './auth';
 import { organizationMembers, organizations, roles } from './organizations';
 import { outbox } from './outbox';
-import { apiKeys, tenantOauthConfigs, tenants } from './tenants';
+import { apiKeys, plans, tenantOauthConfigs, tenants } from './tenants';
 import { users } from './users';
 
 export const usersRelations = relations(users, ({ one, many }) => ({
@@ -37,7 +37,11 @@ export const tenantOauthConfigsRelations = relations(tenantOauthConfigs, ({ one 
   tenant: one(tenants, { fields: [tenantOauthConfigs.tenantId], references: [tenants.id] }),
 }));
 
-export const tenantsRelations = relations(tenants, ({ many }) => ({
+export const tenantsRelations = relations(tenants, ({ one, many }) => ({
+  plan: one(plans, {
+    fields: [tenants.planId],
+    references: [plans.id],
+  }),
   users: many(users),
   oauthConfigs: many(tenantOauthConfigs),
   apiKeys: many(apiKeys),
@@ -60,4 +64,8 @@ export const organizationMembersRelations = relations(organizationMembers, ({ on
     references: [organizations.id],
   }),
   role: one(roles, { fields: [organizationMembers.roleId], references: [roles.id] }),
+}));
+
+export const plansRelations = relations(plans, ({ many }) => ({
+  tenants: many(tenants),
 }));

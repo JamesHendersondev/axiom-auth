@@ -1,6 +1,7 @@
 export * from './constants';
 export * from './crypto/key.service';
 export * from './crypto/token.service';
+export * from './infrastructure/billing/stripe.service.ts';
 export * from './infrastructure/redis/adapters/ioredis.adapter';
 export * from './infrastructure/redis/adapters/upstash.adapter';
 export * from './infrastructure/redis/decorators/cache.decorator';
@@ -14,6 +15,7 @@ export * from './security/oauth/provider.factory';
 export * from './security/oauth-state.service';
 export * from './security/password.service';
 export * from './services/auth.service';
+export * from './services/entitlement.service.ts';
 export * from './services/outbox-sweeper.service';
 export * from './services/session.service.ts';
 export * from './testing';

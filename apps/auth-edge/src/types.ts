@@ -14,6 +14,8 @@ export interface AppBindings {
   AUTH_PEPPER: string;
   ALLOWED_ORIGINS: string;
   REDIS_PREFIX?: string;
+  STRIPE_SECRET_KEY: string;
+  STRIPE_WEBHOOK_SECRET: string;
 }
 
 export interface AppVariables {

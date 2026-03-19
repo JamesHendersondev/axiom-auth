@@ -45,6 +45,31 @@ export enum Permission {
   MEMBER_UPDATE = 'member:update',
   MEMBER_READ = 'member:read',
 }
+export enum SubscriptionStatus {
+  TRIALING = 'trialing',
+  ACTIVE = 'active',
+  PAST_DUE = 'past_due',
+  CANCELED = 'canceled',
+  UNPAID = 'unpaid',
+}
+
+export enum AxiomEvent {
+  // Tenant Events
+  TENANT_CREATED = 'TENANT.CREATED',
+  TENANT_BRANDING_UPDATED = 'TENANT.BRANDING_UPDATED',
+
+  // Organization Events
+  ORGANIZATION_CREATED = 'ORGANIZATION.CREATED',
+  ORG_INVITE_CREATED = 'ORG_INVITE.CREATED',
+
+  // User/Auth Events
+  USER_REGISTERED = 'USER.REGISTERED',
+  USER_LOGIN_SUCCESS = 'USER.LOGIN_SUCCESS',
+  USER_MFA_ENABLED = 'USER.MFA_ENABLED',
+
+  // Security Events
+  SECURITY_ALERT = 'SECURITY.ALERT',
+}
 
 export const KMS_CONFIG = {
   ROTATION_INTERVAL_DAYS: 30,

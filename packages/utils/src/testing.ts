@@ -1,6 +1,7 @@
 import { faker } from '@faker-js/faker';
 import { expect } from 'vitest';
 import { getMessage, type MessageKey } from './lib/messages';
+import { logger } from './logger';
 import type { ApiResponse } from './types';
 
 export * from './testing/auth-helpers';
@@ -16,16 +17,24 @@ export const assertApiResponse = async <T = unknown>(
   const expected = getMessage(expectedKey);
   const body = (await res.json()) as ApiResponse<T>;
 
-  expect(res.status).toBe(expected.status);
+  const logContext = () => {
+    logger.info(`status   — expected: ${expected.status}, got: ${res.status}`);
+    logger.info(`message  — expected: ${expected.message}, got: ${body.message}`);
+    logger.info(`code     — expected: ${expected.code}, got: ${body.code}`);
+  };
 
-  if (body.success) {
+  try {
+    expect(res.status).toBe(expected.status);
     expect(body.message).toBe(expected.message);
     expect(body.code).toBe(expected.code);
-  } else {
-    expect(body.message).toBe(expected.message);
-    expect(body.code).toBe(expected.code);
-    expect(body.traceId).toBeDefined();
-    expect(body.error).toBeDefined();
+
+    if (!body.success) {
+      expect(body.traceId).toBeDefined();
+      expect(body.error).toBeDefined();
+    }
+  } catch (err) {
+    logContext();
+    throw err;
   }
 
   const headers: Record<string, string> = {};
