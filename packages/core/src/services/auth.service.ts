@@ -1,4 +1,4 @@
-import { MfaStatus, TokenScope } from '@axiom/config';
+import { AxiomEvent, MfaStatus, TokenScope } from '@axiom/config';
 import { and, eq, schema, type TenantScope, type UnitOfWork } from '@axiom/database';
 import { ApiError, generateFingerprint } from '@axiom/utils';
 import type { TokenService } from '../crypto/token.service';
@@ -61,7 +61,7 @@ export class AuthService {
         passwordHash,
       });
 
-      scope.queueEvent('USER.REGISTERED', {
+      scope.queueEvent(AxiomEvent.USER_REGISTERED, {
         userId: user.id,
         email: user.email,
         tenantId: data.tenantId,
@@ -133,7 +133,7 @@ export class AuthService {
 
       await scope.users.createIdentity(newUser.id, provider, providerId, {});
 
-      scope.queueEvent('USER.REGISTERED', {
+      scope.queueEvent(AxiomEvent.USER_REGISTERED, {
         userId: newUser.id,
         email: newUser.email,
         tenantId,
