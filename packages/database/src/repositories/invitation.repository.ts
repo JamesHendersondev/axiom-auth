@@ -1,8 +1,10 @@
-import { and, eq, gt, type InferInsertModel } from 'drizzle-orm';
+import { and, eq, gt } from 'drizzle-orm';
 import type { DatabaseInstance } from '../connection';
-import * as schema from '../schema';
-
-type OrgInviteType = InferInsertModel<typeof schema.organizationInvitations>;
+import {
+  type InsertOrganizationInvitation,
+  type OrganizationInvitation,
+  organizationInvitations,
+} from '../schema/index';
 
 export class InvitationRepository {
   constructor(
@@ -10,20 +12,20 @@ export class InvitationRepository {
     protected readonly tenantId: string,
   ) {}
 
-  async create(params: OrgInviteType): Promise<OrgInviteType> {
-    const [res] = await this.db.insert(schema.organizationInvitations).values(params).returning();
+  async create(params: InsertOrganizationInvitation): Promise<OrganizationInvitation> {
+    const [res] = await this.db.insert(organizationInvitations).values(params).returning();
     return res;
   }
 
-  async findByToken(token: string): Promise<OrgInviteType | null> {
+  async findByToken(token: string): Promise<OrganizationInvitation | null> {
     const result = await this.db
       .select()
-      .from(schema.organizationInvitations)
+      .from(organizationInvitations)
       .where(
         and(
-          eq(schema.organizationInvitations.token, token),
-          eq(schema.organizationInvitations.tenantId, this.tenantId),
-          gt(schema.organizationInvitations.expiresAt, new Date()),
+          eq(organizationInvitations.token, token),
+          eq(organizationInvitations.tenantId, this.tenantId),
+          gt(organizationInvitations.expiresAt, new Date()),
         ),
       )
       .limit(1);
@@ -32,8 +34,6 @@ export class InvitationRepository {
   }
 
   async delete(inviteId: string): Promise<void> {
-    await this.db
-      .delete(schema.organizationInvitations)
-      .where(eq(schema.organizationInvitations.id, inviteId));
+    await this.db.delete(organizationInvitations).where(eq(organizationInvitations.id, inviteId));
   }
 }

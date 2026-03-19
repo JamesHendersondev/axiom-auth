@@ -4,8 +4,8 @@ import { TestContext } from '@/testing/test-context';
 
 describe('Session Service Unit Testing', async () => {
   let ctx: TestContext;
-  let tenant: typeof schema.tenants.$inferSelect;
-  let user: typeof schema.users.$inferSelect;
+  let tenant: schema.Tenant;
+  let user: schema.User;
 
   beforeEach(async () => {
     ctx = await TestContext.create();

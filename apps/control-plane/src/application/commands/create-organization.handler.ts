@@ -8,9 +8,12 @@ import type { CommandHandler } from '@/application/core/command-handler';
 @singleton()
 export class CreateOrganizationHandler implements CommandHandler<
   CreateOrganizationCommand,
-  typeof schema.organizations.$inferSelect
+  schema.Organization
 > {
-  async handle(command: CreateOrganizationCommand, scope: TenantScope) {
+  async handle(
+    command: CreateOrganizationCommand,
+    scope: TenantScope,
+  ): Promise<schema.Organization> {
     const org = await scope.organizations.create(command.name, command.slug);
 
     const adminRole = await scope.db.query.roles.findFirst({

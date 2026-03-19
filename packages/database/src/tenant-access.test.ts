@@ -2,8 +2,8 @@ import { env } from '@axiom/utils/env';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
-import * as schema from './schema';
-import { tenants, users } from './schema';
+import * as schema from './schema/index';
+import { tenants, users } from './schema/index';
 import { TenantScope } from './tenant-access';
 
 describe('Tenant Isolation Layer', () => {
@@ -11,7 +11,6 @@ describe('Tenant Isolation Layer', () => {
   if (!connectionString) throw new Error('DATABASE_URL is missing');
 
   const client = postgres(connectionString);
-
   const db = drizzle(client, { schema });
 
   let tenantIdA: string;

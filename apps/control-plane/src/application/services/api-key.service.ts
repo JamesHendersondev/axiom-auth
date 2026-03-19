@@ -5,7 +5,7 @@ import { inject, singleton } from 'tsyringe';
 
 type GenerateResult = {
   rawKey: string;
-  record: typeof schema.apiKeys.$inferSelect;
+  record: schema.ApiKey;
 };
 
 @singleton()

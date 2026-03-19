@@ -1,3 +1,4 @@
+import { Permission } from '@axiom/config';
 import { Hono } from 'hono';
 import requireAuth from '@/middleware/auth';
 import { requirePermission } from '@/middleware/rbac';
@@ -7,15 +8,15 @@ const orgsRouter = new Hono<HonoContext>();
 
 orgsRouter.use('*', requireAuth);
 
-orgsRouter.get('/:id/members', requirePermission('member:read'), async (c) => {
+orgsRouter.get('/:id/members', requirePermission(Permission.MEMBER_READ), async (c) => {
   return c.json({ members: [] });
 });
 
-orgsRouter.post('/:id/invites', requirePermission('member:invite'), async (c) => {
+orgsRouter.post('/:id/invites', requirePermission(Permission.MEMBER_INVITE), async (c) => {
   return c.json({ success: true });
 });
 
-orgsRouter.delete('/:id', requirePermission('org:delete'), async (c) => {
+orgsRouter.delete('/:id', requirePermission(Permission.ORG_DELETE), async (c) => {
   return c.json({ success: true });
 });
 

@@ -1,14 +1,18 @@
 import { randomBytes } from 'node:crypto';
-import type { InferInsertModel, schema, TenantScope } from '@axiom/database';
+import type { schema, TenantScope } from '@axiom/database';
 import { singleton } from 'tsyringe';
 import type { InviteUserCommand } from '@/application/commands/invite-user.command';
 import type { CommandHandler } from '@/application/core/command-handler';
 
-type OrgInviteType = InferInsertModel<typeof schema.organizationInvitations>;
-
 @singleton()
-export class InviteUserHandler implements CommandHandler<InviteUserCommand, OrgInviteType> {
-  async handle(command: InviteUserCommand, scope: TenantScope): Promise<OrgInviteType> {
+export class InviteUserHandler implements CommandHandler<
+  InviteUserCommand,
+  schema.OrganizationInvitation
+> {
+  async handle(
+    command: InviteUserCommand,
+    scope: TenantScope,
+  ): Promise<schema.OrganizationInvitation> {
     const token = randomBytes(32).toString('hex');
     const expiryDate = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
 
