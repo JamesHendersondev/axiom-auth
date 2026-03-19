@@ -1,16 +1,36 @@
 /** biome-ignore-all lint/security/noSecrets: TESTING: it's not Secret */
 /** biome-ignore-all lint/style/useNamingConvention: It's default */
 
+/** biome-ignore-all lint/security/noSecrets: TESTING */
 import { randomUUID } from 'node:crypto';
 import { StripeService } from '@axiom/core';
-import { eq, getDb, insertTenant, schema } from '@axiom/database';
+import {
+  close,
+  connect,
+  type DatabaseInstance,
+  eq,
+  getDb,
+  insertTenant,
+  schema,
+} from '@axiom/database';
+import { env } from '@axiom/utils/env';
 import { assertApiResponse, getTestBindings } from '@axiom/utils/testing';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import app from '../index';
 
 describe('Stripe Webhook Integration', () => {
   const testEnv = getTestBindings();
-  const db = getDb();
+  let db: DatabaseInstance;
+
+  beforeAll(async () => {
+    connect(env.DATABASE_URL);
+
+    db = getDb();
+  });
+
+  afterAll(async () => {
+    await close();
+  });
 
   beforeEach(() => {
     vi.spyOn(StripeService.prototype, 'verifyWebhookSignature').mockResolvedValue(true);
@@ -136,7 +156,6 @@ describe('Stripe Webhook Integration', () => {
     });
 
     expect(updatedTenant?.subscriptionStatus).toBe('active');
-
     expect(Math.floor(updatedTenant!.currentPeriodEnd!.getTime() / 1000)).toBe(
       Math.floor(expectedDate.getTime() / 1000),
     );
