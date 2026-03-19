@@ -1,2 +1,0 @@
-ALTER TABLE "tenants" ALTER COLUMN "plan_id" SET DATA TYPE uuid;--> statement-breakpoint
-ALTER TABLE "tenants" ADD CONSTRAINT "tenants_plan_id_plans_id_fk" FOREIGN KEY ("plan_id") REFERENCES "public"."plans"("id") ON DELETE no action ON UPDATE no action;

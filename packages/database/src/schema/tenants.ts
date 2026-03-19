@@ -5,6 +5,7 @@ export const tenants = pg.pgTable('tenants', {
   id: pg.uuid('id').defaultRandom().primaryKey(),
   name: pg.text('name').notNull(),
   slug: pg.text('slug').notNull().unique(),
+
   theme: pg.jsonb('theme').$type<{
     primaryColor: string;
     logoUrl: string | null;
@@ -31,10 +32,12 @@ export const plans = pg.pgTable('plans', {
     maxUsers: number;
     maxOrgs: number;
   }>(),
+  createdAt: pg.timestamp('created_at').defaultNow().notNull(),
+  updatedAt: pg.timestamp('updated_at').defaultNow().notNull(),
 });
 
-export type Plans = typeof plans.$inferSelect;
-export type InsertPlans = typeof plans.$inferInsert;
+export type Plan = typeof plans.$inferSelect;
+export type InsertPlan = typeof plans.$inferInsert;
 
 export const tenantOauthConfigs = pg.pgTable(
   'tenant_oauth_configs',
@@ -53,10 +56,8 @@ export const tenantOauthConfigs = pg.pgTable(
   },
   (table) => [pg.uniqueIndex('tenant_provider_idx').on(table.tenantId, table.provider)],
 );
-
 export type TenantOauthConfig = typeof tenantOauthConfigs.$inferSelect;
 export type InsertTenantOauthConfig = typeof tenantOauthConfigs.$inferInsert;
-
 export const apiKeys = pg.pgTable(
   'api_keys',
   {
@@ -77,6 +78,5 @@ export const apiKeys = pg.pgTable(
     pg.index('api_keys_tenant_id_idx').on(table.tenantId),
   ],
 );
-
 export type ApiKey = typeof apiKeys.$inferSelect;
 export type InsertApiKey = typeof apiKeys.$inferInsert;
