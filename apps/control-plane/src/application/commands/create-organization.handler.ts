@@ -1,4 +1,4 @@
-import { UserRole } from '@axiom/config';
+import { AxiomEvent, UserRole } from '@axiom/config';
 import type { schema, TenantScope } from '@axiom/database';
 import { ApiError } from '@axiom/utils';
 import { singleton } from 'tsyringe';
@@ -27,7 +27,7 @@ export class CreateOrganizationHandler implements CommandHandler<
 
     await scope.organizations.addMember(org.id, command.creatorId, adminRole.id);
 
-    scope.queueEvent('ORGANIZATION.CREATED', {
+    scope.queueEvent(AxiomEvent.ORGANIZATION_CREATED, {
       orgId: org.id,
       tenantId: scope.tenantId,
       creatorId: command.creatorId,
