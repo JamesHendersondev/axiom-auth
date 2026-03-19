@@ -15,6 +15,7 @@ export * from './security/oauth/provider.factory';
 export * from './security/oauth-state.service';
 export * from './security/password.service';
 export * from './services/auth.service';
+export * from './services/entitlement.service.ts';
 export * from './services/outbox-sweeper.service';
 export * from './services/session.service.ts';
 export * from './testing';
