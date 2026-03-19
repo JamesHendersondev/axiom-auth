@@ -85,6 +85,13 @@
       "when": 1773735843191,
       "tag": "0011_bumpy_living_tribunal",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1773892015526,
+      "tag": "0012_bright_tarantula",
+      "breakpoints": true
     }
   ]
 }

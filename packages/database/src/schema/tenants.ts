@@ -1,4 +1,5 @@
 import * as pg from 'drizzle-orm/pg-core';
+import { subscriptionStatusEnum } from './enums';
 
 export const tenants = pg.pgTable('tenants', {
   id: pg.uuid('id').defaultRandom().primaryKey(),
@@ -9,12 +10,31 @@ export const tenants = pg.pgTable('tenants', {
     logoUrl: string | null;
     companyName: string;
   }>(),
+
+  stripeCustomerId: pg.text('stripe_customer_id'),
+  subscriptionStatus: subscriptionStatusEnum('subscription_status'),
+  planId: pg.text('plan_id'),
+  currentPeriodEnd: pg.timestamp('current_period_end'),
+
   createdAt: pg.timestamp('created_at').defaultNow().notNull(),
   updatedAt: pg.timestamp('updated_at').defaultNow().notNull(),
 });
 
 export type Tenant = typeof tenants.$inferSelect;
 export type InsertTenant = typeof tenants.$inferInsert;
+
+export const plans = pg.pgTable('plans', {
+  id: pg.uuid('id').defaultRandom().primaryKey(),
+  name: pg.text('name').notNull(),
+  stripePriceId: pg.text('stripe_price_id').notNull().unique(),
+  limits: pg.jsonb('limits').notNull().$type<{
+    maxUsers: number;
+    maxOrgs: number;
+  }>(),
+});
+
+export type Plans = typeof plans.$inferSelect;
+export type InsertPlans = typeof plans.$inferInsert;
 
 export const tenantOauthConfigs = pg.pgTable(
   'tenant_oauth_configs',

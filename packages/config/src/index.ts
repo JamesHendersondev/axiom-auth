@@ -45,6 +45,13 @@ export enum Permission {
   MEMBER_UPDATE = 'member:update',
   MEMBER_READ = 'member:read',
 }
+export enum SubscriptionStatus {
+  TRIALING = 'trialing',
+  ACTIVE = 'active',
+  PAST_DUE = 'past_due',
+  CANCELED = 'canceled',
+  UNPAID = 'unpaid',
+}
 
 export const KMS_CONFIG = {
   ROTATION_INTERVAL_DAYS: 30,
