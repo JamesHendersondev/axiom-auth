@@ -13,7 +13,7 @@ export const tenants = pg.pgTable('tenants', {
 
   stripeCustomerId: pg.text('stripe_customer_id'),
   subscriptionStatus: subscriptionStatusEnum('subscription_status'),
-  planId: pg.text('plan_id'),
+  planId: pg.uuid('plan_id').references(() => plans.id),
   currentPeriodEnd: pg.timestamp('current_period_end'),
 
   createdAt: pg.timestamp('created_at').defaultNow().notNull(),

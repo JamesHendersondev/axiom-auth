@@ -13,6 +13,9 @@ export class EntitlementService {
   private async getPlanLimits(scope: TenantScope, tenantId: string) {
     const tenant = await scope.db.query.tenants.findFirst({
       where: eq(schema.tenants.id, tenantId),
+      with: {
+        plan: true,
+      },
     });
 
     if (!tenant) throw new ApiError('TENANT.NOT_FOUND');
@@ -21,11 +24,7 @@ export class EntitlementService {
       return this.FREE_TIER_LIMITS;
     }
 
-    const plan = await scope.db.query.plans.findFirst({
-      where: eq(schema.plans.id, tenant.planId),
-    });
-
-    return plan?.limits ?? this.FREE_TIER_LIMITS;
+    return tenant.plan?.limits ?? this.FREE_TIER_LIMITS;
   }
 
   async canAddUser(tenantId: string): Promise<boolean> {
