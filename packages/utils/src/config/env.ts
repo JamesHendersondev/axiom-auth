@@ -14,7 +14,7 @@ const envSchema = z.object({
   REDIS_URL: z.string().regex(/^redis(s)?:\/\//, {
     message: 'REDIS_URL must start with redis:// or rediss://',
   }),
-  EDGE_REDIS_URL: z.string().url({
+  EDGE_REDIS_URL: z.url({
     message: 'EDGE_REDIS_URL must be a valid URL',
   }),
   EDGE_REDIS_TOKEN: z.string().min(1, {
