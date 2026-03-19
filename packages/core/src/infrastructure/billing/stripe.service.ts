@@ -2,6 +2,14 @@
 import { timingSafeEqual } from 'node:crypto';
 import { ApiError } from '@axiom/utils';
 
+interface StripePortalSession {
+  id: string;
+  object: 'billing_portal.session';
+  url: string;
+  customer: string;
+  return_url: string;
+}
+
 export class StripeService {
   private safeEqual(a: string, b: string): boolean {
     const ba = Buffer.from(a);
@@ -56,7 +64,8 @@ export class StripeService {
 
     if (!res.ok) throw new ApiError('SYSTEM.STRIPE_PORTAL_SESSION_FAILED');
 
-    const { url } = await res.json();
-    return url;
+    const data = (await res.json()) as StripePortalSession;
+
+    return data.url;
   }
 }
