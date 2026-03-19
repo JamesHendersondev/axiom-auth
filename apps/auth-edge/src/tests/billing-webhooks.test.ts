@@ -2,7 +2,6 @@
 /** biome-ignore-all lint/style/useNamingConvention: It's default */
 
 /** biome-ignore-all lint/security/noSecrets: TESTING */
-import { randomUUID } from 'node:crypto';
 import { StripeService } from '@axiom/core';
 import {
   close,
@@ -38,7 +37,7 @@ describe('Stripe Webhook Integration', () => {
 
   it('should link a Stripe Customer ID to a Tenant on checkout completion', async () => {
     const tenant = await insertTenant(db);
-    const stripeCustomerId = `cus_test_${randomUUID()}`;
+    const stripeCustomerId = `cus_test_123`;
 
     const payload = {
       id: 'evt_test_1',
@@ -75,7 +74,7 @@ describe('Stripe Webhook Integration', () => {
 
   it('should be idempotent when receiving the same checkout event twice', async () => {
     const tenant = await insertTenant(db);
-    const stripeCustomerId = `cus_idemp_${randomUUID()}`;
+    const stripeCustomerId = `cus_idemp_123`;
 
     const payload = {
       id: 'evt_idemp_1',
@@ -118,7 +117,7 @@ describe('Stripe Webhook Integration', () => {
   });
 
   it('should update subscription status and period end date', async () => {
-    const stripeCustomerId = `cus_sub_${randomUUID()}`;
+    const stripeCustomerId = `cus_sub_123`;
     const tenant = await insertTenant(db, { stripeCustomerId });
 
     const stripeTimestamp = Math.floor(Date.now() / 1000) + 3600;
