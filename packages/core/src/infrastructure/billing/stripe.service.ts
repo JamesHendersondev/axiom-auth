@@ -1,3 +1,4 @@
+/** biome-ignore-all lint/style/useNamingConvention: required */
 import { timingSafeEqual } from 'node:crypto';
 import { ApiError } from '@axiom/utils';
 
@@ -37,5 +38,25 @@ export class StripeService {
       .join('');
 
     return this.safeEqual(hash, hexSignature);
+  }
+
+  async createPortalSession(
+    stripeCustomerId: string,
+    returnUrl: string,
+    stripeSecretKey: string,
+  ): Promise<string> {
+    const res = await fetch('https://api.stripe.com/v1/billing_portal/sessions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        Authorization: `Bearer ${stripeSecretKey}`,
+      },
+      body: new URLSearchParams({ customer: stripeCustomerId, return_url: returnUrl }),
+    });
+
+    if (!res.ok) throw new ApiError('SYSTEM.STRIPE_PORTAL_SESSION_FAILED');
+
+    const { url } = await res.json();
+    return url;
   }
 }

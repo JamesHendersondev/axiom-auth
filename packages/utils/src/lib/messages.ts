@@ -135,6 +135,11 @@ export const MESSAGES = {
       message: 'Invalid Stripe signature header',
       code: 'STRIPE_INVALID_SIGNATURE',
     },
+    STRIPE_PORTAL_SESSION_FAILED: {
+      status: 500,
+      message: 'failed to create stripe portal session',
+      code: 'STRIPE_PORTAL_SESSION_FAILED',
+    },
   },
   JWKS: {
     FETCH_SUCCESS: {
