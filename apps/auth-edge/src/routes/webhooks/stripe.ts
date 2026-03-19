@@ -2,9 +2,27 @@ import type { SubscriptionStatus } from '@axiom/config';
 import { eq, schema } from '@axiom/database';
 import { ApiError } from '@axiom/utils';
 import { Hono } from 'hono';
+import { getConnectionsFromEnv } from '@/lib/infra';
+import { createServices } from '@/lib/services';
 import type { HonoContext } from '@/types';
 
 const stripeWebhook = new Hono<HonoContext>();
+
+/**
+ * Local middleware for webhooks.
+ * Since Stripe doesn't send a Tenant ID header, we initialize services
+ * in 'system' mode to allow signature verification.
+ */
+stripeWebhook.use('*', async (c, next) => {
+  const connections = getConnectionsFromEnv(c);
+  const services = createServices(connections, {
+    authPepper: c.env.AUTH_PEPPER,
+    tenantId: 'system', // Default context for system-level events
+    redisPrefix: c.env.REDIS_PREFIX,
+  });
+  c.set('services', services);
+  await next();
+});
 
 stripeWebhook.post('/', async (c) => {
   const signature = c.req.header('stripe-signature');
@@ -22,7 +40,8 @@ stripeWebhook.post('/', async (c) => {
       c.env.STRIPE_WEBHOOK_SECRET,
     );
   } catch (err) {
-    throw new ApiError('SYSTEM.STRIPE_INVALID_SIGNATURE', err);
+    c.get('logger').error({ err }, 'Stripe signature verification failed');
+    throw new ApiError('SYSTEM.STRIPE_INVALID_SIGNATURE');
   }
 
   const event = JSON.parse(rawBody);
