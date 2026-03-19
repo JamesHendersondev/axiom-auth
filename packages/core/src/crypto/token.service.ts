@@ -1,4 +1,4 @@
-import { TokenScope, type UserRole } from '@axiom/config';
+import { type Permission, TokenScope, type UserRole } from '@axiom/config';
 import { BaseError } from '@axiom/utils';
 import { base64url } from 'jose';
 import { V4 } from 'paseto';
@@ -10,6 +10,9 @@ export type UserPayload = {
   role: UserRole;
   tid: string;
   scope: TokenScope;
+  orgId?: string;
+  orgRole?: string;
+  orgPermissions?: Permission[];
   [key: string]: unknown;
 };
 
@@ -26,12 +29,19 @@ export class TokenService {
   ): Promise<string> {
     const { key, kid } = await this.keyService.getPrivateKey(_kid);
 
-    const token = await V4.sign({ ...payload, scope: TokenScope.ACCESS }, key as never, {
-      expiresIn: options?.expiresIn ?? '15m',
-      issuer: this.issuer,
-      audience: this.audience,
-      footer: { kid },
-    });
+    const token = await V4.sign(
+      {
+        ...payload,
+        scope: TokenScope.ACCESS,
+      },
+      key as never,
+      {
+        expiresIn: options?.expiresIn ?? '15m',
+        issuer: this.issuer,
+        audience: this.audience,
+        footer: { kid },
+      },
+    );
 
     return token;
   }

@@ -9,4 +9,5 @@ export const DB_CONSTRAINT_MAP: Record<string, MessageKey> = {
   sessions_token_hash_idx: 'AUTH.INVALID_SESSION',
   backup_codes_code_hash_idx: 'SYSTEM.INTERNAL_ERROR',
   tenant_provider_idx: 'SYSTEM.INVALID_REQUEST_BODY',
+  organizations_slug_idx: 'SYSTEM.INVALID_REQUEST_BODY',
 } as const;

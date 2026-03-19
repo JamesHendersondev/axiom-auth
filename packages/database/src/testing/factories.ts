@@ -1,11 +1,18 @@
 import { getFakeIp, getFakeUserAgent } from '@axiom/utils/testing';
 import { faker } from '@faker-js/faker';
 import type { DatabaseInstance } from '../connection';
-import * as schema from '../schema';
+import {
+  type InsertIdentity,
+  type InsertTenant,
+  type InsertUser,
+  identities,
+  tenants,
+  users,
+} from '../schema/index';
 
 export { getFakeIp, getFakeUserAgent };
 
-export const createTenantData = (overrides?: Partial<typeof schema.tenants.$inferInsert>) => {
+export const createTenantData = (overrides?: Partial<InsertTenant>) => {
   const name = faker.company.name();
   return {
     name,
@@ -14,10 +21,7 @@ export const createTenantData = (overrides?: Partial<typeof schema.tenants.$infe
   };
 };
 
-export const createUserData = (
-  tenantId: string,
-  overrides?: Partial<typeof schema.users.$inferInsert>,
-) => {
+export const createUserData = (tenantId: string, overrides?: Partial<InsertUser>) => {
   return {
     email: faker.internet.email().toLowerCase(),
     name: faker.person.fullName(),
@@ -26,32 +30,29 @@ export const createUserData = (
   };
 };
 
-export const insertTenant = async (
-  db: DatabaseInstance,
-  overrides?: Partial<typeof schema.tenants.$inferInsert>,
-) => {
+export const insertTenant = async (db: DatabaseInstance, overrides?: Partial<InsertTenant>) => {
   const data = createTenantData(overrides);
-  const [record] = await db.insert(schema.tenants).values(data).returning();
+  const [record] = await db.insert(tenants).values(data).returning();
   return record;
 };
 
 export const insertUser = async (
   db: DatabaseInstance,
   tenantId: string,
-  overrides?: Partial<typeof schema.users.$inferInsert>,
+  overrides?: Partial<InsertUser>,
 ) => {
   const data = createUserData(tenantId, overrides);
-  const [record] = await db.insert(schema.users).values(data).returning();
+  const [record] = await db.insert(users).values(data).returning();
   return record;
 };
 
 export const insertIdentity = async (
   db: DatabaseInstance,
   userId: string,
-  overrides?: Partial<typeof schema.identities.$inferInsert>,
+  overrides?: Partial<InsertIdentity>,
 ) => {
   const [record] = await db
-    .insert(schema.identities)
+    .insert(identities)
     .values({
       userId,
       provider: 'email',

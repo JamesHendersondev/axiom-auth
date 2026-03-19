@@ -2,8 +2,8 @@ import crypto from 'node:crypto';
 import { AUTH_CONFIG } from '@axiom/config';
 import { eq, schema, type UnitOfWork } from '@axiom/database';
 
-type SessionType = typeof schema.sessions.$inferSelect & {
-  user: typeof schema.users.$inferSelect;
+export type SessionType = schema.Session & {
+  user: schema.User;
 };
 
 export class SessionService {
@@ -48,7 +48,7 @@ export class SessionService {
         throw new Error('Failed to create session');
       }
 
-      return { session, refreshToken };
+      return { session: session as SessionType, refreshToken };
     });
   }
 
@@ -75,7 +75,7 @@ export class SessionService {
         .set({ lastActiveAt: new Date() })
         .where(eq(schema.sessions.id, session.id));
 
-      return session;
+      return session as SessionType;
     });
   }
 

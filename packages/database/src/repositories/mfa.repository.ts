@@ -1,7 +1,7 @@
 import { MfaStatus, MfaType } from '@axiom/config';
 import * as orm from 'drizzle-orm';
 import type { DatabaseInstance } from '../connection';
-import * as schema from '../schema';
+import { type InsertMfaFactor, type MfaFactor, mfaFactors } from '../schema/index';
 import type { UnitOfWork } from '../unit-of-work';
 
 export class MfaRepository {
@@ -10,58 +10,55 @@ export class MfaRepository {
     protected readonly unitOfWork?: UnitOfWork,
   ) {}
 
-  async findPendingByUserId(userId: string, type = MfaType.TOTP) {
+  async findPendingByUserId(userId: string, type = MfaType.TOTP): Promise<MfaFactor | undefined> {
     const [record] = await this.db
       .select()
-      .from(schema.mfaFactors)
+      .from(mfaFactors)
       .where(
         orm.and(
-          orm.eq(schema.mfaFactors.userId, userId),
-          orm.eq(schema.mfaFactors.type, type),
-          orm.eq(schema.mfaFactors.status, MfaStatus.PENDING),
+          orm.eq(mfaFactors.userId, userId),
+          orm.eq(mfaFactors.type, type),
+          orm.eq(mfaFactors.status, MfaStatus.PENDING),
         ),
       )
       .limit(1);
     return record;
   }
 
-  async findActiveByUserId(userId: string, type = MfaType.TOTP) {
+  async findActiveByUserId(userId: string, type = MfaType.TOTP): Promise<MfaFactor | undefined> {
     const [record] = await this.db
       .select()
-      .from(schema.mfaFactors)
+      .from(mfaFactors)
       .where(
         orm.and(
-          orm.eq(schema.mfaFactors.userId, userId),
-          orm.eq(schema.mfaFactors.type, type),
-          orm.eq(schema.mfaFactors.status, MfaStatus.ACTIVE),
+          orm.eq(mfaFactors.userId, userId),
+          orm.eq(mfaFactors.type, type),
+          orm.eq(mfaFactors.status, MfaStatus.ACTIVE),
         ),
       )
       .limit(1);
     return record;
   }
 
-  async create(data: typeof schema.mfaFactors.$inferInsert) {
+  async create(data: InsertMfaFactor): Promise<{ id: string }> {
     if (data.status === 'pending') {
       await this.db
-        .delete(schema.mfaFactors)
+        .delete(mfaFactors)
         .where(
           orm.and(
-            orm.eq(schema.mfaFactors.userId, data.userId),
-            orm.eq(schema.mfaFactors.status, MfaStatus.PENDING),
+            orm.eq(mfaFactors.userId, data.userId),
+            orm.eq(mfaFactors.status, MfaStatus.PENDING),
           ),
         );
     }
-    const [record] = await this.db
-      .insert(schema.mfaFactors)
-      .values(data)
-      .returning({ id: schema.mfaFactors.id });
+    const [record] = await this.db.insert(mfaFactors).values(data).returning({ id: mfaFactors.id });
     return { id: record.id };
   }
 
-  async activate(factorId: string) {
+  async activate(factorId: string): Promise<void> {
     await this.db
-      .update(schema.mfaFactors)
+      .update(mfaFactors)
       .set({ status: MfaStatus.ACTIVE, updatedAt: new Date() })
-      .where(orm.eq(schema.mfaFactors.id, factorId));
+      .where(orm.eq(mfaFactors.id, factorId));
   }
 }

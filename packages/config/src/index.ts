@@ -35,6 +35,17 @@ export enum OutboxStatus {
   PROCESSED = 'PROCESSED',
 }
 
+export enum Permission {
+  ORG_DELETE = 'org:delete',
+  ORG_UPDATE = 'org:update',
+  ORG_READ = 'org:read',
+
+  MEMBER_INVITE = 'member:invite',
+  MEMBER_REMOVE = 'member:remove',
+  MEMBER_UPDATE = 'member:update',
+  MEMBER_READ = 'member:read',
+}
+
 export const KMS_CONFIG = {
   ROTATION_INTERVAL_DAYS: 30,
   GRACE_PERIOD_DAYS: 7,

@@ -23,10 +23,10 @@ interface LoginInput {
 
 export type SuccessfulLoginResult = {
   status: 'SUCCESS';
-  user: typeof schema.users.$inferSelect;
+  user: schema.User;
   accessToken: string;
   refreshToken: string;
-  session: typeof schema.sessions.$inferSelect;
+  session: schema.Session;
 };
 
 export type LoginResult =
@@ -47,7 +47,7 @@ export class AuthService {
     private readonly mfaService: MfaService,
   ) {}
 
-  async register(data: RegisterSchema): Promise<typeof schema.users.$inferSelect> {
+  async register(data: RegisterSchema): Promise<schema.User> {
     const email = data.email.toLowerCase().trim();
 
     return await this.unitOfWork.execute(async (scope: TenantScope) => {
@@ -209,7 +209,7 @@ export class AuthService {
   }
 
   private async finalizeAuthentication(
-    user: typeof schema.users.$inferSelect,
+    user: schema.User,
     ip: string,
     userAgent: string,
   ): Promise<LoginResult> {
@@ -269,5 +269,43 @@ export class AuthService {
   async logout(refreshToken: string) {
     const session = await this.sessionService.validateSession(refreshToken);
     if (session) await this.sessionService.revokeSession(session.id);
+  }
+
+  async switchOrganization(userId: string, targetOrgId: string): Promise<string> {
+    return await this.unitOfWork.execute(async (scope) => {
+      const membership = await scope.db.query.organizationMembers.findFirst({
+        where: and(
+          eq(schema.organizationMembers.userId, userId),
+          eq(schema.organizationMembers.organizationId, targetOrgId),
+        ),
+        with: {
+          role: true,
+        },
+      });
+
+      if (!membership || !membership.role) {
+        throw new ApiError('AUTH.INVALID_SESSION');
+      }
+
+      const permissions = await scope.organizations.getMemberPermissions(targetOrgId, userId);
+
+      const user = await scope.users.findById(userId);
+
+      if (!user) {
+        throw new ApiError('AUTH.USER_NOT_FOUND');
+      }
+
+      const accessToken = await this.tokenService.signAccessToken({
+        sub: user.id,
+        tid: user.tenantId,
+        email: user.email,
+        role: user.role,
+        orgId: targetOrgId,
+        orgRole: membership.role.name,
+        orgPermissions: permissions,
+      });
+
+      return accessToken;
+    });
   }
 }

@@ -1,0 +1,63 @@
+import { relations } from 'drizzle-orm';
+import { backupCodes, identities, mfaFactors, sessions } from './auth';
+import { organizationMembers, organizations, roles } from './organizations';
+import { outbox } from './outbox';
+import { apiKeys, tenantOauthConfigs, tenants } from './tenants';
+import { users } from './users';
+
+export const usersRelations = relations(users, ({ one, many }) => ({
+  tenant: one(tenants, { fields: [users.tenantId], references: [tenants.id] }),
+  identities: many(identities),
+  mfaFactors: many(mfaFactors),
+  backupCodes: many(backupCodes),
+  organizationMembers: many(organizationMembers),
+}));
+
+export const identitiesRelations = relations(identities, ({ one }) => ({
+  user: one(users, { fields: [identities.userId], references: [users.id] }),
+}));
+
+export const outboxRelations = relations(outbox, ({ one }) => ({
+  tenant: one(tenants, { fields: [outbox.tenantId], references: [tenants.id] }),
+}));
+
+export const sessionsRelations = relations(sessions, ({ one }) => ({
+  user: one(users, { fields: [sessions.userId], references: [users.id] }),
+}));
+
+export const mfaFactorsRelations = relations(mfaFactors, ({ one }) => ({
+  user: one(users, { fields: [mfaFactors.userId], references: [users.id] }),
+}));
+
+export const backupCodesRelations = relations(backupCodes, ({ one }) => ({
+  user: one(users, { fields: [backupCodes.userId], references: [users.id] }),
+}));
+
+export const tenantOauthConfigsRelations = relations(tenantOauthConfigs, ({ one }) => ({
+  tenant: one(tenants, { fields: [tenantOauthConfigs.tenantId], references: [tenants.id] }),
+}));
+
+export const tenantsRelations = relations(tenants, ({ many }) => ({
+  users: many(users),
+  oauthConfigs: many(tenantOauthConfigs),
+  apiKeys: many(apiKeys),
+  organizations: many(organizations),
+}));
+
+export const apiKeysRelations = relations(apiKeys, ({ one }) => ({
+  tenant: one(tenants, { fields: [apiKeys.tenantId], references: [tenants.id] }),
+}));
+
+export const organizationsRelations = relations(organizations, ({ many, one }) => ({
+  tenant: one(tenants, { fields: [organizations.tenantId], references: [tenants.id] }),
+  organizationMembers: many(organizationMembers),
+}));
+
+export const organizationMembersRelations = relations(organizationMembers, ({ one }) => ({
+  user: one(users, { fields: [organizationMembers.userId], references: [users.id] }),
+  organization: one(organizations, {
+    fields: [organizationMembers.organizationId],
+    references: [organizations.id],
+  }),
+  role: one(roles, { fields: [organizationMembers.roleId], references: [roles.id] }),
+}));

@@ -143,6 +143,23 @@ export const MESSAGES = {
       code: 'JWKS_FETCH_FAILED',
     },
   },
+  ORG: {
+    CREATED: {
+      status: 201,
+      message: 'Organization created successfully',
+      code: 'ORG_CREATED',
+    },
+    ROLE_NOT_FOUND: {
+      status: 500,
+      message: 'Required system role not found for this tenant',
+      code: 'ROLE_NOT_FOUND',
+    },
+    NOT_FOUND: {
+      status: 404,
+      message: 'Organization not found',
+      code: 'ORG_NOT_FOUND',
+    },
+  },
 } as const;
 
 type Messages = typeof MESSAGES;

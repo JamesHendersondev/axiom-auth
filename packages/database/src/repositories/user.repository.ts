@@ -1,6 +1,13 @@
 import * as orm from 'drizzle-orm';
 import type { DatabaseInstance } from '../connection';
-import * as schema from '../schema';
+import {
+  type Identity,
+  type InsertIdentity,
+  type InsertUser,
+  identities,
+  type User,
+  users,
+} from '../schema/index';
 
 export class UserRepository {
   constructor(
@@ -9,17 +16,23 @@ export class UserRepository {
   ) {}
 
   async getUsers() {
-    return this.db.select().from(schema.users).where(orm.eq(schema.users.tenantId, this.tenantId));
+    return this.db.select().from(users).where(orm.eq(users.tenantId, this.tenantId));
   }
 
   async findByEmail(email: string) {
     const normalizedEmail = email.toLowerCase().trim();
 
     return this.db.query.users.findFirst({
-      where: orm.and(
-        orm.eq(schema.users.tenantId, this.tenantId),
-        orm.eq(schema.users.email, normalizedEmail),
-      ),
+      where: orm.and(orm.eq(users.tenantId, this.tenantId), orm.eq(users.email, normalizedEmail)),
+      with: {
+        identities: true,
+      },
+    });
+  }
+
+  async findById(userId: string) {
+    return this.db.query.users.findFirst({
+      where: orm.and(orm.eq(users.tenantId, this.tenantId), orm.eq(users.id, userId)),
       with: {
         identities: true,
       },
@@ -27,17 +40,17 @@ export class UserRepository {
   }
 
   async create(
-    data: Omit<typeof schema.users.$inferInsert, 'id' | 'tenantId' | 'createdAt' | 'updatedAt'>,
-  ) {
+    data: Omit<InsertUser, 'id' | 'tenantId' | 'createdAt' | 'updatedAt'>,
+  ): Promise<User> {
     return this.db
-      .insert(schema.users)
+      .insert(users)
       .values({
         ...data,
         email: data.email.toLowerCase().trim(),
         tenantId: this.tenantId,
       })
       .returning()
-      .then((rows: (typeof schema.users.$inferSelect)[]) => rows[0]);
+      .then((rows) => rows[0]);
   }
 
   async createIdentity(
@@ -45,12 +58,12 @@ export class UserRepository {
     provider: string,
     providerId: string,
     data: Omit<
-      typeof schema.identities.$inferInsert,
-      'userId' | 'provider' | 'providerId' | 'createdAt' | 'lastSignInAt'
+      InsertIdentity,
+      'id' | 'userId' | 'provider' | 'providerId' | 'createdAt' | 'lastSignInAt'
     >,
-  ) {
+  ): Promise<Identity> {
     return this.db
-      .insert(schema.identities)
+      .insert(identities)
       .values({
         ...data,
         userId,
@@ -58,13 +71,13 @@ export class UserRepository {
         providerId: providerId.toLowerCase().trim(),
       })
       .returning()
-      .then((rows: (typeof schema.identities.$inferSelect)[]) => rows[0]);
+      .then((rows) => rows[0]);
   }
 
   async updateIdentitySignIn(identityId: string) {
     return this.db
-      .update(schema.identities)
+      .update(identities)
       .set({ lastSignInAt: new Date() })
-      .where(orm.eq(schema.identities.id, identityId));
+      .where(orm.eq(identities.id, identityId));
   }
 }
