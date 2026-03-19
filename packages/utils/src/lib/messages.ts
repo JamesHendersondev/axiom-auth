@@ -165,6 +165,13 @@ export const MESSAGES = {
       code: 'ORG_NOT_FOUND',
     },
   },
+  TENANT: {
+    NOT_FOUND: {
+      status: 404,
+      message: 'tenant not found',
+      code: 'tenant_NOT_FOUND',
+    },
+  },
 } as const;
 
 type Messages = typeof MESSAGES;
