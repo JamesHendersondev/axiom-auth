@@ -1,0 +1,17 @@
+{
+  "name": "@axiom/audit-worker",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsup src/index.ts --format esm",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@axiom/config": "workspace:*",
+    "@axiom/core": "workspace:*",
+    "@axiom/utils": "workspace:*"
+  }
+}
