@@ -1,6 +1,7 @@
 export * from './constants';
 export * from './crypto/key.service';
 export * from './crypto/token.service';
+export * from './infrastructure/billing/stripe.service.ts';
 export * from './infrastructure/redis/adapters/ioredis.adapter';
 export * from './infrastructure/redis/adapters/upstash.adapter';
 export * from './infrastructure/redis/decorators/cache.decorator';

@@ -130,6 +130,11 @@ export const MESSAGES = {
       message: 'Foreign key constraint violation',
       code: 'FOREIGN_KEY_VIOLATION',
     },
+    STRIPE_INVALID_SIGNATURE: {
+      status: 400,
+      message: 'Invalid Stripe signature header',
+      code: 'STRIPE_INVALID_SIGNATURE',
+    },
   },
   JWKS: {
     FETCH_SUCCESS: {
