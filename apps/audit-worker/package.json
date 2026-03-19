@@ -12,6 +12,12 @@
   "dependencies": {
     "@axiom/config": "workspace:*",
     "@axiom/core": "workspace:*",
-    "@axiom/utils": "workspace:*"
+    "@axiom/utils": "workspace:*",
+    "@clickhouse/client": "^1.18.2",
+    "reflect-metadata": "^0.2.2",
+    "tsyringe": "^4.10.0"
+  },
+  "devDependencies": {
+    "tsup": "^8.5.1"
   }
 }
