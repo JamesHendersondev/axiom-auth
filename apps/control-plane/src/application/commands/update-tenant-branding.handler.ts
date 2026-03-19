@@ -1,3 +1,4 @@
+import { AxiomEvent } from '@axiom/config';
 import { eq, schema, type TenantScope } from '@axiom/database';
 import { singleton } from 'tsyringe';
 import type { UpdateTenantBrandingCommand } from '@/application/commands/update-tenant-branding.command';
@@ -17,7 +18,7 @@ export class UpdateTenantBrandingHandler implements CommandHandler<
       .where(eq(schema.tenants.id, command.tenantId))
       .returning();
 
-    scope.queueEvent('TENANT.BRANDING_UPDATED', { tenantId: command.tenantId });
+    scope.queueEvent(AxiomEvent.TENANT_BRANDING_UPDATED, { tenantId: command.tenantId });
 
     return res;
   }

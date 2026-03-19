@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import 'reflect-metadata';
+import { AxiomEvent } from '@axiom/config';
 import { TestContext } from '@axiom/core';
 import { eq, insertTenant, schema } from '@axiom/database';
 import { logger } from '@axiom/utils';
@@ -35,13 +36,13 @@ describe('Create Tenant', () => {
     const verifyOutbox = await ctx.db
       .select()
       .from(schema.outbox)
-      .where(eq(schema.outbox.eventName, 'TENANT.CREATED'));
+      .where(eq(schema.outbox.eventName, AxiomEvent.TENANT_CREATED));
 
     logger.info(verifyTenant);
     logger.info(verifyOutbox);
 
     expect(verifyTenant.length).toBe(1);
-    expect(verifyOutbox[0].eventName).toBe('TENANT.CREATED');
+    expect(verifyOutbox[0].eventName).toBe(AxiomEvent.TENANT_CREATED);
   });
 
   it('should rollback if the slug is a duplicate', async () => {
