@@ -4,6 +4,7 @@ import { InvitationRepository } from './repositories/invitation.repository';
 import { OrganizationRepository } from './repositories/organization.repository';
 import { TenantRepository } from './repositories/tenant.repository';
 import { UserRepository } from './repositories/user.repository';
+import { WebhookRepository } from './repositories/webhook.repository';
 
 export class TenantScope {
   private postCommitHooks: Array<() => Promise<void>> = [];
@@ -14,6 +15,7 @@ export class TenantScope {
   public readonly tenants: TenantRepository;
   public readonly organizations: OrganizationRepository;
   public readonly invitations: InvitationRepository;
+  public readonly webhook: WebhookRepository;
 
   constructor(
     public readonly db: DatabaseInstance,
@@ -24,6 +26,7 @@ export class TenantScope {
     this.tenants = new TenantRepository(db);
     this.organizations = new OrganizationRepository(db, tenantId);
     this.invitations = new InvitationRepository(db, tenantId);
+    this.webhook = new WebhookRepository(db);
   }
 
   public addPostCommitHook(fn: () => Promise<void>) {
