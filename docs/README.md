@@ -44,6 +44,7 @@ _High-level design docs for understanding system topology and security._
 - **[CQRS & Bus Architecture](./architecture/06-cqrs-bus-architecture.md)**: Internal messaging and transactional integrity.
 - **[Fractal Identity & Context Switching](./architecture/07-fractal-identity.md)**: Hierarchical B2B authorization and token re-minting.
 - **[Audit & Analytics Strategy](./architecture/08-audit-strategy.md)**: Columnar storage and high-velocity ingestion patterns.
+- **[Webhook Dispatcher System](./architecture/09-webhook-dispatcher.md)**: Reliable event delivery and retry logic.
 
 ### 📘 Guides (Implementation)
 
@@ -57,6 +58,7 @@ _Practical details for backend developers building features._
 - **[RBAC Reference](./guides/06-rbac-reference.md)**: Default roles and granular permission keys.
 - **[Billing & Subscriptions](./guides/07-billing-integration.md)**: Stripe synchronization, plan mapping, and entitlement enforcement.
 - **[Audit Log Service](./guides/08-audit-log-service.md)**: ClickHouse integration and batching logic.
+- **[Webhook Integration](./guides/09-webhook-integration.md)**: How to receive and verify Axiom webhooks.
 
 ### 📚 Reference
 
