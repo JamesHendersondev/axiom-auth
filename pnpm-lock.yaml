@@ -156,6 +156,31 @@ importers:
         specifier: ^4.10.0
         version: 4.10.0
 
+  apps/webhook-worker:
+    dependencies:
+      '@axiom/config':
+        specifier: workspace:*
+        version: link:../../packages/config
+      '@axiom/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@axiom/database':
+        specifier: workspace:*
+        version: link:../../packages/database
+      '@axiom/utils':
+        specifier: workspace:*
+        version: link:../../packages/utils
+      reflect-metadata:
+        specifier: ^0.2.2
+        version: 0.2.2
+      tsyringe:
+        specifier: ^4.10.0
+        version: 4.10.0
+    devDependencies:
+      tsup:
+        specifier: ^8.5.1
+        version: 8.5.1(jiti@2.6.1)(postcss@8.5.8)(tsx@4.21.0)(typescript@5.9.3)(yaml@2.8.2)
+
   packages/config:
     devDependencies:
       typescript:
