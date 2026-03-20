@@ -1,3 +1,4 @@
+import { AUDIT_CONFIG } from '@axiom/config';
 import { logger } from '@axiom/utils';
 import { inject, singleton } from 'tsyringe';
 import {
@@ -5,9 +6,7 @@ import {
   ClickHouseService,
 } from '@/infrastructure/clickhouse/clickhouse.service';
 
-const MAX_BATCH_SIZE = 1000;
-const FLUSH_INTERVAL_MS = 5000;
-const MAX_RETRY_BUFFER_SIZE = 5000;
+const { MAX_SIZE, FLUSH_INTERVAL_MS, MAX_RETRY_BUFFER_SIZE } = AUDIT_CONFIG.BATCH;
 
 @singleton()
 export class BatchProcessor {
@@ -24,7 +23,7 @@ export class BatchProcessor {
   public push(entry: AuditLogEntry): void {
     this.buffer.push(entry);
 
-    if (this.buffer.length >= MAX_BATCH_SIZE && !this.isFlushing) {
+    if (this.buffer.length >= MAX_SIZE && !this.isFlushing) {
       this.flush();
     }
   }

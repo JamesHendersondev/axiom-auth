@@ -130,3 +130,21 @@ export const OAUTH_CONFIG = {
     SCOPES: ['read:user', 'user:email'],
   },
 } as const;
+
+export const AUDIT_CONFIG = {
+  BATCH: {
+    MAX_SIZE: 1000,
+    FLUSH_INTERVAL_MS: 5000,
+    MAX_RETRY_BUFFER_SIZE: 5000,
+  },
+} as const;
+
+export const STREAM_CONFIG = {
+  AUTH_EVENTS: {
+    KEY: 'stream:auth:events',
+    GROUPS: {
+      AUDIT: 'audit-service-group',
+      WEBHOOKS: 'webhook-service-group',
+    },
+  },
+} as const;

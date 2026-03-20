@@ -1,4 +1,5 @@
 import 'reflect-metadata';
+import { STREAM_CONFIG } from '@axiom/config';
 import { IoRedisAdapter, RedisService, StreamConsumer } from '@axiom/core';
 import { auditWorkerEnvSchema, logger } from '@axiom/utils';
 import { createEnv } from '@axiom/utils/env';
@@ -27,9 +28,9 @@ const bootstrap = async () => {
 
     const consumer = new StreamConsumer(
       redisService,
-      'stream:auth:events',
-      'audit-service-group',
-      'worker-1',
+      STREAM_CONFIG.AUTH_EVENTS.KEY,
+      STREAM_CONFIG.AUTH_EVENTS.GROUPS.AUDIT,
+      `worker-${crypto.randomUUID().slice(0, 8)}`,
       handler,
     );
 
