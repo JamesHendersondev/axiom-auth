@@ -6,7 +6,16 @@
     "moduleResolution": "Bundler",
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
-    "types": ["node"]
+    "skipLibCheck": true,
+    "baseUrl": "."
+  },
+  "paths": {
+    "@axiom/utils": ["../../packages/utils/src/index.ts"],
+    "@axiom/core": ["../../packages/core/src/index.ts"],
+    "@axiom/database": ["../../packages/database/src/index.ts"],
+    "@axiom/config": ["../../packages/config/src/index.ts"],
+    "@axiom/protos": ["../../packages/protos/src/index.ts"],
+    "@/*": ["./src/*"]
   },
   "include": ["src/**/*.ts"],
   "exclude": ["node_modules", "dist"]

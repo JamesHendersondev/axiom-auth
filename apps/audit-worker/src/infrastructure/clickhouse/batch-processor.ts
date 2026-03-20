@@ -1,13 +1,16 @@
 import { logger } from '@axiom/utils';
 import { inject, singleton } from 'tsyringe';
-import { type AuditLogEntry, ClickHouseService } from './clickhouse.service';
+import {
+  type AuditLogEntry,
+  ClickHouseService,
+} from '@/infrastructure/clickhouse/clickhouse.service';
 
 const MAX_BATCH_SIZE = 1000;
 const FLUSH_INTERVAL_MS = 5000;
 const MAX_RETRY_BUFFER_SIZE = 5000;
 
 @singleton()
-export class AuditLogBatcher {
+export class BatchProcessor {
   private buffer: AuditLogEntry[] = [];
   private retryBuffer: AuditLogEntry[] = [];
   private isFlushing = false;
