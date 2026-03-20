@@ -10,6 +10,7 @@ export * from './repositories/mfa.repository';
 export * from './repositories/outbox.repository';
 export * from './repositories/tenant.repository';
 export * from './repositories/user.repository';
+export * from './repositories/webhook.repository';
 export * as schema from './schema/index';
 export * from './tenant-access';
 export * from './testing/factories';
