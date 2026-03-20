@@ -4,10 +4,12 @@ import { type AuditLogEntry, ClickHouseService } from './clickhouse.service';
 
 const MAX_BATCH_SIZE = 1000;
 const FLUSH_INTERVAL_MS = 5000;
+const MAX_RETRY_BUFFER_SIZE = 5000;
 
 @singleton()
 export class AuditLogBatcher {
   private buffer: AuditLogEntry[] = [];
+  private retryBuffer: AuditLogEntry[] = [];
   private isFlushing = false;
 
   constructor(@inject(ClickHouseService) private readonly clickhouse: ClickHouseService) {
@@ -25,13 +27,14 @@ export class AuditLogBatcher {
   }
 
   private async flush(): Promise<void> {
-    if (this.isFlushing || this.buffer.length === 0) {
+    if (this.isFlushing || (this.buffer.length === 0 && this.retryBuffer.length === 0)) {
       return;
     }
 
     this.isFlushing = true;
 
-    const toWrite = this.buffer.splice(0);
+    const currentBatch = this.buffer.splice(0);
+    const toWrite = [...this.retryBuffer.splice(0), ...currentBatch];
 
     try {
       await this.clickhouse.insert(toWrite);
@@ -40,6 +43,14 @@ export class AuditLogBatcher {
         { err: error, batchSize: toWrite.length },
         'Failed to flush audit logs to ClickHouse. Moving to retry buffer.',
       );
+
+      this.retryBuffer.push(...toWrite);
+
+      if (this.retryBuffer.length > MAX_RETRY_BUFFER_SIZE) {
+        const overflow = this.retryBuffer.length - MAX_RETRY_BUFFER_SIZE;
+        this.retryBuffer.splice(0, overflow);
+        logger.warn({ dropped: overflow }, 'Retry buffer overflow. Dropping oldest audit logs.');
+      }
     } finally {
       this.isFlushing = false;
     }
