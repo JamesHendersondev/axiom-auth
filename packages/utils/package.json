@@ -10,6 +10,7 @@
     ".": "./src/index.ts",
     "./testing": "./src/testing.ts",
     "./env": "./src/config/env.ts",
+    "./env-factory": "./src/config/env-factory.ts",
     "./env-loader": "./src/config/env-loader.ts"
   },
   "scripts": {

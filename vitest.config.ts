@@ -27,6 +27,7 @@ export default defineConfig({
       '@axiom/core': resolve(__dirname, './packages/core/src/index.ts'),
       '@axiom/utils/testing': resolve(__dirname, './packages/utils/src/testing.ts'),
       '@axiom/utils/env': resolve(__dirname, './packages/utils/src/config/env.ts'),
+      '@axiom/utils/env-factory': resolve(__dirname, './packages/utils/src/config/env-factory.ts'),
       '@axiom/utils/env-loader': resolve(__dirname, './packages/utils/src/config/env-loader.ts'),
       '@axiom/utils': resolve(__dirname, './packages/utils/src/index.ts'),
       '@axiom/types': resolve(__dirname, './packages/types/src/index.ts'),

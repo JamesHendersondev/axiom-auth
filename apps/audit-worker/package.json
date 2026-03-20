@@ -1,0 +1,24 @@
+{
+  "name": "@axiom/audit-worker",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsup src/index.ts --format esm",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit",
+    "db:migrate": "tsx src/infrastructure/clickhouse/migrator.ts"
+  },
+  "dependencies": {
+    "@axiom/config": "workspace:*",
+    "@axiom/core": "workspace:*",
+    "@axiom/utils": "workspace:*",
+    "@clickhouse/client": "^1.18.2",
+    "reflect-metadata": "^0.2.2",
+    "tsyringe": "^4.10.0"
+  },
+  "devDependencies": {
+    "tsup": "^8.5.1"
+  }
+}

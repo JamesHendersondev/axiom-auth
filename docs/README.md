@@ -43,6 +43,7 @@ _High-level design docs for understanding system topology and security._
 - **[Security & Cryptography](./architecture/05-security-cryptography.md)**: KMS implementation and hashing standards.
 - **[CQRS & Bus Architecture](./architecture/06-cqrs-bus-architecture.md)**: Internal messaging and transactional integrity.
 - **[Fractal Identity & Context Switching](./architecture/07-fractal-identity.md)**: Hierarchical B2B authorization and token re-minting.
+- **[Audit & Analytics Strategy](./architecture/08-audit-strategy.md)**: Columnar storage and high-velocity ingestion patterns.
 
 ### 📘 Guides (Implementation)
 
@@ -54,7 +55,12 @@ _Practical details for backend developers building features._
 - **[MFA Integration](./guides/04-mfa-integration.md)**: TOTP setup, activation, and verification flows.
 - **[Universal Login UI (SSR Renderer)](./guides/05-theming-customization.md)**: Edge-rendered login pages with multi-tenant branding.
 - **[RBAC Reference](./guides/06-rbac-reference.md)**: Default roles and granular permission keys.
-- **[Billing & Subscriptions](./guides/07-billing-integration.md)**: Stripe synchronization, plan mapping, and entitlement enforcement..
+- **[Billing & Subscriptions](./guides/07-billing-integration.md)**: Stripe synchronization, plan mapping, and entitlement enforcement.
+- **[Audit Log Service](./guides/08-audit-log-service.md)**: ClickHouse integration and batching logic.
+
+### 📚 Reference
+
+- **[Audit Event Dictionary](./reference/audit-events.md)**: Complete list of system events and metadata schemas.
 
 ### 🧪 Testing
 
