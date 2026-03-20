@@ -2,20 +2,22 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import * as dotenv from 'dotenv';
 
-type Environment = 'development' | 'test' | 'production';
+export type Environment = 'development' | 'test' | 'production';
 
 interface EnvLoaderOptions {
   env?: Environment;
   override?: boolean;
 }
 
-const ENV_FILE_MAP: Record<Environment, string> = {
-  development: '.env',
-  test: '.env.test',
-  production: '.env.production',
+const findRootEnv = (startDir: string, fileName: string): string | null => {
+  let current = startDir;
+  while (current !== path.parse(current).root) {
+    const candidate = path.join(current, fileName);
+    if (fs.existsSync(candidate)) return candidate;
+    current = path.dirname(current);
+  }
+  return null;
 };
-
-const BASE_PATH = '../../../../';
 
 export const detectEnvironment = (): Environment => {
   const nodeEnv = globalThis.process?.env?.NODE_ENV?.toLowerCase();
@@ -32,42 +34,22 @@ const setProcessEnv = (key: string, value: string) => {
 
 export const loadEnv = (options: EnvLoaderOptions = {}): dotenv.DotenvConfigOutput => {
   const env = options.env ?? detectEnvironment();
-  const override = options.override ?? true;
-  const isExplicitEnv = options.env !== undefined;
-  const envFileName = ENV_FILE_MAP[env];
+  const envFileName = env === 'test' ? '.env.test' : '.env';
 
-  let envFilePath: string;
-  try {
-    envFilePath = path.resolve(__dirname, BASE_PATH, envFileName);
-  } catch {
-    return { parsed: {} };
-  }
+  const envFilePath = findRootEnv(process.cwd(), envFileName);
 
-  if (typeof fs !== 'undefined' && fs.existsSync?.(envFilePath) === false) {
-    if (env === 'test') {
-      setProcessEnv('NODE_ENV', env);
-      return { parsed: {} };
-    }
-    if (isExplicitEnv) {
-      throw new Error(`Environment file not found: ${envFilePath}`);
-    }
+  if (!envFilePath) {
     setProcessEnv('NODE_ENV', env);
     return { parsed: {} };
   }
 
   const result = dotenv.config({
     path: envFilePath,
-    override,
-    debug: false,
-    encoding: 'utf8',
-    quiet: true,
+    override: options.override ?? true,
   });
 
-  if (result.error) {
-    if (globalThis.process?.release?.name === 'node') {
-      throw new Error(`Failed to load ${envFileName}: ${result.error.message}`);
-    }
-    return { parsed: {} };
+  if (result.error && globalThis.process?.release?.name === 'node') {
+    throw new Error(`Failed to load ${envFileName}: ${result.error.message}`);
   }
 
   setProcessEnv('NODE_ENV', env);

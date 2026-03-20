@@ -1,6 +1,6 @@
 /** biome-ignore-all lint/style/useNamingConvention: pkg req */
 import { auditWorkerEnvSchema, logger } from '@axiom/utils';
-import { createEnv } from '@axiom/utils/env';
+import { createEnv } from '@axiom/utils/env-factory';
 import { type ClickHouseClient, createClient } from '@clickhouse/client';
 import { singleton } from 'tsyringe';
 
@@ -22,7 +22,7 @@ export class ClickHouseService {
     const workerEnv = createEnv(auditWorkerEnvSchema);
     this.database = workerEnv.CLICKHOUSE_DATABASE;
     this.client = createClient({
-      host: workerEnv.CLICKHOUSE_HOST,
+      url: workerEnv.CLICKHOUSE_HOST,
       username: workerEnv.CLICKHOUSE_USER,
       password: workerEnv.CLICKHOUSE_PASSWORD,
       database: this.database,
