@@ -36,4 +36,32 @@ describe('WebhookDispatcher', () => {
 
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
+
+  it('should respect the maximum attempt limit', async () => {
+    vi.useFakeTimers();
+
+    const fetchMock = vi.fn().mockResolvedValue({ ok: false, status: 503 });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const promise = dispatcher.dispatch('https://example.com/hook', { data: 'test' }, 'secret');
+
+    await vi.runAllTimersAsync();
+
+    await promise;
+
+    expect(fetchMock).toHaveBeenCalledTimes(5);
+
+    vi.useRealTimers();
+  });
+
+  it('should handle network exceptions and continue retrying', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('DNS Timeout'))
+      .mockResolvedValueOnce({ ok: true });
+    vi.stubGlobal('fetch', fetchMock);
+    await dispatcher.dispatch('https://example.com/hook', { data: 'test' }, 'secret');
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
 });
