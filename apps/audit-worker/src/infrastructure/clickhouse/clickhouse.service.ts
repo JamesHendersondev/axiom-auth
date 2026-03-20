@@ -4,7 +4,7 @@ import { createEnv } from '@axiom/utils/env';
 import { type ClickHouseClient, createClient } from '@clickhouse/client';
 import { singleton } from 'tsyringe';
 
-interface AuditLogEntry {
+export interface AuditLogEntry {
   id: string;
   tenantId: string;
   actorId: string;
