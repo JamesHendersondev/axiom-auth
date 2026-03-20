@@ -7,15 +7,16 @@
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
     "skipLibCheck": true,
-    "baseUrl": "."
-  },
-  "paths": {
-    "@axiom/utils": ["../../packages/utils/src/index.ts"],
-    "@axiom/core": ["../../packages/core/src/index.ts"],
-    "@axiom/database": ["../../packages/database/src/index.ts"],
-    "@axiom/config": ["../../packages/config/src/index.ts"],
-    "@axiom/protos": ["../../packages/protos/src/index.ts"],
-    "@/*": ["./src/*"]
+    "baseUrl": ".",
+    "paths": {
+      "@axiom/utils": ["../../packages/utils/src/index.ts"],
+      "@axiom/core": ["../../packages/core/src/index.ts"],
+      "@axiom/database": ["../../packages/database/src/index.ts"],
+      "@axiom/config": ["../../packages/config/src/index.ts"],
+      "@axiom/protos": ["../../packages/protos/src/index.ts"],
+      "@/*": ["./src/*"]
+    },
+    "types": ["node"]
   },
   "include": ["src/**/*.ts"],
   "exclude": ["node_modules", "dist"]

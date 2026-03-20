@@ -4,6 +4,7 @@ import { organizationMembers, organizations, roles } from './organizations';
 import { outbox } from './outbox';
 import { apiKeys, plans, tenantOauthConfigs, tenants } from './tenants';
 import { users } from './users';
+import { tenantWebhooks } from './webhooks';
 
 export const usersRelations = relations(users, ({ one, many }) => ({
   tenant: one(tenants, { fields: [users.tenantId], references: [tenants.id] }),
@@ -46,6 +47,11 @@ export const tenantsRelations = relations(tenants, ({ one, many }) => ({
   oauthConfigs: many(tenantOauthConfigs),
   apiKeys: many(apiKeys),
   organizations: many(organizations),
+  webhooks: many(tenantWebhooks),
+}));
+
+export const tenantWebhooksRelations = relations(tenantWebhooks, ({ one }) => ({
+  tenant: one(tenants, { fields: [tenantWebhooks.tenantId], references: [tenants.id] }),
 }));
 
 export const apiKeysRelations = relations(apiKeys, ({ one }) => ({

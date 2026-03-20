@@ -46,6 +46,7 @@ export const loadEnv = (options: EnvLoaderOptions = {}): dotenv.DotenvConfigOutp
   const result = dotenv.config({
     path: envFilePath,
     override: options.override ?? true,
+    quiet: true,
   });
 
   if (result.error && globalThis.process?.release?.name === 'node') {
