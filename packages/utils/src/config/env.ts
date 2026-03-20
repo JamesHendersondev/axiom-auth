@@ -1,6 +1,6 @@
 /** biome-ignore-all lint/style/useNamingConvention: ENV NAMES */
 
-import { z } from 'zod';
+import { type ZodObject, type ZodRawShape, z } from 'zod';
 import { loadEnv } from './env-loader';
 
 loadEnv();
@@ -22,9 +22,9 @@ const envSchema = z.object({
   }),
 });
 
-export const env = (() => {
+const parseEnv = (schema: ZodObject<ZodRawShape>) => {
   try {
-    return envSchema.parse(process.env);
+    return schema.parse(process.env);
   } catch (err) {
     (async () => {
       const { logger } = await import('../logger');
@@ -37,4 +37,9 @@ export const env = (() => {
     })();
     throw err;
   }
-})();
+};
+
+export const env = parseEnv(envSchema) as z.infer<typeof envSchema>;
+export const createEnv = <T extends ZodRawShape>(
+  schema: ZodObject<T> = envSchema as unknown as ZodObject<T>,
+) => parseEnv(schema as unknown as ZodObject<ZodRawShape>) as z.infer<ZodObject<T>>;
