@@ -1,7 +1,7 @@
 /** biome-ignore-all lint/style/useNamingConvention: pkg req */
 import { auditWorkerEnvSchema, logger } from '@axiom/utils';
 import { createEnv } from '@axiom/utils/env';
-import { ClickHouseClient, createClient, Logger } from '@clickhouse/client';
+import { type ClickHouseClient, createClient } from '@clickhouse/client';
 import { singleton } from 'tsyringe';
 
 interface AuditLogEntry {
@@ -31,5 +31,35 @@ export class ClickHouseService {
         async_insert: 1,
       },
     });
+  }
+
+  async insert(values: AuditLogEntry[]): Promise<void> {
+    if (values.length === 0) return;
+
+    try {
+      await this.client.insert({
+        table: 'audit_logs',
+        values,
+        format: 'JSONEachRow',
+      });
+    } catch (err) {
+      logger.error({ err, batchSize: values.length }, '❌ ClickHouse Batch Insert Failed');
+      throw err;
+    }
+  }
+
+  async ping(): Promise<boolean> {
+    try {
+      const result = await this.client.ping();
+      return result.success;
+    } catch (err) {
+      logger.error({ err }, '❌ ClickHouse Ping Failed');
+      return false;
+    }
+  }
+
+  async shutdown(): Promise<void> {
+    await this.client.close();
+    logger.info('🛑 ClickHouse connection closed.');
   }
 }
