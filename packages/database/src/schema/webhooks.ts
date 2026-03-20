@@ -8,14 +8,7 @@ export const tenantWebhooks = pg.pgTable('tenant_webhooks', {
     .notNull()
     .references(() => tenants.id, { onDelete: 'cascade' }),
   url: pg.text().notNull(),
-  eventSubscriptions: pg
-    .jsonb()
-    .$type<{
-      primaryColor: string;
-      logoUrl: string | null;
-      companyName: string;
-    }>()
-    .notNull(),
+  eventSubscriptions: pg.jsonb().notNull(),
   createdAt: pg.timestamp('created_at').defaultNow().notNull(),
   updatedAt: pg.timestamp('updated_at').defaultNow().notNull(),
 });

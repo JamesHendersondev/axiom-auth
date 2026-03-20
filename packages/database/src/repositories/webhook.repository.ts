@@ -10,16 +10,15 @@ export class WebhookRepository {
     return res;
   }
 
-  async findByTenant(tenantId: string): Promise<TenantWebhooks> {
-    const [res] = await this.db
+  async findByTenant(tenantId: string): Promise<TenantWebhooks[]> {
+    return await this.db
       .select()
       .from(tenantWebhooks)
       .where(orm.eq(tenantWebhooks.tenantId, tenantId));
-    return res;
   }
 
-  async findAllByEvent(tenantId: string, eventName: string): Promise<TenantWebhooks> {
-    const [res] = await this.db
+  async findAllByEvent(tenantId: string, eventName: string): Promise<TenantWebhooks[]> {
+    return await this.db
       .select()
       .from(tenantWebhooks)
       .where(
@@ -28,7 +27,6 @@ export class WebhookRepository {
           orm.sql`${tenantWebhooks.eventSubscriptions} @> ${JSON.stringify([eventName])}::jsonb`,
         ),
       );
-    return res;
   }
 
   async delete(id: string): Promise<void> {
