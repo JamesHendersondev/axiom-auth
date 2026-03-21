@@ -59,6 +59,7 @@ _Practical details for backend developers building features._
 - **[Billing & Subscriptions](./guides/07-billing-integration.md)**: Stripe synchronization, plan mapping, and entitlement enforcement.
 - **[Audit Log Service](./guides/08-audit-log-service.md)**: ClickHouse integration and batching logic.
 - **[Webhook Integration](./guides/09-webhook-integration.md)**: How to receive and verify Axiom webhooks.
+- **[Communication Service](./guides/10-communication-service.md)**: Event-driven email delivery, React templates, and provider adapters.
 
 ### 📚 Reference
 
