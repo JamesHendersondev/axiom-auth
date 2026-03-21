@@ -1,0 +1,20 @@
+{
+  "name": "@axiom/email-worker",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsup src/index.ts --format esm",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@axiom/config": "workspace:*",
+    "@axiom/core": "workspace:*",
+    "@axiom/email-templates": "workspace:*",
+    "@axiom/utils": "workspace:*",
+    "reflect-metadata": "^0.2.2",
+    "tsyringe": "^4.10.0"
+  }
+}

@@ -156,6 +156,27 @@ importers:
         specifier: ^4.10.0
         version: 4.10.0
 
+  apps/email-worker:
+    dependencies:
+      '@axiom/config':
+        specifier: workspace:*
+        version: link:../../packages/config
+      '@axiom/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@axiom/email-templates':
+        specifier: workspace:*
+        version: link:../../packages/email-templates
+      '@axiom/utils':
+        specifier: workspace:*
+        version: link:../../packages/utils
+      reflect-metadata:
+        specifier: ^0.2.2
+        version: 0.2.2
+      tsyringe:
+        specifier: ^4.10.0
+        version: 4.10.0
+
   apps/webhook-worker:
     dependencies:
       '@axiom/config':
