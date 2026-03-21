@@ -1,0 +1,25 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./dist",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "skipLibCheck": true,
+    "baseUrl": ".",
+    "jsx": "react-jsx",
+    "paths": {
+      "@axiom/utils": ["../../packages/utils/src/index.ts"],
+      "@axiom/core": ["../../packages/core/src/index.ts"],
+      "@axiom/database": ["../../packages/database/src/index.ts"],
+      "@axiom/config": ["../../packages/config/src/index.ts"],
+      "@axiom/protos": ["../../packages/protos/src/index.ts"],
+      "@axiom/email-templates": ["../../packages/email-templates/src/index.ts"],
+      "@/*": ["./src/*"]
+    },
+    "types": ["node"]
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": ["node_modules", "dist"]
+}
