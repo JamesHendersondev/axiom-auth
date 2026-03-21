@@ -8,6 +8,7 @@
     "emitDecoratorMetadata": true,
     "skipLibCheck": true,
     "baseUrl": ".",
+    "jsx": "react-jsx",
     "paths": {
       "@axiom/utils": ["../../packages/utils/src/index.ts"],
       "@axiom/core": ["../../packages/core/src/index.ts"],

@@ -11,11 +11,12 @@ import {
 } from '@react-email/components';
 import type React from 'react';
 
-interface WelcomeEmailProps {
+export interface WelcomeEmailProps {
   name: string;
   dashboardUrl: string;
 }
-const WelcomeEmail: React.FC<WelcomeEmailProps> = ({ name, dashboardUrl }) => {
+
+export const WelcomeEmail: React.FC<WelcomeEmailProps> = ({ name, dashboardUrl }) => {
   return (
     <Html>
       <Head />
@@ -55,5 +56,3 @@ const WelcomeEmail: React.FC<WelcomeEmailProps> = ({ name, dashboardUrl }) => {
     </Html>
   );
 };
-
-export default WelcomeEmail;
