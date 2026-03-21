@@ -4,6 +4,7 @@ export * from './crypto/token.service';
 export * from './infrastructure/billing/stripe.service.ts';
 export * from './infrastructure/email/email-provider.interface.ts';
 export * from './infrastructure/email/providers/console-email.provider.ts';
+export * from './infrastructure/email/providers/resend-email.provider.ts';
 export * from './infrastructure/redis/adapters/ioredis.adapter';
 export * from './infrastructure/redis/adapters/upstash.adapter';
 export * from './infrastructure/redis/decorators/cache.decorator';
