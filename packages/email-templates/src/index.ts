@@ -1,1 +1,2 @@
-export * from './templates/WelcomeEmailtsconfig.json';
+export { render } from '@react-email/components';
+export * from './templates/WelcomeEmail';
