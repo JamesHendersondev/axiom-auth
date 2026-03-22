@@ -41,4 +41,11 @@ export class ManagementClient {
 
     delete: (userId: string) => this.request<void>('DELETE', `/v1/management/users/${userId}`),
   };
+
+  public readonly tenant = {
+    get: () => this.request<schema.Tenant>('GET', '/v1/management/tenant'),
+
+    updateBranding: (data: { primaryColor?: string; logoUrl?: string }) =>
+      this.request<schema.Tenant>('PATCH', '/v1/management/tenant/branding', data),
+  };
 }
