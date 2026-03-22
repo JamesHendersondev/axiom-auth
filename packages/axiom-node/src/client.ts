@@ -102,7 +102,7 @@ export class AxiomClient {
       if (!kid) {
         throw new Error('Axiom SDK: Token footer is missing the required Key ID (kid).');
       }
-    } catch (err) {
+    } catch (_error) {
       throw new Error('Axiom SDK: Failed to parse token metadata (footer).');
     }
 
