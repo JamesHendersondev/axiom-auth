@@ -22,6 +22,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@axiom/core": "workspace:*",
     "jose": "^6.2.1",
     "lru-cache": "^11.2.7",
     "valibot": "^1.2.0"

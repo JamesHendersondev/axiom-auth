@@ -204,6 +204,9 @@ importers:
 
   packages/axiom-node:
     dependencies:
+      '@axiom/core':
+        specifier: workspace:*
+        version: link:../core
       jose:
         specifier: ^6.2.1
         version: 6.2.1
