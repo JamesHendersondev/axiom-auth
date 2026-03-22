@@ -20,5 +20,13 @@
     "dev": "tsup src/index.ts --format cjs,esm --watch --dts",
     "lint": "biome check .",
     "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "jose": "^6.2.1",
+    "lru-cache": "^11.2.7",
+    "valibot": "^1.2.0"
+  },
+  "devDependencies": {
+    "tsup": "^8.5.1"
   }
 }
