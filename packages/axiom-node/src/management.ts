@@ -1,3 +1,4 @@
+import type { schema } from '@axiom/database';
 import type { AxiomClientOptions } from './client';
 
 export class ManagementClient {
@@ -29,4 +30,15 @@ export class ManagementClient {
 
     return (await res.json()) as T;
   }
+
+  public readonly users = {
+    list: () => this.request<schema.User[]>('GET', '/v1/management/users'),
+
+    get: (userId: string) => this.request<schema.User>('GET', `/v1/management/users/${userId}`),
+
+    update: (userId: string, data: Partial<schema.User>) =>
+      this.request<schema.User>('PATCH', `/v1/management/users/${userId}`, data),
+
+    delete: (userId: string) => this.request<void>('DELETE', `/v1/management/users/${userId}`),
+  };
 }
