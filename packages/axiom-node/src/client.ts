@@ -1,6 +1,5 @@
 import type { UserPayload } from '@axiom/core';
-import type { JWK } from 'jose';
-import { base64url } from 'jose';
+import { base64url, type JWK } from 'jose';
 import { LRUCache } from 'lru-cache';
 import { V4 } from 'paseto';
 
@@ -11,8 +10,8 @@ export interface AxiomClientOptions {
 
 export class AxiomClient {
   private readonly jwksCache: LRUCache<string, JWK>;
-  issuer = 'axiom-auth';
-  audience = 'axiom-apps';
+  private readonly issuer = 'axiom-auth';
+  private readonly audience = 'axiom-apps';
 
   constructor(private readonly options: AxiomClientOptions) {
     this.jwksCache = new LRUCache({
@@ -35,15 +34,15 @@ export class AxiomClient {
       });
 
       if (!response.ok) {
-        throw new Error(`Axiom SDK: Failed to fetch JWKS (${response.status})`);
+        throw new Error(`Axiom SDK: Failed to fetch JWKS (HTTP ${response.status})`);
       }
 
       const body = (await response.json()) as {
         data: { keys: JWK[] };
       };
 
-      if (!body.data?.keys) {
-        throw new Error('Axiom SDK: Invalid JWKS response format');
+      if (!body.data?.keys || !Array.isArray(body.data.keys)) {
+        throw new Error('Axiom SDK: Invalid JWKS response format from Edge service.');
       }
 
       for (const key of body.data.keys) {
@@ -72,52 +71,55 @@ export class AxiomClient {
     const freshKey = this.jwksCache.get(kid);
     if (!freshKey) {
       throw new Error(
-        `Axiom SDK: Unknown Key ID (kid: ${kid}). The token may be forged or extremely old.`,
+        `Axiom SDK: Unknown Key ID (kid: ${kid}). The token may be forged, expired, or issued by a different tenant.`,
       );
     }
 
     return freshKey;
   }
 
-  async verifyAccessToken(token: string) {
+  async verifyAccessToken(token: string): Promise<UserPayload> {
     const parts = token.split('.');
 
     if (parts.length !== 4) {
-      throw new Error('Invalid Token');
+      throw new Error('Axiom SDK: Invalid token structure. Expected PASETO v4 Public token.');
     }
 
-    const footer = parts[3];
+    const [version, purpose, , footerEncoded] = parts;
+
+    if (version !== 'v4' || purpose !== 'public') {
+      throw new Error(
+        'Axiom SDK: Unsupported token version or purpose. Only v4.public is supported.',
+      );
+    }
 
     let kid: string;
     try {
-      const decoded = new TextDecoder().decode(base64url.decode(footer));
-      const parsed = JSON.parse(decoded);
-      kid = parsed.kid;
+      const decodedFooter = new TextDecoder().decode(base64url.decode(footerEncoded));
+      const footer = JSON.parse(decodedFooter);
+      kid = footer.kid;
 
       if (!kid) {
-        throw new Error('Invalid Token');
+        throw new Error('Axiom SDK: Token footer is missing the required Key ID (kid).');
       }
-    } catch {
-      throw new Error('Invalid Token');
+    } catch (err) {
+      throw new Error('Axiom SDK: Failed to parse token metadata (footer).');
     }
 
-    let key = this.jwksCache.get(kid);
+    const publicKey = await this.getPublicKey(kid);
 
-    if (!key) {
-      await this.fetchJwks();
-      key = this.jwksCache.get(kid);
+    try {
+      const payload = (await V4.verify(token, publicKey as never, {
+        issuer: this.issuer,
+        audience: this.audience,
+        clockTolerance: '1m',
+      })) as UserPayload;
+
+      return payload;
+    } catch (err) {
+      throw new Error(
+        `Axiom SDK: Token verification failed. ${err instanceof Error ? err.message : 'Invalid signature.'}`,
+      );
     }
-
-    if (!key) {
-      throw new Error('Public key for the provided token was not found.');
-    }
-
-    const payload = (await V4.verify(token, key as never, {
-      issuer: this.issuer,
-      audience: this.audience,
-      clockTolerance: '1m',
-    })) as UserPayload;
-
-    return payload;
   }
 }
