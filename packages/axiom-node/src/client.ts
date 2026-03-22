@@ -6,6 +6,7 @@ import { V4 } from 'paseto';
 export interface AxiomClientOptions {
   issuerUrl: string;
   tenantId: string;
+  apiKey: string;
 }
 
 export class AxiomClient {
