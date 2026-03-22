@@ -64,4 +64,52 @@ describe('AxiomClient', () => {
 
     expect(globalThis.fetch).toHaveBeenCalledTimes(1);
   });
+
+  it('should throw an error if the token format is invalid', async () => {
+    const client = new AxiomClient(options);
+
+    await expect(client.verifyAccessToken('not.enough.parts')).rejects.toThrow(
+      'Axiom SDK: Invalid token structure. Expected PASETO v4 Public token.',
+    );
+  });
+
+  it('should throw an error if kid is missing from the token footer', async () => {
+    const client = new AxiomClient(options);
+    const badFooter = base64url.encode(JSON.stringify({ foo: 'bar' }));
+    const badToken = `v4.public.payload.${badFooter}`;
+
+    await expect(client.verifyAccessToken(badToken)).rejects.toThrow(
+      'Axiom SDK: Failed to parse token metadata (footer).',
+    );
+  });
+
+  it('should refresh JWKS if a new kid is encountered', async () => {
+    const client = new AxiomClient(options);
+
+    const newKeyId = 'new-key-id';
+    const newFooter = base64url.encode(JSON.stringify({ kid: newKeyId }));
+    const newToken = `v4.public.payload.${newFooter}`;
+
+    vi.mocked(globalThis.fetch).mockResolvedValueOnce({
+      ok: true,
+      json: () =>
+        Promise.resolve({
+          data: { keys: [mockJwk] },
+        }),
+    } as Response);
+
+    vi.mocked(globalThis.fetch).mockResolvedValueOnce({
+      ok: true,
+      json: () =>
+        Promise.resolve({
+          data: { keys: [mockJwk, { ...mockJwk, kid: newKeyId }] },
+        }),
+    } as Response);
+
+    await client.verifyAccessToken(dummyToken);
+    expect(globalThis.fetch).toHaveBeenCalledTimes(1);
+
+    await client.verifyAccessToken(newToken);
+    expect(globalThis.fetch).toHaveBeenCalledTimes(2);
+  });
 });
