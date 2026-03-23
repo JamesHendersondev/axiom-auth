@@ -1,3 +1,4 @@
+export { Redis } from 'ioredis';
 export * from './constants';
 export * from './crypto/key.service';
 export * from './crypto/token.service';
