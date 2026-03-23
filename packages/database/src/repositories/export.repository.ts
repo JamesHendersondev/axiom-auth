@@ -31,4 +31,18 @@ export class ExportRepository {
       .returning();
     return res;
   }
+
+  async markCompleted(jobId: string, storageKey: string, expiresAt: Date): Promise<ExportJobs> {
+    const [res] = await this.db
+      .update(exportJobs)
+      .set({
+        status: 'COMPLETED',
+        storageKey,
+        expiresAt: expiresAt,
+        updateAt: new Date(),
+      })
+      .where(orm.and(orm.eq(exportJobs.tenantId, this.tenantId), orm.eq(exportJobs.id, jobId)))
+      .returning();
+    return res;
+  }
 }
