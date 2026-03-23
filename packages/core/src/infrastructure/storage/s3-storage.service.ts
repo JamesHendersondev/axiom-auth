@@ -6,11 +6,9 @@ import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 
 export class S3StorageService {
   constructor(
-    private readonly client: S3Client,
+    private readonly client: S3Client = new S3Client({}),
     private readonly bucketName: string,
-  ) {
-    this.client = new S3Client({});
-  }
+  ) {}
 
   createUploadStream(key: string) {
     const passThrough = new PassThrough();
@@ -23,5 +21,10 @@ export class S3StorageService {
       },
     }).done();
     return passThrough;
+  }
+
+  async getPresignedDownloadUrl(key: string, expiresInSeconds: number): Promise<string> {
+    const command = new GetObjectCommand({ Bucket: this.bucketName, Key: key });
+    return getSignedUrl(this.client, command, { expiresIn: expiresInSeconds });
   }
 }
