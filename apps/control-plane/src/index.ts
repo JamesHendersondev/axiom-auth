@@ -1,4 +1,6 @@
 import 'reflect-metadata';
+import { STREAM_CONFIG } from '@axiom/config';
+import { IoRedisAdapter, Redis, RedisService, StreamConsumer } from '@axiom/core';
 import { connect, UnitOfWork } from '@axiom/database';
 import { logger } from '@axiom/utils';
 import fastify, { type FastifyInstance } from 'fastify';
@@ -16,6 +18,7 @@ import { GetUserQuery } from '@/application/queries/get-user.query';
 import { CommandBus } from '@/infrastructure/bus/command-bus';
 import { QueryBus } from '@/infrastructure/bus/query-bus';
 import { GrpcServer } from '@/infrastructure/grpc/grpc-server';
+import { ExportJobHandler } from '@/infrastructure/redis/handlers/export-job.handler';
 
 class HttpServer {
   constructor(private app: FastifyInstance = fastify()) {}
@@ -34,12 +37,33 @@ class HttpServer {
   }
 }
 
+const startWorkerLoop = async (consumer: StreamConsumer) => {
+  logger.info('🎧 Export Worker Loop started and listening for events...');
+
+  await consumer.init();
+
+  while (true) {
+    try {
+      await consumer.process();
+    } catch (err) {
+      logger.error({ err }, 'Error during export stream processing cycle');
+      await new Promise((resolve) => setTimeout(resolve, 5000));
+    }
+  }
+};
+
 const bootstrap = async () => {
   const dbUrl = process.env.DATABASE_URL;
-  if (!dbUrl) {
-    throw new Error('DATABASE_URL environment variable is required');
+  const redisUrl = process.env.REDIS_URL;
+
+  if (!dbUrl || !redisUrl) {
+    throw new Error('DATABASE_URL and REDIS_URL environment variables are required');
   }
+
   const db = connect(dbUrl);
+  const redisClient = new Redis(redisUrl);
+  const redisAdapter = new IoRedisAdapter(redisClient);
+  const redisService = new RedisService(redisAdapter);
 
   container.registerInstance('database', db);
   container.registerInstance('UnitOfWork', new UnitOfWork('system', db));
@@ -49,6 +73,21 @@ const bootstrap = async () => {
   container.resolve(CommandBus).register(InitiateExportCommand, InitiateExportHandler);
   container.resolve(QueryBus).register(GetUserQuery, GetUserHandler);
   container.resolve(GrpcServer).start(50051);
+  container.resolve(RedisService);
+  container.resolve(ExportJobHandler);
+
+  const exportHandler = container.resolve(ExportJobHandler);
+  const exportConsumer = new StreamConsumer(
+    redisService,
+    STREAM_CONFIG.AUTH_EVENTS.KEY,
+    'control-plane-export-group',
+    `cp-worker-${crypto.randomUUID().slice(0, 8)}`,
+    exportHandler,
+  );
+
+  startWorkerLoop(exportConsumer).catch((err) => {
+    logger.fatal({ err }, 'Critical failure in Export Worker Loop');
+  });
 
   const httpServer = new HttpServer();
   await httpServer.start(8000);
