@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { getFakeIp, getFakeUserAgent } from '@axiom/utils/testing';
 import { faker } from '@faker-js/faker';
 import type { DatabaseInstance } from '../connection';
@@ -23,7 +24,7 @@ export const createTenantData = (overrides?: Partial<InsertTenant>) => {
 
 export const createUserData = (tenantId: string, overrides?: Partial<InsertUser>) => {
   return {
-    email: faker.internet.email().toLowerCase(),
+    email: `${randomUUID()}-${faker.internet.email().toLowerCase()}`,
     name: faker.person.fullName(),
     tenantId,
     ...overrides,
@@ -62,4 +63,15 @@ export const insertIdentity = async (
     })
     .returning();
   return record;
+};
+
+export const insertUsersBulk = async (
+  db: DatabaseInstance,
+  tenantId: string,
+  amount: number,
+  overrides?: Partial<InsertUser>,
+): Promise<{ email: string; id: string }[]> => {
+  const userBulk = Array.from({ length: amount + 1 }, (_) => createUserData(tenantId, overrides));
+  const records = await db.insert(users).values(userBulk).returning();
+  return records.map(({ id, email }) => ({ id, email }));
 };

@@ -69,6 +69,9 @@ export enum AxiomEvent {
 
   // Security Events
   SECURITY_ALERT = 'SECURITY.ALERT',
+
+  // Data Export
+  DATA_EXPORT_REQUESTED = 'DATA.EXPORT_REQUESTED',
 }
 
 export const KMS_CONFIG = {
@@ -153,3 +156,5 @@ export const WEBHOOK_CONFIG = {
   MAX_ATTEMPTS: 5,
   INITIAL_BACKOFF_MS: 1000,
 } as const;
+
+export const exportStatus = ['PENDING', 'PROCESSING', 'COMPLETED', 'FAILED'] as const;

@@ -502,5 +502,30 @@ export const openApiSpec = {
         },
       },
     },
+    '/auth/export': {
+      post: {
+        summary: 'Initiate data export',
+        security: [{ BearerAuth: [] }],
+        parameters: [
+          { in: 'header', name: 'X-Tenant-Id', required: true, schema: { type: 'string' } },
+        ],
+        responses: {
+          '200': {
+            description: 'Success',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: {
+                    success: { type: 'boolean' },
+                    data: { type: 'object', properties: { jobId: { type: 'string' } } },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
   },
 };
