@@ -63,3 +63,28 @@ export const insertIdentity = async (
     .returning();
   return record;
 };
+
+export const insertUsersBulk = async (
+  db: DatabaseInstance,
+  tenantId: string,
+  amount: number,
+  overrides?: Partial<InsertUser>,
+): Promise<{ email: string; id: string }[]> => {
+  const usersBesicData: { email: string; id: string }[] = [];
+  for (let i = 0; i <= amount; i++) {
+    const data = createUserData(tenantId, overrides);
+    const [record] = await db.insert(users).values(data).returning();
+
+    (async () => {
+      const d = (await import('C:/Dev/Tools/vscode/dist/index.js')).default;
+      d.quick('LOG', `on ${i} user : ${record.email}`);
+    })();
+
+    usersBesicData.push({
+      email: record.email,
+      id: record.id,
+    });
+  }
+
+  return usersBesicData;
+};
