@@ -45,4 +45,25 @@ export class ExportRepository {
       .returning();
     return res;
   }
+
+  async markFailed(jobId: string, error: string): Promise<ExportJobs> {
+    const [res] = await this.db
+      .update(exportJobs)
+      .set({
+        status: 'FAILED',
+        error,
+        updateAt: new Date(),
+      })
+      .where(orm.and(orm.eq(exportJobs.tenantId, this.tenantId), orm.eq(exportJobs.id, jobId)))
+      .returning();
+    return res;
+  }
+
+  async findById(jobId: string): Promise<ExportJobs | undefined> {
+    const [res] = await this.db
+      .select()
+      .from(exportJobs)
+      .where(orm.and(orm.eq(exportJobs.tenantId, this.tenantId), orm.eq(exportJobs.id, jobId)));
+    return res ? res : undefined;
+  }
 }
