@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import { servicesMiddleware } from '@/middleware/services';
 import { validate } from '@/middleware/validation';
 import billingRoute from '@/routes/auth/billing';
+import exportRouter from '@/routes/auth/export';
 import loginRoute from '@/routes/auth/login';
 import logOut from '@/routes/auth/logout';
 import mfaVerifyRoute from '@/routes/auth/mfa-verify';
@@ -23,5 +24,6 @@ authRouter.route('/mfa/verify', mfaVerifyRoute);
 authRouter.route('/social', socialRedirect);
 authRouter.route('/callback', socialCallback);
 authRouter.route('/billing', billingRoute);
+authRouter.route('/export', exportRouter);
 
 export default authRouter;
