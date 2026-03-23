@@ -16,5 +16,5 @@ export const exportJobs = pg.pgTable('export_jobs', {
   updateAt: pg.timestamp('update_at').defaultNow().notNull(),
 });
 
-export type ExportJobsEvent = typeof exportJobs.$inferSelect;
-export type InsertExportJobsEvent = typeof exportJobs.$inferInsert;
+export type ExportJobs = typeof exportJobs.$inferSelect;
+export type InsertExportJobs = typeof exportJobs.$inferInsert;
