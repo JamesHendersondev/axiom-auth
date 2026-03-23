@@ -60,6 +60,7 @@ _Practical details for backend developers building features._
 - **[Audit Log Service](./guides/08-audit-log-service.md)**: ClickHouse integration and batching logic.
 - **[Webhook Integration](./guides/09-webhook-integration.md)**: How to receive and verify Axiom webhooks.
 - **[Communication Service](./guides/10-communication-service.md)**: Event-driven email delivery, React templates, and provider adapters.
+- **[Node.js SDK](./packages/axiom-node/README.md)**: Official library for integrating Axiom into Node.js backends (Express, Fastify, NestJS).
 
 ### 📚 Reference
 

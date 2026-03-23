@@ -34,6 +34,7 @@ export default defineConfig({
       '@axiom/config': resolve(__dirname, './packages/config/src/index.ts'),
       '@axiom/database': resolve(__dirname, './packages/database/src/index.ts'),
       '@axiom/protos': resolve(__dirname, './packages/protos/src/index.ts'),
+      '@axiom/node': resolve(__dirname, './packages/axiom-node/src/index.ts'),
     },
   },
 });

@@ -16,6 +16,7 @@
       "@axiom/database": ["./packages/database/src/index.ts"],
       "@axiom/protos": ["./packages/protos/src/index.ts"],
       "@axiom/email-templates": ["./packages/email-templates/src/index.ts"],
+      "@axiom/node": ["./packages/axiom-node/src/index.ts"],
       "@/*": ["./src/*"]
     },
     "strict": true,
