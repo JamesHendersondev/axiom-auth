@@ -1,7 +1,7 @@
 import type { exportStatus } from '@axiom/config';
 import * as orm from 'drizzle-orm';
-import type { DatabaseInstance } from '@/connection';
-import { type ExportJobs, exportJobs, type InsertExportJobs } from '@/schema';
+import type { DatabaseInstance } from '../connection';
+import { type ExportJobs, exportJobs, type InsertExportJobs } from '../schema/index';
 
 export class ExportRepository {
   constructor(
