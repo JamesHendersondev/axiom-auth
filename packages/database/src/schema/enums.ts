@@ -20,3 +20,10 @@ export const subscriptionStatusEnum = pg.pgEnum('subscription_status', [
   SubscriptionStatus.CANCELED,
   SubscriptionStatus.UNPAID,
 ]);
+
+export const exportStatusEnum = pg.pgEnum('export_status', [
+  'PENDING',
+  'PROCESSING',
+  'COMPLETED',
+  'FAILED',
+]);
