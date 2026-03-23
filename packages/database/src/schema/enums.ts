@@ -1,4 +1,11 @@
-import { MfaStatus, MfaType, OutboxStatus, SubscriptionStatus, UserRole } from '@axiom/config';
+import {
+  exportStatus,
+  MfaStatus,
+  MfaType,
+  OutboxStatus,
+  SubscriptionStatus,
+  UserRole,
+} from '@axiom/config';
 import * as pg from 'drizzle-orm/pg-core';
 
 export const rolesEnum = pg.pgEnum('user_roles', [
@@ -21,9 +28,4 @@ export const subscriptionStatusEnum = pg.pgEnum('subscription_status', [
   SubscriptionStatus.UNPAID,
 ]);
 
-export const exportStatusEnum = pg.pgEnum('export_status', [
-  'PENDING',
-  'PROCESSING',
-  'COMPLETED',
-  'FAILED',
-]);
+export const exportStatusEnum = pg.pgEnum('export_status', exportStatus);

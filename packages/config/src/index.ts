@@ -153,3 +153,5 @@ export const WEBHOOK_CONFIG = {
   MAX_ATTEMPTS: 5,
   INITIAL_BACKOFF_MS: 1000,
 } as const;
+
+export const exportStatus = ['PENDING', 'PROCESSING', 'COMPLETED', 'FAILED'] as const;
