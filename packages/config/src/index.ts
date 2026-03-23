@@ -71,7 +71,7 @@ export enum AxiomEvent {
   SECURITY_ALERT = 'SECURITY.ALERT',
 
   // Data Export
-  DATA_EXPORT_REQUESTED = 'EXPORT.REQUESTED',
+  DATA_EXPORT_REQUESTED = 'DATA.EXPORT_REQUESTED',
 }
 
 export const KMS_CONFIG = {

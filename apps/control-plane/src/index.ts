@@ -7,6 +7,8 @@ import { CreateOrganizationCommand } from '@/application/commands/create-organiz
 import { CreateOrganizationHandler } from '@/application/commands/create-organization.handler';
 import { CreateTenantCommand } from '@/application/commands/create-tenant.command';
 import { CreateTenantHandler } from '@/application/commands/create-tenant.handler';
+import { InitiateExportCommand } from '@/application/commands/initiate-export.command';
+import { InitiateExportHandler } from '@/application/commands/initiate-export.handler';
 import { InviteUserCommand } from '@/application/commands/invite-user.command';
 import { InviteUserHandler } from '@/application/commands/invite-user.handler';
 import { GetUserHandler } from '@/application/queries/get-user.handler';
@@ -44,6 +46,7 @@ const bootstrap = async () => {
   container.resolve(CommandBus).register(CreateTenantCommand, CreateTenantHandler);
   container.resolve(CommandBus).register(CreateOrganizationCommand, CreateOrganizationHandler);
   container.resolve(CommandBus).register(InviteUserCommand, InviteUserHandler);
+  container.resolve(CommandBus).register(InitiateExportCommand, InitiateExportHandler);
   container.resolve(QueryBus).register(GetUserQuery, GetUserHandler);
   container.resolve(GrpcServer).start(50051);
 
