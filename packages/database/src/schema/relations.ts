@@ -1,5 +1,6 @@
 import { relations } from 'drizzle-orm';
 import { backupCodes, identities, mfaFactors, sessions } from './auth';
+import { exportJobs } from './exports';
 import { organizationMembers, organizations, roles } from './organizations';
 import { outbox } from './outbox';
 import { apiKeys, plans, tenantOauthConfigs, tenants } from './tenants';
@@ -48,6 +49,7 @@ export const tenantsRelations = relations(tenants, ({ one, many }) => ({
   apiKeys: many(apiKeys),
   organizations: many(organizations),
   webhooks: many(tenantWebhooks),
+  export: many(exportJobs),
 }));
 
 export const tenantWebhooksRelations = relations(tenantWebhooks, ({ one }) => ({
@@ -74,4 +76,8 @@ export const organizationMembersRelations = relations(organizationMembers, ({ on
 
 export const plansRelations = relations(plans, ({ many }) => ({
   tenants: many(tenants),
+}));
+
+export const exportJobsRelations = relations(exportJobs, ({ one }) => ({
+  tenants: one(tenants, { fields: [exportJobs.tenantId], references: [tenants.id] }),
 }));
