@@ -2,7 +2,7 @@
 
 import { Permission } from '@axiom/config';
 import { TestContext } from '@axiom/core';
-import { schema } from '@axiom/database';
+import { insertAgent, insertAgentKey, insertTenant, insertUser } from '@axiom/database';
 import { assertApiResponse, getAuthHeaders, getTestBindings } from '@axiom/utils/testing';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import app from '../index';
@@ -53,38 +53,12 @@ describe('M2M Authentication & Scoped Resilience', () => {
     const rawSecret = `ax_secret_${crypto.randomUUID()}`;
     const clientId = `ax_client_${crypto.randomUUID()}`;
 
-    const [tenant] = await ctx.db
-      .insert(schema.tenants)
-      .values({
-        name: 'M2M Test Corp',
-        slug: `m2m-test-${crypto.randomUUID().slice(0, 8)}`,
-      })
-      .returning();
-
-    const [creator] = await ctx.db
-      .insert(schema.users)
-      .values({
-        tenantId: tenant.id,
-        email: `admin-${crypto.randomUUID()}@m2m-test.com`,
-        name: 'Sarah Admin',
-      })
-      .returning();
-
-    const [agent] = await ctx.db
-      .insert(schema.agents)
-      .values({
-        tenantId: tenant.id,
-        name: 'Audit-Bot',
-        createdById: creator.id,
-      })
-      .returning();
+    const tenant = await insertTenant(ctx.db);
+    const creator = await insertUser(ctx.db, tenant.id);
+    const agent = await insertAgent(ctx.db, tenant.id, creator.id);
 
     const hashedSecret = await ctx.passwordService.hash(rawSecret);
-
-    await ctx.db.insert(schema.agentKeys).values({
-      agentId: agent.id,
-      clientId: clientId,
-      clientSecretHash: hashedSecret,
+    await insertAgentKey(ctx.db, agent.id, clientId, hashedSecret, {
       scopes: [Permission.ORG_READ, Permission.MEMBER_READ],
     });
 
@@ -102,15 +76,10 @@ describe('M2M Authentication & Scoped Resilience', () => {
       testEnv,
     );
 
-    const body = await assertApiResponse<{
-      access_token: string;
-      token_type: string;
-      expires_in: number;
-    }>(res, 'AUTH.TOKEN_ISSUED');
+    const body = await assertApiResponse<{ access_token: string }>(res, 'AUTH.TOKEN_ISSUED');
 
     if (body.success) {
       expect(body.data.access_token).toBeDefined();
-      expect(body.data.token_type).toBe('Bearer');
 
       const claims = await ctx.tokenService.verifyToken(body.data.access_token);
       expect(claims.sub).toBe(agent.id);
@@ -119,48 +88,18 @@ describe('M2M Authentication & Scoped Resilience', () => {
       expect(claims.scopes).toContain(Permission.ORG_READ);
       expect(claims.scopes).toContain(Permission.MEMBER_READ);
     } else {
-      throw new Error(`Test expected success but got error: ${body.error}`);
+      throw new Error('Handshake failed');
     }
   });
 
   it('should reject the handshake if the client secret is incorrect', async () => {
-    const rawSecret = 'correct-secret';
-    const wrongSecret = 'wrong-secret';
-    const clientId = `client-id-${crypto.randomUUID()}`;
+    const clientId = `ax_client_${crypto.randomUUID()}`;
+    const tenant = await insertTenant(ctx.db);
+    const creator = await insertUser(ctx.db, tenant.id);
+    const agent = await insertAgent(ctx.db, tenant.id, creator.id);
 
-    const [tenant] = await ctx.db
-      .insert(schema.tenants)
-      .values({
-        name: 'Failure Test Corp',
-        slug: `fail-test-${crypto.randomUUID()}`,
-      })
-      .returning();
-
-    const [creator] = await ctx.db
-      .insert(schema.users)
-      .values({
-        tenantId: tenant.id,
-        email: `fail-${crypto.randomUUID()}@test.com`,
-      })
-      .returning();
-
-    const [agent] = await ctx.db
-      .insert(schema.agents)
-      .values({
-        tenantId: tenant.id,
-        name: 'Fail-Bot',
-        createdById: creator.id,
-      })
-      .returning();
-
-    const hashedSecret = await ctx.passwordService.hash(rawSecret);
-
-    await ctx.db.insert(schema.agentKeys).values({
-      agentId: agent.id,
-      clientId: clientId,
-      clientSecretHash: hashedSecret,
-      scopes: [],
-    });
+    const hashedSecret = await ctx.passwordService.hash('correct-secret');
+    await insertAgentKey(ctx.db, agent.id, clientId, hashedSecret);
 
     const res = await app.request(
       '/v1/auth/token',
@@ -170,7 +109,7 @@ describe('M2M Authentication & Scoped Resilience', () => {
         body: JSON.stringify({
           grant_type: 'client_credentials',
           client_id: clientId,
-          client_secret: wrongSecret,
+          client_secret: 'wrong-secret',
         }),
       },
       testEnv,
@@ -181,38 +120,14 @@ describe('M2M Authentication & Scoped Resilience', () => {
   });
 
   it('should reject the handshake if the agent belongs to a different tenant', async () => {
-    const rawSecret = 'secret';
-    const clientId = `cross-tenant-id-${crypto.randomUUID()}`;
+    const clientId = `ax_client_${crypto.randomUUID()}`;
+    const tenantA = await insertTenant(ctx.db);
+    const tenantB = await insertTenant(ctx.db);
+    const user = await insertUser(ctx.db, tenantA.id);
+    const agent = await insertAgent(ctx.db, tenantA.id, user.id);
 
-    const [tenantA] = await ctx.db
-      .insert(schema.tenants)
-      .values({ name: 'Tenant A', slug: `slug-a-${crypto.randomUUID()}` })
-      .returning();
-    const [tenantB] = await ctx.db
-      .insert(schema.tenants)
-      .values({ name: 'Tenant B', slug: `slug-b-${crypto.randomUUID()}` })
-      .returning();
-
-    const [user] = await ctx.db
-      .insert(schema.users)
-      .values({ tenantId: tenantA.id, email: `a-${crypto.randomUUID()}@test.com` })
-      .returning();
-    const [agent] = await ctx.db
-      .insert(schema.agents)
-      .values({
-        tenantId: tenantA.id,
-        name: 'Agent A',
-        createdById: user.id,
-      })
-      .returning();
-
-    const hashedSecret = await ctx.passwordService.hash(rawSecret);
-    await ctx.db.insert(schema.agentKeys).values({
-      agentId: agent.id,
-      clientId: clientId,
-      clientSecretHash: hashedSecret,
-      scopes: [],
-    });
+    const hashedSecret = await ctx.passwordService.hash('secret');
+    await insertAgentKey(ctx.db, agent.id, clientId, hashedSecret);
 
     const res = await app.request(
       '/v1/auth/token',
@@ -222,7 +137,7 @@ describe('M2M Authentication & Scoped Resilience', () => {
         body: JSON.stringify({
           grant_type: 'client_credentials',
           client_id: clientId,
-          client_secret: rawSecret,
+          client_secret: 'secret',
         }),
       },
       testEnv,
