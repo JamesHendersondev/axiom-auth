@@ -6,14 +6,16 @@ import type { KeyService } from './key.service';
 
 export type UserPayload = {
   sub: string;
-  email: string;
-  role: UserRole;
+  email?: string;
+  role?: UserRole;
   tid: string;
   scope: TokenScope;
   orgId?: string;
   orgRole?: string;
   orgPermissions?: Permission[];
   [key: string]: unknown;
+  isAgent?: boolean;
+  scopes?: string[];
 };
 
 export class TokenService {
@@ -96,5 +98,24 @@ export class TokenService {
         footer: { kid },
       },
     );
+  }
+
+  async signAgentToken(agentId: string, tenantId: string, scopes: string[]) {
+    const { key, kid } = await this.keyService.getPrivateKey();
+
+    const payload: UserPayload = {
+      sub: agentId,
+      tid: tenantId,
+      isAgent: true,
+      scopes,
+      scope: TokenScope.ACCESS,
+    };
+
+    return await V4.sign(payload, key as never, {
+      expiresIn: '1h',
+      issuer: this.issuer,
+      audience: this.audience,
+      footer: { kid },
+    });
   }
 }
