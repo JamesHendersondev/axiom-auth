@@ -310,9 +310,10 @@ export class AuthService {
   }
 
   async validateAgentCredentials(tenantId: string, clientId: string, clientSecret: string) {
-    return await this.unitOfWork.execute(async (scope) => {
+    return await this.unitOfWork.execute(async (scope: TenantScope) => {
       const credential = await scope.agents.findByClientId(clientId);
-      if (!credential || !credential.clientId || credential.agents?.[0]?.tenantId !== tenantId) {
+
+      if (!credential || credential.agent.tenantId !== tenantId) {
         throw new ApiError('AUTH.INVALID_CREDENTIALS');
       }
 
@@ -324,7 +325,7 @@ export class AuthService {
 
       return {
         agentId: credential.agentId,
-        name: credential.agents[0].name,
+        name: credential.agent.name,
         scopes: credential.scopes,
       };
     });

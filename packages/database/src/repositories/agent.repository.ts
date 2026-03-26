@@ -9,18 +9,20 @@ export class AgentRepository {
   ) {}
 
   async findByClientId(clientId: string) {
-    return (await this.db.query.agentKeys.findFirst({
+    const result = await this.db.query.agentKeys.findFirst({
       where: orm.eq(agentKeys.clientId, clientId),
-      with: { agents: true },
-    })) as (AgentKeys & { agents: Agents[] }) | null;
+      with: { agent: true },
+    });
+
+    return result as (AgentKeys & { agent: Agents }) | null;
   }
 
   async updateLastUsed(keyId: string) {
-    const [Updated] = await this.db
+    const [updated] = await this.db
       .update(agentKeys)
       .set({ lastUsedAt: new Date() })
       .where(orm.eq(agentKeys.id, keyId))
       .returning();
-    return Updated;
+    return updated;
   }
 }
