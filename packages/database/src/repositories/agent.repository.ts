@@ -1,6 +1,6 @@
 import * as orm from 'drizzle-orm';
 import type { DatabaseInstance } from '../connection';
-import { type AgentKeys, type Agents, agentKeys } from '../schema/index';
+import { type AgentKeys, type Agents, agentKeys } from '../schema/agents';
 
 export class AgentRepository {
   constructor(
@@ -11,7 +11,9 @@ export class AgentRepository {
   async findByClientId(clientId: string) {
     const result = await this.db.query.agentKeys.findFirst({
       where: orm.eq(agentKeys.clientId, clientId),
-      with: { agent: true },
+      with: {
+        agent: true,
+      },
     });
 
     return result as (AgentKeys & { agent: Agents }) | null;
