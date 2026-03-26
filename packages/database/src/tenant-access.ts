@@ -1,4 +1,5 @@
 import type { DatabaseInstance } from './connection';
+import { AgentRepository } from './repositories/agent.repository';
 import { BackupCodeRepository } from './repositories/backup-code.repository';
 import { ExportRepository } from './repositories/export.repository';
 import { InvitationRepository } from './repositories/invitation.repository';
@@ -18,6 +19,7 @@ export class TenantScope {
   public readonly invitations: InvitationRepository;
   public readonly webhook: WebhookRepository;
   public readonly exports: ExportRepository;
+  public readonly agents: AgentRepository;
 
   constructor(
     public readonly db: DatabaseInstance,
@@ -30,6 +32,7 @@ export class TenantScope {
     this.invitations = new InvitationRepository(db, tenantId);
     this.webhook = new WebhookRepository(db);
     this.exports = new ExportRepository(db, tenantId);
+    this.agents = new AgentRepository(db, tenantId);
   }
 
   public addPostCommitHook(fn: () => Promise<void>) {
