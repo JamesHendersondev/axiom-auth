@@ -527,5 +527,80 @@ export const openApiSpec = {
         },
       },
     },
+    '/auth/token': {
+      post: {
+        summary: 'M2M Token Handshake (Client Credentials)',
+        description:
+          'Exchange a Client ID and Secret for a scoped PASETO access token. Used for AI agents and microservices.',
+        parameters: [
+          {
+            in: 'header',
+            name: 'X-Tenant-Id',
+            required: true,
+            schema: { type: 'string', format: 'uuid' },
+            description: 'The UUID of the tenant the agent belongs to.',
+          },
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['grant_type', 'client_id', 'client_secret'],
+                properties: {
+                  grant_type: {
+                    type: 'string',
+                    enum: ['client_credentials'],
+                    description: 'Must be "client_credentials" for M2M flows.',
+                  },
+                  client_id: {
+                    type: 'string',
+                    description: 'The public identifier for the agent.',
+                  },
+                  client_secret: {
+                    type: 'string',
+                    description: 'The raw secret key for the agent.',
+                  },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          '200': {
+            description: 'Token issued successfully',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: {
+                    success: { type: 'boolean', example: true },
+                    message: { type: 'string' },
+                    code: { type: 'string', example: 'TOKEN_ISSUED' },
+                    data: {
+                      type: 'object',
+                      properties: {
+                        access_token: { type: 'string' },
+                        token_type: { type: 'string', example: 'Bearer' },
+                        expires_in: { type: 'number', example: 3600 },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          '401': {
+            description: 'Invalid credentials or mismatched Tenant ID',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/ErrorResponse' },
+              },
+            },
+          },
+        },
+      },
+    },
   },
 };
