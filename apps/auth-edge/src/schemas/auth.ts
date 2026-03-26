@@ -1,3 +1,4 @@
+/** biome-ignore-all lint/style/useNamingConvention: It's okay for validations. */
 import * as v from 'valibot';
 
 const Email = v.pipe(
@@ -18,7 +19,17 @@ const Password = v.pipe(
 
 const Name = v.pipe(v.string(), v.maxLength(100, 'Name must be at most 100 characters.'));
 
+export const M2MTokenSchema = v.object({
+  grant_type: v.literal(
+    'client_credentials',
+    'Only client_credentials grant type is supported for this endpoint.',
+  ),
+  client_id: v.pipe(v.string(), v.nonEmpty('client_id is required.')),
+  client_secret: v.pipe(v.string(), v.nonEmpty('client_secret is required.')),
+});
+
 // ------------------------------ Body Schema------------------------------
+export type M2MTokenType = v.InferInput<typeof M2MTokenSchema>;
 
 // Schemas and types for user login requests
 export const LoginSchema = v.object({
