@@ -250,4 +250,42 @@ describe('M2M Authentication & Scoped Resilience', () => {
     const body = (await res.json()) as { allowed: boolean };
     expect(body.allowed).toBe(true);
   });
+
+  it('should block agent access when the required scope is missing (Scope Mismatch)', async () => {
+    const agentId = crypto.randomUUID();
+    const token = await ctx.tokenService.signAgentToken(agentId, ctx.tenantId, [
+      Permission.ORG_READ,
+    ]);
+
+    const res = await app.request(
+      '/v1/test/agent-delete',
+      {
+        method: 'GET',
+        headers: getAuthHeaders(ctx.tenantId, token),
+      },
+      testEnv,
+    );
+
+    await assertApiResponse(res, 'AUTH.SESSION_HIJACKED');
+    expect(res.status).toBe(403);
+  });
+
+  it('should block agent access to human-only routes requiring organization context', async () => {
+    const agentId = crypto.randomUUID();
+    const token = await ctx.tokenService.signAgentToken(agentId, ctx.tenantId, [
+      Permission.ORG_READ,
+    ]);
+
+    const res = await app.request(
+      '/v1/orgs/some-org-id/members',
+      {
+        method: 'GET',
+        headers: getAuthHeaders(ctx.tenantId, token),
+      },
+      testEnv,
+    );
+
+    await assertApiResponse(res, 'AUTH.SESSION_HIJACKED');
+    expect(res.status).toBe(403);
+  });
 });
