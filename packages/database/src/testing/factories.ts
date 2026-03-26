@@ -3,6 +3,10 @@ import { getFakeIp, getFakeUserAgent } from '@axiom/utils/testing';
 import { faker } from '@faker-js/faker';
 import type { DatabaseInstance } from '../connection';
 import {
+  agentKeys,
+  agents,
+  type InsertAgentKeys,
+  type InsertAgents,
   type InsertIdentity,
   type InsertTenant,
   type InsertUser,
@@ -74,4 +78,42 @@ export const insertUsersBulk = async (
   const userBulk = Array.from({ length: amount + 1 }, (_) => createUserData(tenantId, overrides));
   const records = await db.insert(users).values(userBulk).returning();
   return records.map(({ id, email }) => ({ id, email }));
+};
+
+export const insertAgent = async (
+  db: DatabaseInstance,
+  tenantId: string,
+  createdById: string,
+  overrides?: Partial<InsertAgents>,
+) => {
+  const [record] = await db
+    .insert(agents)
+    .values({
+      tenantId,
+      createdById,
+      name: `${faker.commerce.productName()} Bot`,
+      ...overrides,
+    })
+    .returning();
+  return record;
+};
+
+export const insertAgentKey = async (
+  db: DatabaseInstance,
+  agentId: string,
+  clientId: string,
+  clientSecretHash: string,
+  overrides?: Partial<InsertAgentKeys>,
+) => {
+  const [record] = await db
+    .insert(agentKeys)
+    .values({
+      agentId,
+      clientId,
+      clientSecretHash,
+      scopes: [],
+      ...overrides,
+    })
+    .returning();
+  return record;
 };
