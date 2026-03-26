@@ -13,6 +13,7 @@ The system utilizes a **Data Plane / Control Plane** separation. The Data Plane 
 ## 2. Core Capabilities
 
 - **Edge-Native Authentication**: Full authentication lifecycle (Registration, Login, Token Issuance) running on Cloudflare Workers.
+- **Agent-First Auth (M2M)**: Dedicated OAuth 2.1 Client Credentials flow for AI agents and microservices with capability-based scoping.
 - **Strict Multi-Tenancy**: Data isolation enforced via the `TenantScope` pattern and Row-Level Security logic in the repository layer.
 - **Fractal Identity**: Support for multiple Organizations per user with context-specific permissions.
 - **Split-Token Architecture**:
@@ -45,6 +46,7 @@ _High-level design docs for understanding system topology and security._
 - **[Fractal Identity & Context Switching](./architecture/07-fractal-identity.md)**: Hierarchical B2B authorization and token re-minting.
 - **[Audit & Analytics Strategy](./architecture/08-audit-strategy.md)**: Columnar storage and high-velocity ingestion patterns.
 - **[Webhook Dispatcher System](./architecture/09-webhook-dispatcher.md)**: Reliable event delivery and retry logic.
+- **[Agent-First Auth & M2M](./architecture/10-agent-auth-m2m.md)**: Rationale for machine identity and secret hashing.
 
 ### 📘 Guides (Implementation)
 
@@ -58,6 +60,7 @@ _Practical details for backend developers building features._
 - **[RBAC Reference](./guides/06-rbac-reference.md)**: Default roles and granular permission keys.
 - **[Billing & Subscriptions](./guides/07-billing-integration.md)**: Stripe synchronization, plan mapping, and entitlement enforcement.
 - **[Audit Log Service](./guides/08-audit-log-service.md)**: ClickHouse integration and batching logic.
+- **[Agent Authentication](./guides/11-agent-authentication.md)**: How to obtain and use M2M tokens.
 - **[Webhook Integration](./guides/09-webhook-integration.md)**: How to receive and verify Axiom webhooks.
 - **[Communication Service](./guides/10-communication-service.md)**: Event-driven email delivery, React templates, and provider adapters.
 - **[Node.js SDK](./packages/axiom-node/README.md)**: Official library for integrating Axiom into Node.js backends (Express, Fastify, NestJS).
