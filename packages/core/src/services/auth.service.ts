@@ -308,4 +308,25 @@ export class AuthService {
       return accessToken;
     });
   }
+
+  async validateAgentCredentials(tenantId: string, clientId: string, clientSecret: string) {
+    return await this.unitOfWork.execute(async (scope) => {
+      const credential = await scope.agents.findByClientId(clientId);
+      if (!credential || !credential.clientId || credential.agents?.[0]?.tenantId !== tenantId) {
+        throw new ApiError('AUTH.INVALID_CREDENTIALS');
+      }
+
+      const isMatch = await this.passwordService.verify(credential.clientSecretHash, clientSecret);
+
+      if (!isMatch) throw new ApiError('AUTH.INVALID_CREDENTIALS');
+
+      await scope.agents.updateLastUsed(credential.id);
+
+      return {
+        agentId: credential.agentId,
+        name: credential.agents[0].name,
+        scopes: credential.scopes,
+      };
+    });
+  }
 }
