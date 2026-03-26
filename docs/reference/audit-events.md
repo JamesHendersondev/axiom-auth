@@ -29,3 +29,11 @@ This document defines the standard events captured by the Audit Log Service. All
 | Event Name       | Description                                          | Metadata Keys         |
 | :--------------- | :--------------------------------------------------- | :-------------------- |
 | `SECURITY.ALERT` | Suspicious activity detected (e.g., Session Hijack). | `reason`, `ipAddress` |
+
+## Agent & M2M Events
+
+| Event Name           | Description                                | Metadata Keys               |
+| :------------------- | :----------------------------------------- | :-------------------------- |
+| `AGENT.CREATED`      | A new machine identity was provisioned.    | `agentId`, `createdById`    |
+| `AGENT_TOKEN.ISSUED` | A successful Client Credentials handshake. | `agentId`, `clientId`, `ip` |
+| `AGENT.KEY_ROTATED`  | A new secret was generated for an agent.   | `agentId`, `keyId`          |
