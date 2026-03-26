@@ -179,4 +179,75 @@ describe('M2M Authentication & Scoped Resilience', () => {
     await assertApiResponse(res, 'AUTH.INVALID_CREDENTIALS');
     expect(res.status).toBe(401);
   });
+
+  it('should reject the handshake if the agent belongs to a different tenant', async () => {
+    const rawSecret = 'secret';
+    const clientId = `cross-tenant-id-${crypto.randomUUID()}`;
+
+    const [tenantA] = await ctx.db
+      .insert(schema.tenants)
+      .values({ name: 'Tenant A', slug: `slug-a-${crypto.randomUUID()}` })
+      .returning();
+    const [tenantB] = await ctx.db
+      .insert(schema.tenants)
+      .values({ name: 'Tenant B', slug: `slug-b-${crypto.randomUUID()}` })
+      .returning();
+
+    const [user] = await ctx.db
+      .insert(schema.users)
+      .values({ tenantId: tenantA.id, email: `a-${crypto.randomUUID()}@test.com` })
+      .returning();
+    const [agent] = await ctx.db
+      .insert(schema.agents)
+      .values({
+        tenantId: tenantA.id,
+        name: 'Agent A',
+        createdById: user.id,
+      })
+      .returning();
+
+    const hashedSecret = await ctx.passwordService.hash(rawSecret);
+    await ctx.db.insert(schema.agentKeys).values({
+      agentId: agent.id,
+      clientId: clientId,
+      clientSecretHash: hashedSecret,
+      scopes: [],
+    });
+
+    const res = await app.request(
+      '/v1/auth/token',
+      {
+        method: 'POST',
+        headers: getAuthHeaders(tenantB.id),
+        body: JSON.stringify({
+          grant_type: 'client_credentials',
+          client_id: clientId,
+          client_secret: rawSecret,
+        }),
+      },
+      testEnv,
+    );
+
+    await assertApiResponse(res, 'AUTH.INVALID_CREDENTIALS');
+  });
+
+  it('should allow agent access when the required scope is present in the token', async () => {
+    const agentId = crypto.randomUUID();
+    const token = await ctx.tokenService.signAgentToken(agentId, ctx.tenantId, [
+      Permission.ORG_READ,
+    ]);
+
+    const res = await app.request(
+      '/v1/test/agent-read',
+      {
+        method: 'GET',
+        headers: getAuthHeaders(ctx.tenantId, token),
+      },
+      testEnv,
+    );
+
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { allowed: boolean };
+    expect(body.allowed).toBe(true);
+  });
 });
