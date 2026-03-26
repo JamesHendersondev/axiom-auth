@@ -14,4 +14,13 @@ export class AgentRepository {
       with: { agents: true },
     });
   }
+
+  async updateLastUsed(keyId: string) {
+    const [Updated] = await this.db
+      .update(agentKeys)
+      .set({ lastUsedAt: new Date() })
+      .where(orm.eq(agentKeys.id, keyId))
+      .returning();
+    return Updated;
+  }
 }
