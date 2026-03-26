@@ -90,3 +90,7 @@ export const agentsRelations = relations(agents, ({ one, many }) => ({
   creator: one(users, { fields: [agents.createdById], references: [users.id] }),
   keys: many(agentKeys),
 }));
+
+export const agentKeysRelations = relations(agentKeys, ({ one }) => ({
+  agent: one(agents, { fields: [agentKeys.agentId], references: [agents.id] }),
+}));

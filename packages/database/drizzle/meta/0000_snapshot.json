@@ -1,5 +1,5 @@
 {
-  "id": "dd493521-feef-4421-b567-ae946cce5d5e",
+  "id": "4f0eba7e-d517-46d0-ab4d-799cb8316e7d",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -110,14 +110,14 @@
           "notNull": true,
           "default": "gen_random_uuid()"
         },
-        "tenants_id": {
-          "name": "tenants_id",
+        "tenant_id": {
+          "name": "tenant_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
         },
-        "user_id": {
-          "name": "user_id",
+        "created_by_id": {
+          "name": "created_by_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
@@ -138,12 +138,12 @@
       },
       "indexes": {},
       "foreignKeys": {
-        "agents_tenants_id_tenants_id_fk": {
-          "name": "agents_tenants_id_tenants_id_fk",
+        "agents_tenant_id_tenants_id_fk": {
+          "name": "agents_tenant_id_tenants_id_fk",
           "tableFrom": "agents",
           "tableTo": "tenants",
           "columnsFrom": [
-            "tenants_id"
+            "tenant_id"
           ],
           "columnsTo": [
             "id"
@@ -151,12 +151,12 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "agents_user_id_users_id_fk": {
-          "name": "agents_user_id_users_id_fk",
+        "agents_created_by_id_users_id_fk": {
+          "name": "agents_created_by_id_users_id_fk",
           "tableFrom": "agents",
           "tableTo": "users",
           "columnsFrom": [
-            "user_id"
+            "created_by_id"
           ],
           "columnsTo": [
             "id"
