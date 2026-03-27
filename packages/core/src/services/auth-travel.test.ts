@@ -2,9 +2,8 @@
 
 import { AxiomEvent } from '@axiom/config';
 import { eq, insertIdentity, insertTenant, insertUser, schema } from '@axiom/database';
-import type { OutboxEvent } from 'node_modules/@axiom/database/src/schema';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { TestContext } from '@/testing/test-context';
+import { TestContext } from '../testing/test-context';
 
 const getEvent = async (ctx: TestContext, tenant: schema.Tenant, timeShift: boolean = false) => {
   if (timeShift) {
@@ -63,7 +62,7 @@ const getEvent = async (ctx: TestContext, tenant: schema.Tenant, timeShift: bool
     .where(eq(schema.outbox.tenantId, ctx.tenantId));
 
   return events.filter(
-    (event: OutboxEvent) =>
+    (event: schema.OutboxEvent) =>
       event.eventName === AxiomEvent.SECURITY_ALERT &&
       (event.payload as { userId: string }).userId === user.id,
   )[0];
