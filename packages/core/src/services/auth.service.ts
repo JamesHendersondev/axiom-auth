@@ -85,6 +85,36 @@ export class AuthService {
 
       if (!user || !identityRecord || !isValid) throw new ApiError('AUTH.INVALID_CREDENTIALS');
 
+      if (data.lat && data.long && user.lastLoginLat && user.lastLoginLong && user.lastLoginAt) {
+        const distance = calculateDistance(
+          data.lat,
+          data.long,
+          user.lastLoginLat,
+          user.lastLoginLong,
+        );
+        const hoursSinceLastLogin =
+          (Date.now() - new Date(user.lastLoginAt).getTime()) / (1000 * 60 * 60);
+
+        if (hoursSinceLastLogin > 0) {
+          const velocity = distance / hoursSinceLastLogin;
+
+          if (velocity > 1000) {
+            scope.queueEvent(AxiomEvent.SECURITY_ALERT, {
+              userId: user.id,
+              tenantId: user.tenantId,
+              reason: 'IMPOSSIBLE_TRAVEL',
+              details: {
+                velocity: `${Math.round(velocity)} km/h`,
+                distance: `${Math.round(distance)} km`,
+                timeGap: `${hoursSinceLastLogin.toFixed(2)} hours`,
+              },
+            });
+          }
+        }
+
+        await scope.users.updateLoginMetadata(user.id, data.lat, data.long);
+      }
+
       const activeFactor = await scope.db.query.mfaFactors.findFirst({
         where: and(
           eq(schema.mfaFactors.userId, user.id),
@@ -99,31 +129,6 @@ export class AuthService {
 
       await scope.users.updateIdentitySignIn(identityRecord.id);
 
-      if (data.lat && data.long && user.lastLoginLat && user.lastLoginLong && user.lastLoginAt) {
-        const distance = calculateDistance(
-          data.lat,
-          data.long,
-          user.lastLoginLat,
-          user.lastLoginLong,
-        );
-        const timeDifference = (Date.now() - user.lastLoginAt.getTime()) / (1000 * 60 * 60);
-
-        const speed = distance / timeDifference;
-
-        if (speed > 1000) {
-          scope.queueEvent(AxiomEvent.SECURITY_ALERT, {
-            userId: user.id,
-            reason: 'Impossible Travel',
-            speed: speed,
-            currentLocation: {
-              lat: data.lat,
-              long: data.long,
-            },
-          });
-
-          await scope.users.updateLoginMetadata(user.id, data.lat, data.long);
-        }
-      }
       return this.finalizeAuthentication(user, data.ip, data.userAgent);
     });
   }
