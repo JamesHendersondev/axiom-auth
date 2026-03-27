@@ -1,9 +1,16 @@
 /** biome-ignore-all lint/security/noSecrets: Testing */
-
 import { insertTenant } from '@axiom/database';
 import { ApiError } from '@axiom/utils';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TestContext } from '../testing/test-context';
+
+vi.mock('@axiom/utils', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@axiom/utils')>();
+  return {
+    ...actual,
+    isPasswordPwned: vi.fn().mockResolvedValue(false),
+  };
+});
 
 describe('AuthService Concurrency', () => {
   let ctx: TestContext;
