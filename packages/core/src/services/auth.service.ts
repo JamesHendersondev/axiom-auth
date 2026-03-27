@@ -1,8 +1,7 @@
 import { AxiomEvent, MfaStatus, TokenScope } from '@axiom/config';
+import { CacheKeys, type RedisService } from '@axiom/core';
 import { and, eq, schema, type TenantScope, type UnitOfWork } from '@axiom/database';
 import { ApiError, calculateDistance, generateFingerprint, isPasswordPwned } from '@axiom/utils';
-import type { RedisService } from '@/infrastructure/redis/services/redis.service';
-import { CacheKeys } from '@/infrastructure/redis/utils/keys';
 import type { TokenService } from '../crypto/token.service';
 import type { MfaService } from '../security/mfa.service';
 import type { PasswordService } from '../security/password.service';
