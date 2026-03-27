@@ -6,20 +6,11 @@ import type { OutboxEvent } from 'node_modules/@axiom/database/src/schema';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TestContext } from '@/testing/test-context';
 
-const getEvent = async (ctx: TestContext, user: schema.User) => {
-  const events = await ctx.db
-    .select()
-    .from(schema.outbox)
-    .where(eq(schema.outbox.tenantId, ctx.tenantId));
-
-  return events.filter(
-    (event: OutboxEvent) =>
-      event.eventName === AxiomEvent.SECURITY_ALERT &&
-      (event.payload as { userId: string }).userId === user.id,
-  )[0];
-};
-
-const createUser = async (ctx: TestContext, tenant: schema.Tenant) => {
+const getEvent = async (ctx: TestContext, tenant: schema.Tenant, timeShift: boolean = false) => {
+  if (timeShift) {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-01-01T00:00:01'));
+  }
   const user = await insertUser(ctx.db, tenant.id);
   const password = 'CorrectPassword123!';
   const validHash = await ctx.passwordService.hash(password);
@@ -38,19 +29,6 @@ const createUser = async (ctx: TestContext, tenant: schema.Tenant) => {
     password: password,
   };
 
-  return { user, loginPayload };
-};
-
-const login = async (
-  ctx: TestContext,
-  loginPayload: {
-    email: string;
-    tenantId: string;
-    ip: string;
-    userAgent: string;
-    password: string;
-  },
-) => {
   const coordinates = {
     nyc: { lat: 40.7128, long: -74.006 },
     london: { lat: 51.5074, long: -0.1278 },
@@ -65,6 +43,10 @@ const login = async (
 
   expect(successResultNyc.status).toBe('SUCCESS');
 
+  if (timeShift) {
+    vi.setSystemTime(new Date('2026-01-02T00:00:01'));
+  }
+
   // Login London
 
   const successResultLondon = await ctx.authService.login({
@@ -74,6 +56,17 @@ const login = async (
   });
 
   expect(successResultLondon.status).toBe('SUCCESS');
+
+  const events = await ctx.db
+    .select()
+    .from(schema.outbox)
+    .where(eq(schema.outbox.tenantId, ctx.tenantId));
+
+  return events.filter(
+    (event: OutboxEvent) =>
+      event.eventName === AxiomEvent.SECURITY_ALERT &&
+      (event.payload as { userId: string }).userId === user.id,
+  )[0];
 };
 
 describe('Velocity Calculations (Impossible Travel)', () => {
@@ -92,11 +85,7 @@ describe('Velocity Calculations (Impossible Travel)', () => {
   });
 
   it('SECURITY_ALERT Even should issue after User login from far away', async () => {
-    const { loginPayload, user } = await createUser(ctx, tenant);
-
-    await login(ctx, loginPayload);
-
-    const currentEvent = await getEvent(ctx, user);
+    const currentEvent = await getEvent(ctx, tenant);
 
     expect(currentEvent).toBeDefined();
     expect((currentEvent.payload as { reason: string }).reason).toBe('IMPOSSIBLE_TRAVEL');
@@ -106,14 +95,7 @@ describe('Velocity Calculations (Impossible Travel)', () => {
   });
 
   it('User should able to login after actually Moving to different Location.', async () => {
-    vi.useFakeTimers({ toFake: ['Date'] });
-    vi.setSystemTime(new Date('2026-01-01T00:00:01'));
-
-    const { loginPayload, user } = await createUser(ctx, tenant);
-
-    await login(ctx, loginPayload);
-
-    const currentEvent = await getEvent(ctx, user);
+    const currentEvent = await getEvent(ctx, tenant, true);
 
     expect(currentEvent).toBeUndefined();
   });
