@@ -47,6 +47,7 @@ _High-level design docs for understanding system topology and security._
 - **[Audit & Analytics Strategy](./architecture/08-audit-strategy.md)**: Columnar storage and high-velocity ingestion patterns.
 - **[Webhook Dispatcher System](./architecture/09-webhook-dispatcher.md)**: Reliable event delivery and retry logic.
 - **[Agent-First Auth & M2M](./architecture/10-agent-auth-m2m.md)**: Rationale for machine identity and secret hashing.
+- **[Security Hardening](./architecture/11-security-hardening.md)**: Impossible travel detection, brute-force lockouts, and HIBP integration.
 
 ### 📘 Guides (Implementation)
 
