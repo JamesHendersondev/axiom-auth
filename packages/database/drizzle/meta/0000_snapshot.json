@@ -1,5 +1,5 @@
 {
-  "id": "4f0eba7e-d517-46d0-ab4d-799cb8316e7d",
+  "id": "3819edc7-57df-47e8-b0bd-7fa6be8f8f65",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -1659,6 +1659,24 @@
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
+        },
+        "lastLoginLat": {
+          "name": "lastLoginLat",
+          "type": "double precision",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "lastLoginLong": {
+          "name": "lastLoginLong",
+          "type": "double precision",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "lastLoginAt": {
+          "name": "lastLoginAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true
         }
       },
       "indexes": {
