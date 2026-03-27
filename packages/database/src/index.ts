@@ -4,6 +4,7 @@ export { drizzle } from 'drizzle-orm/postgres-js';
 export { default as postgres } from 'postgres';
 export { close, connect, type DatabaseInstance, getDb } from './connection';
 export * from './error-translator';
+export * from './repositories/agent.repository';
 export * from './repositories/backup-code.repository';
 export * from './repositories/key.repository';
 export * from './repositories/mfa.repository';

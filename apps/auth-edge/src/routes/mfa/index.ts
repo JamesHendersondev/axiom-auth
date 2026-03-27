@@ -1,3 +1,4 @@
+import { ApiError } from '@axiom/utils';
 import { type Context, Hono } from 'hono';
 import requireAuth from '@/middleware/auth';
 import { servicesMiddleware } from '@/middleware/services';
@@ -11,6 +12,10 @@ mfa.use('*', validate({ headerSchema: AuthHeadersSchema }), servicesMiddleware, 
 
 mfa.post('/setup', async (c: Context<HonoContext>) => {
   const user = c.get('user');
+
+  if (!user.email) {
+    throw new ApiError('AUTH.INVALID_CREDENTIALS');
+  }
 
   const { secret, qrCode } = await c
     .get('services')

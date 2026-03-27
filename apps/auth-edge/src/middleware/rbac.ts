@@ -6,9 +6,31 @@ import type { HonoContext } from '@/types';
 export const requirePermission = (permission: Permission) => {
   return async (c: Context<HonoContext>, next: Next) => {
     const user = c.get('user');
+    const logger = c.get('logger');
+    const traceId = c.get('traceId');
 
     if (!user) {
       throw new ApiError('AUTH.INVALID_SESSION', 'User context not found.');
+    }
+
+    if (user.isAgent === true) {
+      const hasScope = user.scopes?.includes(permission);
+
+      if (!hasScope) {
+        logger.warn({
+          message: 'Agent unauthorized: missing required scope',
+          agentId: user.sub,
+          requiredPermission: permission,
+          traceId,
+        });
+
+        throw new ApiError(
+          'AUTH.SESSION_HIJACKED',
+          `Access denied. Agent lacks required scope: ${permission}`,
+        );
+      }
+
+      return await next();
     }
 
     if (!user.orgId || !user.orgPermissions) {
@@ -21,13 +43,12 @@ export const requirePermission = (permission: Permission) => {
     const hasPermission = user.orgPermissions.includes(permission);
 
     if (!hasPermission) {
-      const logger = c.get('logger');
       logger.warn({
-        message: 'Unauthorized permission attempt',
+        message: 'User unauthorized: insufficient organization permissions',
         userId: user.sub,
         orgId: user.orgId,
         requiredPermission: permission,
-        traceId: c.get('traceId'),
+        traceId,
       });
 
       throw new ApiError(

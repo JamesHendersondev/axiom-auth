@@ -10,6 +10,7 @@ import refreshRoute from '@/routes/auth/refresh';
 import registerRoute from '@/routes/auth/register';
 import socialCallback from '@/routes/auth/social-callback';
 import socialRedirect from '@/routes/auth/social-redirect';
+import tokenRoute from '@/routes/auth/token';
 import { AuthHeadersSchema } from '@/schemas/auth';
 import type { HonoContext } from '@/types';
 
@@ -25,5 +26,6 @@ authRouter.route('/social', socialRedirect);
 authRouter.route('/callback', socialCallback);
 authRouter.route('/billing', billingRoute);
 authRouter.route('/export', exportRouter);
+authRouter.route('/token', tokenRoute);
 
 export default authRouter;

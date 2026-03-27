@@ -17,6 +17,11 @@ export const MESSAGES = {
       message: 'Access and refresh tokens rotated successfully',
       code: 'REFRESH_SUCCESS',
     },
+    TOKEN_ISSUED: {
+      status: 200,
+      message: 'Access token issued successfully',
+      code: 'TOKEN_ISSUED',
+    },
     LOGOUT_SUCCESS: {
       status: 200,
       message: 'Logout successful',
