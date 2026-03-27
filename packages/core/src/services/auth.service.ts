@@ -1,6 +1,6 @@
 import { AxiomEvent, MfaStatus, TokenScope } from '@axiom/config';
 import { and, eq, schema, type TenantScope, type UnitOfWork } from '@axiom/database';
-import { ApiError, calculateDistance, generateFingerprint } from '@axiom/utils';
+import { ApiError, calculateDistance, generateFingerprint, isPasswordPwned } from '@axiom/utils';
 import type { RedisService } from '@/infrastructure/redis/services/redis.service';
 import { CacheKeys } from '@/infrastructure/redis/utils/keys';
 import type { TokenService } from '../crypto/token.service';
@@ -54,6 +54,9 @@ export class AuthService {
 
   async register(data: RegisterSchema): Promise<schema.User> {
     const email = data.email.toLowerCase().trim();
+
+    const isPwned = await isPasswordPwned(data.password);
+    if (isPwned) throw new ApiError('AUTH.BREACHED_PASSWORD');
 
     return await this.unitOfWork.execute(async (scope: TenantScope) => {
       const existingUser = await scope.users.findByEmail(email);
