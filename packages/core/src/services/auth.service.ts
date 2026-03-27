@@ -155,7 +155,8 @@ export class AuthService {
             },
           });
         }
-
+      }
+      if (data.lat && data.long) {
         await scope.users.updateLoginMetadata(user.id, data.lat, data.long);
       }
 

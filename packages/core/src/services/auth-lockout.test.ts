@@ -65,5 +65,5 @@ describe('AuthService Lockout Integration', () => {
     });
 
     expect(successResult.status).toBe('SUCCESS');
-  }, 30000);
+  });
 });
