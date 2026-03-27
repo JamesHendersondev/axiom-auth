@@ -20,13 +20,11 @@ describe('Token Re-minting & Claims Integrity', () => {
     let orgId: string;
 
     await ctx.uow.execute(async (scope) => {
-      await scope.db
-        .insert(schema.tenants)
-        .values({
-          id: ctx.tenantId,
-          name: 'Acme Corp',
-          slug: `acme-remint-${crypto.randomUUID()}`,
-        });
+      await scope.db.insert(schema.tenants).values({
+        id: ctx.tenantId,
+        name: 'Acme Corp',
+        slug: `acme-remint-${crypto.randomUUID()}`,
+      });
 
       const org = await scope.organizations.create('Engineering', `eng-${crypto.randomUUID()}`);
       orgId = org.id;

@@ -1,8 +1,9 @@
 import { AxiomEvent, MfaStatus, TokenScope } from '@axiom/config';
-import { CacheKeys, type RedisService } from '@axiom/core';
 import { and, eq, schema, type TenantScope, type UnitOfWork } from '@axiom/database';
 import { ApiError, calculateDistance, generateFingerprint, isPasswordPwned } from '@axiom/utils';
 import type { TokenService } from '../crypto/token.service';
+import type { RedisService } from '../infrastructure/redis/services/redis.service';
+import { CacheKeys } from '../infrastructure/redis/utils/keys';
 import type { MfaService } from '../security/mfa.service';
 import type { PasswordService } from '../security/password.service';
 import type { SessionService } from './session.service';
@@ -313,7 +314,7 @@ export class AuthService {
 
   async refreshSession(refreshToken: string, ip: string, userAgent: string) {
     const session = await this.sessionService.validateSession(refreshToken);
-    if (!session || !session.user) throw new ApiError('AUTH.INVALID_SESSION');
+    if (!session?.user) throw new ApiError('AUTH.INVALID_SESSION');
 
     const currentFingerprint = generateFingerprint(ip, userAgent);
     if (session.deviceFingerprint !== currentFingerprint) {
@@ -360,7 +361,7 @@ export class AuthService {
         },
       });
 
-      if (!membership || !membership.role) {
+      if (!membership?.role) {
         throw new ApiError('AUTH.INVALID_SESSION');
       }
 
