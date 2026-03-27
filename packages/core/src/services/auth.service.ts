@@ -94,22 +94,19 @@ export class AuthService {
         );
         const hoursSinceLastLogin =
           (Date.now() - new Date(user.lastLoginAt).getTime()) / (1000 * 60 * 60);
+        const velocity = distance / hoursSinceLastLogin;
 
-        if (hoursSinceLastLogin > 0) {
-          const velocity = distance / hoursSinceLastLogin;
-
-          if (velocity > 1000) {
-            scope.queueEvent(AxiomEvent.SECURITY_ALERT, {
-              userId: user.id,
-              tenantId: user.tenantId,
-              reason: 'IMPOSSIBLE_TRAVEL',
-              details: {
-                velocity: `${Math.round(velocity)} km/h`,
-                distance: `${Math.round(distance)} km`,
-                timeGap: `${hoursSinceLastLogin.toFixed(2)} hours`,
-              },
-            });
-          }
+        if (hoursSinceLastLogin > 0 && velocity > 1000) {
+          scope.queueEvent(AxiomEvent.SECURITY_ALERT, {
+            userId: user.id,
+            tenantId: user.tenantId,
+            reason: 'IMPOSSIBLE_TRAVEL',
+            details: {
+              velocity: `${Math.round(velocity)} km/h`,
+              distance: `${Math.round(distance)} km`,
+              timeGap: `${hoursSinceLastLogin.toFixed(2)} hours`,
+            },
+          });
         }
 
         await scope.users.updateLoginMetadata(user.id, data.lat, data.long);

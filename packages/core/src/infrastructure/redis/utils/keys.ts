@@ -21,6 +21,9 @@ export const CacheKeys = {
     session: (sessionId: string) => {
       return `auth:session:${sessionId}`;
     },
+    email: (email: string) => {
+      return `auth:attempts:${email}`;
+    },
   },
   rateLimit: {
     ip: (ip: string) => {
