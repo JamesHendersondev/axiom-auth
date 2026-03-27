@@ -10,11 +10,19 @@ import {
   getAuthHeaders,
   getTestBindings,
 } from '@axiom/utils/testing';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import app from '../index';
 import { clearServicesCache } from '../lib/services';
 
 let testEnv = getTestBindings();
+
+vi.mock('@axiom/utils', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@axiom/utils')>();
+  return {
+    ...actual,
+    isPasswordPwned: vi.fn().mockResolvedValue(false),
+  };
+});
 
 const createTestCredentials = () => ({
   email: `bob-${crypto.randomUUID()}@example.com`,
