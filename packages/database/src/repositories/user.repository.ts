@@ -40,7 +40,16 @@ export class UserRepository {
   }
 
   async create(
-    data: Omit<InsertUser, 'id' | 'tenantId' | 'createdAt' | 'updatedAt'>,
+    data: Omit<
+      InsertUser,
+      | 'id'
+      | 'tenantId'
+      | 'createdAt'
+      | 'updatedAt'
+      | 'lastLoginLat'
+      | 'lastLoginLong'
+      | 'lastLoginAt'
+    >,
   ): Promise<User> {
     return this.db
       .insert(users)

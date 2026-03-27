@@ -16,9 +16,9 @@ export const users = pg.pgTable(
     role: rolesEnum('role').notNull().default(UserRole.MEMBER),
     createdAt: pg.timestamp('created_at').defaultNow().notNull(),
     updatedAt: pg.timestamp('updated_at').defaultNow().notNull(),
-    lastLoginLat: pg.doublePrecision().notNull(),
-    lastLoginLong: pg.doublePrecision().notNull(),
-    lastLoginAt: pg.timestamp().notNull(),
+    lastLoginLat: pg.doublePrecision(),
+    lastLoginLong: pg.doublePrecision(),
+    lastLoginAt: pg.timestamp(),
   },
   (table) => [pg.uniqueIndex('users_tenant_email_idx').on(table.tenantId, table.email)],
 );
