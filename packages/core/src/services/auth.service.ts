@@ -1,6 +1,6 @@
 import { AxiomEvent, MfaStatus, TokenScope } from '@axiom/config';
 import { and, eq, schema, type TenantScope, type UnitOfWork } from '@axiom/database';
-import { ApiError, generateFingerprint } from '@axiom/utils';
+import { ApiError, calculateDistance, generateFingerprint } from '@axiom/utils';
 import type { TokenService } from '../crypto/token.service';
 import type { MfaService } from '../security/mfa.service';
 import type { PasswordService } from '../security/password.service';
@@ -19,6 +19,8 @@ interface LoginInput {
   tenantId: string;
   ip: string;
   userAgent: string;
+  lat: number | undefined;
+  long: number | undefined;
 }
 
 export type SuccessfulLoginResult = {
@@ -96,6 +98,32 @@ export class AuthService {
       }
 
       await scope.users.updateIdentitySignIn(identityRecord.id);
+
+      if (data.lat && data.long && user.lastLoginLat && user.lastLoginLong && user.lastLoginAt) {
+        const distance = calculateDistance(
+          data.lat,
+          data.long,
+          user.lastLoginLat,
+          user.lastLoginLong,
+        );
+        const timeDifference = (Date.now() - user.lastLoginAt.getTime()) / (1000 * 60 * 60);
+
+        const speed = distance / timeDifference;
+
+        if (speed > 1000) {
+          scope.queueEvent(AxiomEvent.SECURITY_ALERT, {
+            userId: user.id,
+            reason: 'Impossible Travel',
+            speed: speed,
+            currentLocation: {
+              lat: data.lat,
+              long: data.long,
+            },
+          });
+
+          await scope.users.updateLoginMetadata(user.id, data.lat, data.long);
+        }
+      }
       return this.finalizeAuthentication(user, data.ip, data.userAgent);
     });
   }
