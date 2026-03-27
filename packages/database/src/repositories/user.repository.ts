@@ -80,4 +80,17 @@ export class UserRepository {
       .set({ lastSignInAt: new Date() })
       .where(orm.eq(identities.id, identityId));
   }
+
+  async updateLoginMetadata(userId: string, lat: number, long: number): Promise<User> {
+    const [user] = await this.db
+      .update(users)
+      .set({
+        lastLoginLat: lat,
+        lastLoginLong: long,
+        lastLoginAt: new Date(),
+      })
+      .where(orm.eq(users.id, userId))
+      .returning();
+    return user;
+  }
 }
