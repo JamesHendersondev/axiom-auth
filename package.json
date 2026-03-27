@@ -12,9 +12,9 @@
     "format:check": "prettier --check \"**/*.{js,ts,md,json}\" --ignore-unknown",
     "dep:check": "depcruise --config .dependency-cruiser.js apps packages",
     "knip": "knip",
-    "test": "vitest run",
+    "test": "vitest run --ui",
     "typecheck": "turbo typecheck --continue",
-    "test:watch": "vitest"
+    "test:watch": "vitest --ui"
   },
   "keywords": [],
   "author": "",
@@ -32,6 +32,7 @@
     "@faker-js/faker": "^10.3.0",
     "@types/node": "^25.5.0",
     "@types/pg": "^8.18.0",
+    "@vitest/ui": "^4.1.2",
     "dependency-cruiser": "^17.3.9",
     "dotenv": "^17.3.1",
     "ioredis": "^5.10.0",
