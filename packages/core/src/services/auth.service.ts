@@ -1,6 +1,8 @@
 import { AxiomEvent, MfaStatus, TokenScope } from '@axiom/config';
 import { and, eq, schema, type TenantScope, type UnitOfWork } from '@axiom/database';
 import { ApiError, calculateDistance, generateFingerprint } from '@axiom/utils';
+import type { RedisService } from '@/infrastructure/redis/services/redis.service';
+import { CacheKeys } from '@/infrastructure/redis/utils/keys';
 import type { TokenService } from '../crypto/token.service';
 import type { MfaService } from '../security/mfa.service';
 import type { PasswordService } from '../security/password.service';
@@ -47,6 +49,7 @@ export class AuthService {
     private readonly tokenService: TokenService,
     private readonly sessionService: SessionService,
     private readonly mfaService: MfaService,
+    private readonly redis: RedisService,
   ) {}
 
   async register(data: RegisterSchema): Promise<schema.User> {
@@ -74,7 +77,28 @@ export class AuthService {
   }
 
   async login(data: LoginInput): Promise<LoginResult> {
+    const authLimits = {
+      maxAttempts: 5,
+      attemptsWindow: 600,
+      lockoutDuration: 1800,
+      lockoutKey: CacheKeys.auth.emailLockout(data.email),
+      attemptsKey: CacheKeys.auth.emailAttempts(data.email),
+    };
+
+    const cache = await this.redis.get(authLimits.lockoutKey);
+    if (cache) throw new ApiError('AUTH.INVALID_CREDENTIALS');
+
+    const IncrAttemptsLua = `
+  local current = redis.call('INCR', KEYS[1])
+  if current == 1 then
+    redis.call('EXPIRE', KEYS[1], ARGV[1])
+  end
+  return current
+`;
+
     const email = data.email.toLowerCase().trim();
+
+    // biome-ignore lint/complexity/noExcessiveCognitiveComplexity: we can't change this. it's required to use these following if blocks.
     return this.unitOfWork.execute(async (scope: TenantScope) => {
       const user = await scope.users.findByEmail(email);
       const identityRecord = user?.identities.find(
@@ -83,7 +107,27 @@ export class AuthService {
       const hashToVerify = identityRecord?.passwordHash || this.passwordService.dummyHash;
       const isValid = await this.passwordService.verify(hashToVerify, data.password);
 
+      if (!isValid) {
+        const currentAttempts = await this.redis.client.eval(
+          IncrAttemptsLua,
+          [authLimits.attemptsKey],
+          [authLimits.attemptsWindow.toString()],
+        );
+
+        if (currentAttempts >= authLimits.maxAttempts) {
+          await this.redis.set(authLimits.lockoutKey, 'locked', authLimits.lockoutDuration);
+
+          scope.queueEvent(AxiomEvent.SECURITY_ALERT, {
+            userId: user ? user.id : null,
+            reason: 'ACCOUNT_LOCKOUT',
+            details: { email: data.email, attempts: currentAttempts },
+          });
+        }
+      }
+
       if (!user || !identityRecord || !isValid) throw new ApiError('AUTH.INVALID_CREDENTIALS');
+
+      await this.redis.del(authLimits.attemptsKey);
 
       if (data.lat && data.long && user.lastLoginLat && user.lastLoginLong && user.lastLoginAt) {
         const distance = calculateDistance(
