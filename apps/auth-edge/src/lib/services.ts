@@ -2,6 +2,7 @@ import {
   AuthService,
   EntitlementService,
   KeyService,
+  MagicLinkService,
   MfaService,
   OauthStateService,
   PasswordService,
@@ -81,6 +82,7 @@ export const createServices = (
   const oauthStateService = new OauthStateService(config.authPepper);
   const stripeService = new StripeService();
   const entitlementService = new EntitlementService(uof);
+  const magicLinkService = new MagicLinkService(uof, redisService);
 
   return {
     authService: new AuthService(
@@ -101,5 +103,6 @@ export const createServices = (
     oauthStateService,
     stripeService,
     entitlementService,
+    magicLinkService,
   };
 };
