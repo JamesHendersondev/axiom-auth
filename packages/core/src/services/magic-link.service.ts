@@ -28,12 +28,15 @@ export class MagicLinkService {
         tenantId,
         token,
       };
+
       await this.redis.set(
         CacheKeys.auth.magicLink(token),
         JSON.stringify(payload),
         this.tokenExpirySeconds,
       );
+
       scope.queueEvent(AxiomEvent.MAGIC_LINK_REQUESTED, payload);
+
       return token;
     });
   }

@@ -15,6 +15,7 @@ import { RedisService } from '../infrastructure/redis/services/redis.service';
 import { MfaService } from '../security/mfa.service';
 import { PasswordService } from '../security/password.service';
 import { AuthService } from '../services/auth.service';
+import { MagicLinkService } from '../services/magic-link.service';
 import { SessionService } from '../services/session.service';
 
 export class TestContext {
@@ -30,6 +31,7 @@ export class TestContext {
   public readonly redisPrefix: string;
   private redisClient: Redis;
   public mfaService: MfaService;
+  public magicLinkService: MagicLinkService;
 
   private constructor(tenantId: string, pepper: string) {
     this.tenantId = tenantId;
@@ -57,6 +59,7 @@ export class TestContext {
       this.mfaService,
       this.redis,
     );
+    this.magicLinkService = new MagicLinkService(this.uow, this.redis);
   }
 
   static async create(tenantId = crypto.randomUUID(), pepper = 'test-pepper-secret-value-123456') {
