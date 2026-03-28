@@ -72,6 +72,9 @@ export enum AxiomEvent {
 
   // Data Export
   DATA_EXPORT_REQUESTED = 'DATA.EXPORT_REQUESTED',
+
+  // Magic Links
+  MAGIC_LINK_REQUESTED = 'AUTH.MAGIC_LINK_REQUESTED',
 }
 
 export const KMS_CONFIG = {
