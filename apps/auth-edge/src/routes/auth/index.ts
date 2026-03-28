@@ -5,6 +5,7 @@ import billingRoute from '@/routes/auth/billing';
 import exportRouter from '@/routes/auth/export';
 import loginRoute from '@/routes/auth/login';
 import logOut from '@/routes/auth/logout';
+import magicRouter from '@/routes/auth/magic';
 import mfaVerifyRoute from '@/routes/auth/mfa-verify';
 import refreshRoute from '@/routes/auth/refresh';
 import registerRoute from '@/routes/auth/register';
@@ -27,5 +28,6 @@ authRouter.route('/callback', socialCallback);
 authRouter.route('/billing', billingRoute);
 authRouter.route('/export', exportRouter);
 authRouter.route('/token', tokenRoute);
+authRouter.route('/magic', magicRouter);
 
 export default authRouter;

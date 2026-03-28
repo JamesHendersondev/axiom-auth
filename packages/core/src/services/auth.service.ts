@@ -93,7 +93,6 @@ export class AuthService {
     if (cache) throw new ApiError('AUTH.INVALID_CREDENTIALS');
 
     const email = data.email.toLowerCase().trim();
-
     // biome-ignore lint/complexity/noExcessiveCognitiveComplexity: we can't change this. it's required to use these following if blocks.
     return this.unitOfWork.execute(async (scope: TenantScope) => {
       const user = await scope.users.findByEmail(email);
@@ -246,7 +245,7 @@ export class AuthService {
         throw new ApiError('MFA.VERIFICATION_FAILED');
       }
 
-      return this.finalizeAuthentication(user, ip, userAgent) as Promise<SuccessfulLoginResult>;
+      return (await this.finalizeAuthentication(user, ip, userAgent)) as SuccessfulLoginResult;
     });
   }
 
@@ -279,11 +278,11 @@ export class AuthService {
     return false;
   }
 
-  private async finalizeAuthentication(
+  async finalizeAuthentication(
     user: schema.User,
     ip: string,
     userAgent: string,
-  ): Promise<LoginResult> {
+  ): Promise<SuccessfulLoginResult> {
     const session = await this.sessionService.createSession(
       user.id,
       userAgent,
