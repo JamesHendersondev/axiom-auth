@@ -1,7 +1,9 @@
 import { AxiomEvent, MfaStatus, TokenScope } from '@axiom/config';
 import { and, eq, schema, type TenantScope, type UnitOfWork } from '@axiom/database';
-import { ApiError, generateFingerprint } from '@axiom/utils';
+import { ApiError, calculateDistance, generateFingerprint, isPasswordPwned } from '@axiom/utils';
 import type { TokenService } from '../crypto/token.service';
+import type { RedisService } from '../infrastructure/redis/services/redis.service';
+import { CacheKeys } from '../infrastructure/redis/utils/keys';
 import type { MfaService } from '../security/mfa.service';
 import type { PasswordService } from '../security/password.service';
 import type { SessionService } from './session.service';
@@ -19,6 +21,8 @@ interface LoginInput {
   tenantId: string;
   ip: string;
   userAgent: string;
+  lat: number | undefined;
+  long: number | undefined;
 }
 
 export type SuccessfulLoginResult = {
@@ -45,10 +49,14 @@ export class AuthService {
     private readonly tokenService: TokenService,
     private readonly sessionService: SessionService,
     private readonly mfaService: MfaService,
+    private readonly redis: RedisService,
   ) {}
 
   async register(data: RegisterSchema): Promise<schema.User> {
     const email = data.email.toLowerCase().trim();
+
+    const isPwned = await isPasswordPwned(data.password);
+    if (isPwned) throw new ApiError('AUTH.BREACHED_PASSWORD');
 
     return await this.unitOfWork.execute(async (scope: TenantScope) => {
       const existingUser = await scope.users.findByEmail(email);
@@ -72,7 +80,28 @@ export class AuthService {
   }
 
   async login(data: LoginInput): Promise<LoginResult> {
+    const authLimits = {
+      maxAttempts: 5,
+      attemptsWindow: 600,
+      lockoutDuration: 1800,
+      lockoutKey: CacheKeys.auth.emailLockout(data.email),
+      attemptsKey: CacheKeys.auth.emailAttempts(data.email),
+    };
+
+    const cache = await this.redis.get(authLimits.lockoutKey);
+    if (cache) throw new ApiError('AUTH.INVALID_CREDENTIALS');
+
+    const IncrAttemptsLua = `
+  local current = redis.call('INCR', KEYS[1])
+  if current == 1 then
+    redis.call('EXPIRE', KEYS[1], ARGV[1])
+  end
+  return current
+`;
+
     const email = data.email.toLowerCase().trim();
+
+    // biome-ignore lint/complexity/noExcessiveCognitiveComplexity: we can't change this. it's required to use these following if blocks.
     return this.unitOfWork.execute(async (scope: TenantScope) => {
       const user = await scope.users.findByEmail(email);
       const identityRecord = user?.identities.find(
@@ -81,7 +110,55 @@ export class AuthService {
       const hashToVerify = identityRecord?.passwordHash || this.passwordService.dummyHash;
       const isValid = await this.passwordService.verify(hashToVerify, data.password);
 
+      if (!isValid) {
+        const currentAttempts = await this.redis.client.eval(
+          IncrAttemptsLua,
+          [authLimits.attemptsKey],
+          [authLimits.attemptsWindow.toString()],
+        );
+
+        if (currentAttempts >= authLimits.maxAttempts) {
+          await this.redis.set(authLimits.lockoutKey, 'locked', authLimits.lockoutDuration);
+
+          scope.queueEvent(AxiomEvent.SECURITY_ALERT, {
+            userId: user ? user.id : null,
+            reason: 'ACCOUNT_LOCKOUT',
+            details: { email: data.email, attempts: currentAttempts },
+          });
+        }
+      }
+
       if (!user || !identityRecord || !isValid) throw new ApiError('AUTH.INVALID_CREDENTIALS');
+
+      await this.redis.del(authLimits.attemptsKey);
+
+      if (data.lat && data.long && user.lastLoginLat && user.lastLoginLong && user.lastLoginAt) {
+        const distance = calculateDistance(
+          data.lat,
+          data.long,
+          user.lastLoginLat,
+          user.lastLoginLong,
+        );
+        const hoursSinceLastLogin =
+          (Date.now() - new Date(user.lastLoginAt).getTime()) / (1000 * 60 * 60);
+        const velocity = distance / hoursSinceLastLogin;
+
+        if (hoursSinceLastLogin > 0 && velocity > 1000) {
+          scope.queueEvent(AxiomEvent.SECURITY_ALERT, {
+            userId: user.id,
+            tenantId: user.tenantId,
+            reason: 'IMPOSSIBLE_TRAVEL',
+            details: {
+              velocity: `${Math.round(velocity)} km/h`,
+              distance: `${Math.round(distance)} km`,
+              timeGap: `${hoursSinceLastLogin.toFixed(2)} hours`,
+            },
+          });
+        }
+      }
+      if (data.lat && data.long) {
+        await scope.users.updateLoginMetadata(user.id, data.lat, data.long);
+      }
 
       const activeFactor = await scope.db.query.mfaFactors.findFirst({
         where: and(
@@ -96,6 +173,7 @@ export class AuthService {
       }
 
       await scope.users.updateIdentitySignIn(identityRecord.id);
+
       return this.finalizeAuthentication(user, data.ip, data.userAgent);
     });
   }
@@ -236,7 +314,7 @@ export class AuthService {
 
   async refreshSession(refreshToken: string, ip: string, userAgent: string) {
     const session = await this.sessionService.validateSession(refreshToken);
-    if (!session || !session.user) throw new ApiError('AUTH.INVALID_SESSION');
+    if (!session?.user) throw new ApiError('AUTH.INVALID_SESSION');
 
     const currentFingerprint = generateFingerprint(ip, userAgent);
     if (session.deviceFingerprint !== currentFingerprint) {
@@ -283,7 +361,7 @@ export class AuthService {
         },
       });
 
-      if (!membership || !membership.role) {
+      if (!membership?.role) {
         throw new ApiError('AUTH.INVALID_SESSION');
       }
 

@@ -18,12 +18,16 @@ loginRoute.post(
     const headers = getValidHeaders<AuthHeadersType>(c);
 
     const { ip, userAgent } = c.get('services').clientService.getClientInfo(c);
+    const lat = c.req.header('cf-iplatitude');
+    const long = c.req.header('cf-iplongitude');
 
     const result = await c.get('services').authService.login({
       ...body,
       tenantId: headers['x-tenant-id'],
       ip,
       userAgent,
+      lat: lat ? parseFloat(lat) : undefined,
+      long: long ? parseFloat(long) : undefined,
     });
 
     if (result.status === 'MFA_REQUIRED') {

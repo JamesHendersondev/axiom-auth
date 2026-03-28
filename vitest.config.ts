@@ -1,9 +1,7 @@
 import { resolve } from 'node:path';
-import tsconfigPaths from 'vite-tsconfig-paths';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
-  plugins: [tsconfigPaths()],
   test: {
     pool: 'threads',
     fileParallelism: true,
@@ -23,6 +21,7 @@ export default defineConfig({
     testTimeout: 10000,
   },
   resolve: {
+    tsconfigPaths: true,
     alias: {
       '@axiom/core': resolve(__dirname, './packages/core/src/index.ts'),
       '@axiom/utils/testing': resolve(__dirname, './packages/utils/src/testing.ts'),

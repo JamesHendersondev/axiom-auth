@@ -202,7 +202,10 @@ CREATE TABLE "users" (
 	"name" text,
 	"role" "user_roles" DEFAULT 'member' NOT NULL,
 	"created_at" timestamp DEFAULT now() NOT NULL,
-	"updated_at" timestamp DEFAULT now() NOT NULL
+	"updated_at" timestamp DEFAULT now() NOT NULL,
+	"lastLoginLat" double precision,
+	"lastLoginLong" double precision,
+	"lastLoginAt" timestamp
 );
 --> statement-breakpoint
 CREATE TABLE "tenant_webhooks" (

@@ -83,7 +83,14 @@ export const createServices = (
   const entitlementService = new EntitlementService(uof);
 
   return {
-    authService: new AuthService(uof, passwordService, tokenService, sessionService, mfaService),
+    authService: new AuthService(
+      uof,
+      passwordService,
+      tokenService,
+      sessionService,
+      mfaService,
+      redisService,
+    ),
     redisService,
     tokenService,
     passwordService,

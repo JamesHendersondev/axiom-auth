@@ -27,6 +27,12 @@ export const MESSAGES = {
       message: 'Logout successful',
       code: 'LOGOUT_SUCCESS',
     },
+    BREACHED_PASSWORD: {
+      status: 400,
+      message:
+        'This password has been found in a public data breach. Please choose a different, more secure password',
+      code: 'BREACHED_PASSWORD',
+    },
     AUTH_HEADER_MISSING: {
       status: 401,
       message: 'Authorization header is missing',

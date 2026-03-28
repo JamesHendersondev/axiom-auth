@@ -24,7 +24,7 @@ socialRedirect.get('/:provider', async (c: Context<HonoContext>) => {
     return scope.tenants.getOauthConfig(tenantId, provider);
   });
 
-  if (!config || !config.isEnabled) {
+  if (!config?.isEnabled) {
     throw new ApiError('AUTH.INVALID_CREDENTIALS');
   }
 

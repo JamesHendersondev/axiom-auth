@@ -40,7 +40,16 @@ export class UserRepository {
   }
 
   async create(
-    data: Omit<InsertUser, 'id' | 'tenantId' | 'createdAt' | 'updatedAt'>,
+    data: Omit<
+      InsertUser,
+      | 'id'
+      | 'tenantId'
+      | 'createdAt'
+      | 'updatedAt'
+      | 'lastLoginLat'
+      | 'lastLoginLong'
+      | 'lastLoginAt'
+    >,
   ): Promise<User> {
     return this.db
       .insert(users)
@@ -79,5 +88,18 @@ export class UserRepository {
       .update(identities)
       .set({ lastSignInAt: new Date() })
       .where(orm.eq(identities.id, identityId));
+  }
+
+  async updateLoginMetadata(userId: string, lat: number, long: number): Promise<User> {
+    const [user] = await this.db
+      .update(users)
+      .set({
+        lastLoginLat: lat,
+        lastLoginLong: long,
+        lastLoginAt: new Date(),
+      })
+      .where(orm.eq(users.id, userId))
+      .returning();
+    return user;
   }
 }

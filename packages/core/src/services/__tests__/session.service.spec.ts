@@ -1,6 +1,6 @@
 import { eq, getFakeIp, getFakeUserAgent, insertTenant, insertUser, schema } from '@axiom/database';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { TestContext } from '@/testing/test-context';
+import { TestContext } from '../../testing/test-context';
 
 describe('Session Service Unit Testing', async () => {
   let ctx: TestContext;
