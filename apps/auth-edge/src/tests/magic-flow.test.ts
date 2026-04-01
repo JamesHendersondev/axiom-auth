@@ -90,4 +90,45 @@ describe('Magic Link Edge Flow', () => {
 
     await assertApiResponse(res, 'AUTH.MAGIC_LINK_SENT');
   });
+
+  it('should set secure session cookies and return access token upon valid verification', async () => {
+    if (!activeCtx) throw new Error('Context not initialized');
+
+    const token = await activeCtx.magicLinkService.createToken(user.email, tenant.id);
+
+    const res = await testApp.request(
+      `/v1/auth/magic/verify?t=${token}`,
+      {
+        method: 'GET',
+        headers: getAuthHeaders(tenant.id),
+      },
+      testEnv,
+    );
+
+    expect(res.status).toBe(200);
+
+    const setCookie = res.headers.get('set-cookie');
+    expect(setCookie).toBeDefined();
+    expect(setCookie).toContain(AUTH_CONFIG.COOKIE_NAME);
+    expect(setCookie).toContain('HttpOnly');
+
+    const body: any = await res.json();
+    expect(body.success).toBe(true);
+    expect(body.code).toBe('LOGIN_SUCCESS');
+    expect(body.data.accessToken).toBeDefined();
+    expect(body.data.user.email).toBe(user.email);
+  });
+
+  it('should reject verification attempts with an invalid token', async () => {
+    const res = await testApp.request(
+      '/v1/auth/magic/verify?t=invalid-hex-token-sequence',
+      {
+        method: 'GET',
+        headers: getAuthHeaders(tenant.id),
+      },
+      testEnv,
+    );
+
+    await assertApiResponse(res, 'AUTH.INVALID_SESSION');
+  });
 });
