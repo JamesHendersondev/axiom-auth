@@ -131,4 +131,17 @@ describe('Magic Link Edge Flow', () => {
 
     await assertApiResponse(res, 'AUTH.INVALID_SESSION');
   });
+
+  it('should reject verification if the token is missing from the query string', async () => {
+    const res = await testApp.request(
+      '/v1/auth/magic/verify',
+      {
+        method: 'GET',
+        headers: getAuthHeaders(tenant.id),
+      },
+      testEnv,
+    );
+
+    await assertApiResponse(res, 'AUTH.INVALID_SESSION');
+  });
 });
