@@ -66,6 +66,7 @@ _Practical details for backend developers building features._
 - **[Communication Service](./guides/10-communication-service.md)**: Event-driven email delivery, React templates, and provider adapters.
 - **[Node.js SDK](./packages/axiom-node/README.md)**: Official library for integrating Axiom into Node.js backends (Express, Fastify, NestJS).
 - **[Data Portability & Exports](./guides/12-DATA_PORTABILITY.md)**: Technical spec for the JSONL export format and password migration.
+- **[Passwordless Auth (Magic Links)](./guides/13-PASSWORDLESS_FLOW.md)**: Stateful nonce architecture and replay protection.
 
 ### 📚 Reference
 
