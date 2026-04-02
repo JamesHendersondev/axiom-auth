@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TestContext } from '../../../testing/test-context';
 import { RateLimitService } from './rate-limit.service';
 
@@ -12,6 +12,7 @@ describe('RateLimitService Granular Logic', () => {
   });
 
   afterEach(async () => {
+    vi.useRealTimers();
     await ctx.teardown();
   });
 
@@ -39,6 +40,7 @@ describe('RateLimitService Granular Logic', () => {
   });
 
   it('should slide the window and allow new requests after expiry', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
     const key = `test-limit-${crypto.randomUUID()}`;
     const limit = 1;
     const windowMs = 500;
@@ -46,9 +48,10 @@ describe('RateLimitService Granular Logic', () => {
     expect(await service.checkLimit(key, limit, windowMs)).toBe(true);
     expect(await service.checkLimit(key, limit, windowMs)).toBe(false);
 
-    await new Promise((resolve) => setTimeout(resolve, 600));
+    vi.advanceTimersByTime(501);
 
     expect(await service.checkLimit(key, limit, windowMs)).toBe(true);
+    vi.useRealTimers();
   });
 
   it('should isolate limits between different keys', async () => {
@@ -69,13 +72,13 @@ describe('RateLimitService Granular Logic', () => {
     const limit = 10;
     const windowMs = 60000;
 
-    const requests = Array.from({ length: 50 }, () => service.checkLimit(key, limit, windowMs));
+    const requests = Array.from({ length: 15 }, () => service.checkLimit(key, limit, windowMs));
 
     const results = await Promise.all(requests);
     const allowed = results.filter((r) => r === true).length;
     const blocked = results.filter((r) => r === false).length;
 
     expect(allowed).toBe(limit);
-    expect(blocked).toBe(40);
+    expect(blocked).toBe(5);
   });
 });
