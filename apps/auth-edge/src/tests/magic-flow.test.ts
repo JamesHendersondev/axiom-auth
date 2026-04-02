@@ -4,7 +4,7 @@ import { TestContext } from '@axiom/core';
 import { insertIdentity, insertTenant, insertUser, type schema } from '@axiom/database';
 import { assertApiResponse, getAuthHeaders, getTestBindings } from '@axiom/utils/testing';
 import { Hono } from 'hono';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import app from '../index';
 import { ClientService } from '../lib/client.service';
 import { CookieService } from '../lib/cookie.service';
@@ -12,7 +12,7 @@ import { clearServicesCache } from '../lib/services';
 import type { HonoContext } from '../types';
 
 describe('Magic Link Edge Flow', () => {
-  let activeCtx: TestContext | null = null;
+  let activeCtx: TestContext;
   let testEnv: any;
   let tenant: schema.Tenant;
   let user: schema.User;
@@ -42,7 +42,7 @@ describe('Magic Link Edge Flow', () => {
 
   testApp.route('/', app);
 
-  beforeEach(async () => {
+  beforeAll(async () => {
     activeCtx = await TestContext.create();
     testEnv = getTestBindings(activeCtx.redisPrefix);
     clearServicesCache();
@@ -56,10 +56,9 @@ describe('Magic Link Edge Flow', () => {
     });
   });
 
-  afterEach(async () => {
+  afterAll(async () => {
     if (activeCtx) {
       await activeCtx.teardown();
-      activeCtx = null;
     }
   });
 
@@ -92,8 +91,6 @@ describe('Magic Link Edge Flow', () => {
   });
 
   it('should set secure session cookies and return access token upon valid verification', async () => {
-    if (!activeCtx) throw new Error('Context not initialized');
-
     const token = await activeCtx.magicLinkService.createToken(user.email, tenant.id);
 
     const res = await testApp.request(
