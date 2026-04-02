@@ -7,7 +7,6 @@ import {
   UnitOfWork,
 } from '@axiom/database';
 import { env } from '@axiom/utils/env';
-import Redis from 'ioredis';
 import { KeyService } from '../crypto/key.service';
 import { TokenService } from '../crypto/token.service';
 import { IoRedisAdapter } from '../infrastructure/redis/adapters/ioredis.adapter';
@@ -17,6 +16,7 @@ import { PasswordService } from '../security/password.service';
 import { AuthService } from '../services/auth.service';
 import { MagicLinkService } from '../services/magic-link.service';
 import { SessionService } from '../services/session.service';
+import { getSharedRedis } from '../testing';
 
 export class TestContext {
   public db: DatabaseInstance;
@@ -29,7 +29,6 @@ export class TestContext {
   public sessionService: SessionService;
   public readonly tenantId: string;
   public readonly redisPrefix: string;
-  private redisClient: Redis;
   public mfaService: MfaService;
   public magicLinkService: MagicLinkService;
 
@@ -37,8 +36,8 @@ export class TestContext {
     this.tenantId = tenantId;
     this.redisPrefix = `test-${crypto.randomUUID()}`;
     this.db = connect(env.DATABASE_URL);
-    this.redisClient = new Redis(env.REDIS_URL);
-    this.redis = new RedisService(new IoRedisAdapter(this.redisClient), this.redisPrefix);
+
+    this.redis = new RedisService(new IoRedisAdapter(getSharedRedis()), this.redisPrefix);
 
     this.uow = new UnitOfWork(this.tenantId, this.db);
     this.sessionService = new SessionService(this.uow);
@@ -67,6 +66,7 @@ export class TestContext {
   }
 
   async teardown() {
-    await Promise.allSettled([this.redisClient.quit()]);
+    // Shared Redis is used, no need to quit here.
+    // The global setup/teardown will handle the final disconnect.
   }
 }
