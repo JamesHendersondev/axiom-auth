@@ -51,7 +51,9 @@ export const outboxProcessor = async (c: Context<HonoContext>, next: Next) => {
     /* Context missing in test environment */
   }
 
-  if (hasContext) {
+  if (c.env.APP_ENV === 'test') {
+    await task();
+  } else if (hasContext) {
     c.executionCtx.waitUntil(task());
   } else {
     task();

@@ -2,6 +2,7 @@ import {
   AuthService,
   EntitlementService,
   KeyService,
+  MagicLinkService,
   MfaService,
   OauthStateService,
   PasswordService,
@@ -18,7 +19,6 @@ import {
   MfaRepository,
   UnitOfWork,
 } from '@axiom/database';
-import type { Redis } from '@upstash/redis';
 import { ClientService } from '@/lib/client.service';
 import { CookieService } from '@/lib/cookie.service';
 import type { Connections } from './infra';
@@ -35,9 +35,9 @@ export const clearServicesCache = () => {
   passwordServiceInstance = null;
 };
 
-const getRedisService = (redis: Redis, prefix?: string): RedisService => {
+const getRedisService = (connections: Connections, prefix?: string): RedisService => {
   if (!redisServiceInstance) {
-    redisServiceInstance = new RedisService(new UpstashAdapter(redis), prefix);
+    redisServiceInstance = new RedisService(new UpstashAdapter(connections.redis), prefix);
   }
   return redisServiceInstance;
 };
@@ -70,7 +70,7 @@ export const createServices = (
   connections: Connections,
   config: { tenantId: string; authPepper: string; redisPrefix?: string },
 ) => {
-  const redisService = getRedisService(connections.redis, config.redisPrefix);
+  const redisService = getRedisService(connections, config.redisPrefix);
   const tokenService = getTokenService(redisService);
   const passwordService = getPasswordService(config.authPepper);
   const uof = new UnitOfWork(config.tenantId, getDb());
@@ -81,6 +81,7 @@ export const createServices = (
   const oauthStateService = new OauthStateService(config.authPepper);
   const stripeService = new StripeService();
   const entitlementService = new EntitlementService(uof);
+  const magicLinkService = new MagicLinkService(uof, redisService);
 
   return {
     authService: new AuthService(
@@ -101,5 +102,6 @@ export const createServices = (
     oauthStateService,
     stripeService,
     entitlementService,
+    magicLinkService,
   };
 };

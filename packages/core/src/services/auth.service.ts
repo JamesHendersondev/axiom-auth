@@ -4,6 +4,7 @@ import { ApiError, calculateDistance, generateFingerprint, isPasswordPwned } fro
 import type { TokenService } from '../crypto/token.service';
 import type { RedisService } from '../infrastructure/redis/services/redis.service';
 import { CacheKeys } from '../infrastructure/redis/utils/keys';
+import { INCR_ATTEMPTS_LUA } from '../infrastructure/redis/utils/scripts';
 import type { MfaService } from '../security/mfa.service';
 import type { PasswordService } from '../security/password.service';
 import type { SessionService } from './session.service';
@@ -91,16 +92,7 @@ export class AuthService {
     const cache = await this.redis.get(authLimits.lockoutKey);
     if (cache) throw new ApiError('AUTH.INVALID_CREDENTIALS');
 
-    const IncrAttemptsLua = `
-  local current = redis.call('INCR', KEYS[1])
-  if current == 1 then
-    redis.call('EXPIRE', KEYS[1], ARGV[1])
-  end
-  return current
-`;
-
     const email = data.email.toLowerCase().trim();
-
     // biome-ignore lint/complexity/noExcessiveCognitiveComplexity: we can't change this. it's required to use these following if blocks.
     return this.unitOfWork.execute(async (scope: TenantScope) => {
       const user = await scope.users.findByEmail(email);
@@ -112,7 +104,7 @@ export class AuthService {
 
       if (!isValid) {
         const currentAttempts = await this.redis.client.eval(
-          IncrAttemptsLua,
+          INCR_ATTEMPTS_LUA,
           [authLimits.attemptsKey],
           [authLimits.attemptsWindow.toString()],
         );
@@ -253,7 +245,7 @@ export class AuthService {
         throw new ApiError('MFA.VERIFICATION_FAILED');
       }
 
-      return this.finalizeAuthentication(user, ip, userAgent) as Promise<SuccessfulLoginResult>;
+      return (await this.finalizeAuthentication(user, ip, userAgent)) as SuccessfulLoginResult;
     });
   }
 
@@ -286,11 +278,11 @@ export class AuthService {
     return false;
   }
 
-  private async finalizeAuthentication(
+  async finalizeAuthentication(
     user: schema.User,
     ip: string,
     userAgent: string,
-  ): Promise<LoginResult> {
+  ): Promise<SuccessfulLoginResult> {
     const session = await this.sessionService.createSession(
       user.id,
       userAgent,

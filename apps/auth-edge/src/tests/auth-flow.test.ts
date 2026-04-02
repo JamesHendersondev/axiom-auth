@@ -10,7 +10,7 @@ import {
   getAuthHeaders,
   getTestBindings,
 } from '@axiom/utils/testing';
-import { describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import app from '../index';
 import { clearServicesCache } from '../lib/services';
 
@@ -71,25 +71,6 @@ const validateUserData = (loginRes: any, email: string, tenantId: string) => {
   expect(loginRes.data.user.email).toBe(email);
 };
 
-const registerAndLogin = async (tenantId: string, name = 'Bob B') => {
-  const { email, password } = createTestCredentials();
-
-  await registerUser(email, password, name, tenantId);
-
-  const loginRes = await loginUser(email, password, tenantId);
-  const cookiePair = extractRefreshCookie(loginRes.headers);
-
-  validateCookieHeaders(loginRes.headers['set-cookie']);
-  validateUserData(loginRes, email, tenantId);
-
-  return {
-    email,
-    password,
-    loginRes,
-    cookiePair,
-  };
-};
-
 const refreshToken = async (cookiePair: string, tenantId: string) => {
   const res = await app.request(
     '/v1/auth/refresh',
@@ -107,11 +88,20 @@ const refreshToken = async (cookiePair: string, tenantId: string) => {
 };
 
 describe('Authentication Flow Integration', () => {
-  it('should enforce tenant isolation for same email', async () => {
-    const ctx = await TestContext.create(undefined, testEnv.AUTH_PEPPER);
+  let ctx: TestContext;
+
+  beforeAll(async () => {
+    ctx = await TestContext.create(undefined, testEnv.AUTH_PEPPER);
     testEnv = getTestBindings(ctx.redisPrefix);
     clearServicesCache();
+    await ctx.keyService.generateKey('active');
+  });
 
+  afterAll(async () => {
+    await ctx.teardown();
+  });
+
+  it('should enforce tenant isolation for same email', async () => {
     const tenantA = await insertTenant(ctx.db);
     const tenantB = await insertTenant(ctx.db);
 
@@ -121,40 +111,53 @@ describe('Authentication Flow Integration', () => {
     await registerUser(email, password, 'Bob A', tenantA.id);
     await registerUser(email, password, 'Bob B', tenantB.id);
 
-    await ctx.keyService.generateKey('active');
-
     const loginRes = await loginUser(email, password, tenantA.id);
 
     validateUserData(loginRes, email, tenantA.id);
-
-    await ctx.teardown();
-  });
+  }, 30000);
 });
 
-describe('Session Management & Token Rotation', async () => {
-  const ctx = await TestContext.create(undefined, testEnv.AUTH_PEPPER);
-  testEnv = getTestBindings(ctx.redisPrefix);
-  clearServicesCache();
+describe('Session Management & Token Rotation', () => {
+  let ctx: TestContext;
+  let tenantA: any;
+  let sharedUser: { email: string; password: string };
 
-  const tenantA = await insertTenant(ctx.db);
+  beforeAll(async () => {
+    ctx = await TestContext.create(undefined, testEnv.AUTH_PEPPER);
+    testEnv = getTestBindings(ctx.redisPrefix);
+    clearServicesCache();
+    await ctx.keyService.generateKey('active');
+    tenantA = await insertTenant(ctx.db);
+
+    sharedUser = createTestCredentials();
+    await registerUser(sharedUser.email, sharedUser.password, 'Test User', tenantA.id);
+  });
+
+  afterAll(async () => {
+    await ctx.teardown();
+  });
 
   it('should issue a refresh cookie on successful login', async () => {
-    await registerAndLogin(tenantA.id);
+    const loginRes = await loginUser(sharedUser.email, sharedUser.password, tenantA.id);
+    validateCookieHeaders(loginRes.headers['set-cookie']);
+    validateUserData(loginRes, sharedUser.email, tenantA.id);
   });
 
   it('should rotate tokens on refresh', async () => {
-    const { cookiePair } = await registerAndLogin(tenantA.id);
+    const loginRes = await loginUser(sharedUser.email, sharedUser.password, tenantA.id);
+    const cookiePair = extractRefreshCookie(loginRes.headers);
     const res = await refreshToken(cookiePair!, tenantA.id);
 
+    expect(res.success).toBe(true);
     if (res.success) {
       expect(res.data.accessToken).toBeDefined();
-    } else {
-      throw new Error('Refresh failed');
     }
   });
 
   it('should prevent replay attacks (Token Rotation check)', async () => {
-    const { cookiePair } = await registerAndLogin(tenantA.id);
+    const loginRes = await loginUser(sharedUser.email, sharedUser.password, tenantA.id);
+    const cookiePair = extractRefreshCookie(loginRes.headers);
+
     await refreshToken(cookiePair!, tenantA.id);
 
     const resAgain = await app.request(
@@ -173,8 +176,8 @@ describe('Session Management & Token Rotation', async () => {
   });
 
   it('should clear cookie and revoke session on logout', async () => {
-    await ctx.keyService.generateKey('active');
-    const { cookiePair } = await registerAndLogin(tenantA.id);
+    const loginRes = await loginUser(sharedUser.email, sharedUser.password, tenantA.id);
+    const cookiePair = extractRefreshCookie(loginRes.headers);
 
     const logOutRes = await app.request(
       '/v1/auth/logout',

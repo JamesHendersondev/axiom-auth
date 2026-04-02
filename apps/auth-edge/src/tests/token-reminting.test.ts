@@ -1,17 +1,17 @@
 import { Permission } from '@axiom/config';
 import { TestContext } from '@axiom/core';
 import { schema } from '@axiom/database';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 describe('Token Re-minting & Claims Integrity', () => {
   let ctx: TestContext;
 
-  beforeEach(async () => {
+  beforeAll(async () => {
     ctx = await TestContext.create();
     await ctx.keyService.generateKey('active');
   });
 
-  afterEach(async () => {
+  afterAll(async () => {
     await ctx.teardown();
   });
 
@@ -35,7 +35,6 @@ describe('Token Re-minting & Claims Integrity', () => {
       });
       userId = user.id;
 
-      // FIX: Use onConflictDoUpdate to handle parallel threads inserting global permissions
       const [p1] = await scope.db
         .insert(schema.permissions)
         .values({ key: Permission.ORG_DELETE, description: 'Can delete the org' })

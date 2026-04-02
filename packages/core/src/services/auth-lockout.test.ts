@@ -2,7 +2,7 @@
 
 import { insertIdentity, insertTenant, insertUser, type schema } from '@axiom/database';
 import { ApiError } from '@axiom/utils';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { CacheKeys } from '../infrastructure/redis/utils/keys';
 import { TestContext } from '../testing/test-context';
 
@@ -10,13 +10,13 @@ describe('AuthService Lockout Integration', () => {
   let ctx: TestContext;
   let tenant: schema.Tenant;
 
-  beforeEach(async () => {
+  beforeAll(async () => {
     ctx = await TestContext.create();
     tenant = await insertTenant(ctx.db, { id: ctx.tenantId });
     await ctx.keyService.generateKey('active');
   });
 
-  afterEach(async () => {
+  afterAll(async () => {
     await ctx.teardown();
   });
 
@@ -40,6 +40,8 @@ describe('AuthService Lockout Integration', () => {
       long: undefined,
     };
 
+    const verifySpy = vi.spyOn(ctx.passwordService, 'verify').mockResolvedValue(false);
+
     for (let i = 0; i < 5; i++) {
       await expect(
         ctx.authService.login({
@@ -48,6 +50,8 @@ describe('AuthService Lockout Integration', () => {
         }),
       ).rejects.toThrow(ApiError);
     }
+
+    verifySpy.mockRestore();
 
     await expect(
       ctx.authService.login({
@@ -65,5 +69,5 @@ describe('AuthService Lockout Integration', () => {
     });
 
     expect(successResult.status).toBe('SUCCESS');
-  });
+  }, 30000);
 });

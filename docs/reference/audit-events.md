@@ -11,11 +11,12 @@ This document defines the standard events captured by the Audit Log Service. All
 
 ## Authentication Events
 
-| Event Name           | Description                        | Metadata Keys               |
-| :------------------- | :--------------------------------- | :-------------------------- |
-| `USER.REGISTERED`    | A new user account was created.    | `email`, `provider`         |
-| `USER.LOGIN_SUCCESS` | A user successfully authenticated. | `ip`, `userAgent`, `method` |
-| `USER.MFA_ENABLED`   | A user activated TOTP protection.  | `factorId`                  |
+| Event Name             | Description                                 | Metadata Keys                |
+| :--------------------- | :------------------------------------------ | :--------------------------- | --- |
+| `USER.REGISTERED`      | A new user account was created.             | `email`, `provider`          |
+| `USER.LOGIN_SUCCESS`   | A user successfully authenticated.          | `ip`, `userAgent`, `method`  |
+| `USER.MFA_ENABLED`     | A user activated TOTP protection.           | `factorId`                   |
+| `MAGIC_LINK_REQUESTED` | A user requested a passwordless login link. | `email`, `token`, `tenantId` |     |
 
 ## Organization Events
 

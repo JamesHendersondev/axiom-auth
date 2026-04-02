@@ -2,7 +2,7 @@
 
 import { OutboxStatus } from '@axiom/config';
 import { RedisService, UpstashAdapter } from '@axiom/core';
-import { and, drizzle, eq, postgres, schema } from '@axiom/database';
+import { and, connect, eq, schema } from '@axiom/database';
 import { env } from '@axiom/utils/env';
 import { Redis } from '@upstash/redis';
 import type { Context } from 'hono';
@@ -10,8 +10,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { outboxProcessor } from './outbox-processor';
 
 describe('Outbox Processor Middleware', () => {
-  const sql = postgres(env.DATABASE_URL);
-  const db = drizzle(sql, { schema });
+  const db = connect(env.DATABASE_URL);
   const redisClient = new Redis({
     url: env.EDGE_REDIS_URL,
     token: env.EDGE_REDIS_TOKEN,
@@ -33,7 +32,7 @@ describe('Outbox Processor Middleware', () => {
   });
 
   afterAll(async () => {
-    await sql.end();
+    // We don't close the shared DB connection here to avoid breaking other tests
   });
 
   it('should publish pending events and mark them as processed', async () => {

@@ -6,7 +6,7 @@ import { TestContext } from '@axiom/core';
 import { insertTenant, insertUser, schema } from '@axiom/database';
 import { assertApiResponse, getAuthHeaders, getTestBindings } from '@axiom/utils/testing';
 import { Secret, TOTP } from 'otpauth';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import app from '../index';
 import { clearServicesCache } from '../lib/services';
 
@@ -24,13 +24,22 @@ describe('MFA Lifecycle Integration', () => {
   let ctx: TestContext;
   let tenantId: string;
   let user: schema.User;
+  let sharedPasswordHash: string;
 
-  beforeEach(async () => {
+  beforeAll(async () => {
     ctx = await TestContext.create(undefined, testEnv.AUTH_PEPPER);
     testEnv = getTestBindings(ctx.redisPrefix);
     clearServicesCache();
 
     await ctx.keyService.generateKey('active');
+    sharedPasswordHash = await ctx.passwordService.hash('Password123!');
+  });
+
+  afterAll(async () => {
+    await ctx.teardown();
+  });
+
+  beforeEach(async () => {
     const tenant = await insertTenant(ctx.db, { slug: `mfa-tenant-${crypto.randomUUID()}` });
     tenantId = tenant.id;
 
@@ -38,17 +47,12 @@ describe('MFA Lifecycle Integration', () => {
       email: `mfa-user-${crypto.randomUUID()}@test.com`,
     });
 
-    const passwordHash = await ctx.passwordService.hash('Password123!');
     await ctx.db.insert(schema.identities).values({
       userId: user.id,
       provider: 'email',
       providerId: user.email,
-      passwordHash,
+      passwordHash: sharedPasswordHash,
     });
-  }, 30000);
-
-  afterEach(async () => {
-    await ctx.teardown();
   });
 
   const getAuthToken = async () => {
@@ -95,7 +99,7 @@ describe('MFA Lifecycle Integration', () => {
     );
 
     await assertApiResponse(res, 'MFA.TOTP_ENABLED');
-  }, 30000);
+  });
 
   it('should interrupt login and require MFA if factor is active', async () => {
     const { secret } = await ctx.mfaService.generateSecret(user.email, user.id);
@@ -121,7 +125,7 @@ describe('MFA Lifecycle Integration', () => {
 
     expect(body.data.mfaRequired).toBe(true);
     expect(body.data.mfaToken).toBeDefined();
-  }, 30000);
+  });
 
   it('should complete login after successful MFA verification', async () => {
     const { secret } = await ctx.mfaService.generateSecret(user.email, user.id);
@@ -153,5 +157,5 @@ describe('MFA Lifecycle Integration', () => {
     );
 
     await assertApiResponse(resMfa, 'AUTH.LOGIN_SUCCESS');
-  }, 30000);
+  });
 });

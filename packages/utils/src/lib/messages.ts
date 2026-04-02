@@ -27,6 +27,11 @@ export const MESSAGES = {
       message: 'Logout successful',
       code: 'LOGOUT_SUCCESS',
     },
+    MAGIC_LINK_SENT: {
+      status: 200,
+      message: 'If an account exists with this email, a magic link has been sent to your inbox.',
+      code: 'MAGIC_LINK_SENT',
+    },
     BREACHED_PASSWORD: {
       status: 400,
       message:
