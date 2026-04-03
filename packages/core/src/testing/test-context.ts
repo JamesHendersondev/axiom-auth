@@ -7,7 +7,6 @@ import {
   UnitOfWork,
 } from '@axiom/database';
 import { env } from '@axiom/utils/env';
-import { RecoveryTokenService } from '@/services/recovery-token.service';
 import { KeyService } from '../crypto/key.service';
 import { TokenService } from '../crypto/token.service';
 import { IoRedisAdapter } from '../infrastructure/redis/adapters/ioredis.adapter';
@@ -16,6 +15,7 @@ import { MfaService } from '../security/mfa.service';
 import { PasswordService } from '../security/password.service';
 import { AuthService } from '../services/auth.service';
 import { MagicLinkService } from '../services/magic-link.service';
+import { RecoveryTokenService } from '../services/recovery-token.service';
 import { SessionService } from '../services/session.service';
 import { getSharedRedis } from '../testing';
 
