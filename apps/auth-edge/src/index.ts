@@ -14,6 +14,7 @@ import docs from '@/routes/docs';
 import mfa from '@/routes/mfa';
 import orgsRouter from '@/routes/orgs';
 import uiRouter from '@/routes/ui';
+import userRouter from '@/routes/user';
 import stripeWebhook from '@/routes/webhooks/stripe';
 import type { HonoContext } from '@/types';
 
@@ -67,6 +68,7 @@ app.onError(globalErrorHandler);
 app.route('/v1/docs', docs);
 app.route('/.well-known/jwks.json', jwks);
 app.route('/v1/auth', authRouter);
+app.route('/v1/user', userRouter);
 app.route('/v1/mfa', mfa);
 
 app.route('/', uiRouter);
