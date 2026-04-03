@@ -15,7 +15,7 @@ import {
 import { env } from '@axiom/utils/env';
 import { assertApiResponse, getTestBindings } from '@axiom/utils/testing';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import app from '../index';
+import { app } from '../index';
 
 describe('Stripe Webhook Integration', () => {
   const testEnv = getTestBindings();

@@ -5,7 +5,7 @@ import { insertIdentity, insertTenant, insertUser, type schema } from '@axiom/da
 import { assertApiResponse, getAuthHeaders, getTestBindings } from '@axiom/utils/testing';
 import { Hono } from 'hono';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import app from '../index';
+import { app } from '../index';
 import { ClientService } from '../lib/client.service';
 import { CookieService } from '../lib/cookie.service';
 import { clearServicesCache } from '../lib/services';

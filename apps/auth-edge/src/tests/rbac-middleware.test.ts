@@ -2,7 +2,7 @@ import { Permission } from '@axiom/config';
 import { TestContext } from '@axiom/core';
 import { assertApiResponse, getAuthHeaders, getTestBindings } from '@axiom/utils/testing';
 import { beforeAll, describe, expect, it } from 'vitest';
-import app from '../index';
+import { app } from '../index';
 import { clearServicesCache } from '../lib/services';
 import requireAuth from '../middleware/auth';
 import { requirePermission } from '../middleware/rbac';

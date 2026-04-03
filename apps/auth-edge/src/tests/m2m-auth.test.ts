@@ -5,7 +5,7 @@ import { TestContext } from '@axiom/core';
 import { insertAgent, insertAgentKey, insertTenant, insertUser } from '@axiom/database';
 import { assertApiResponse, getAuthHeaders, getTestBindings } from '@axiom/utils/testing';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import app from '../index';
+import { app } from '../index';
 import { clearServicesCache } from '../lib/services';
 import requireAuth from '../middleware/auth';
 import { requirePermission } from '../middleware/rbac';

@@ -7,7 +7,7 @@ import { insertTenant, insertUser, schema } from '@axiom/database';
 import { assertApiResponse, getAuthHeaders, getTestBindings } from '@axiom/utils/testing';
 import { Secret, TOTP } from 'otpauth';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import app from '../index';
+import { app } from '../index';
 import { clearServicesCache } from '../lib/services';
 
 vi.mock('@axiom/utils', async (importOriginal) => {

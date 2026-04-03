@@ -4,7 +4,7 @@ import { createTestRedis, KeyService } from '@axiom/core';
 import { drizzle, KeyRepository, postgres } from '@axiom/database';
 import { getTestBindings } from '@axiom/utils/testing';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import app from '@/index';
+import { app } from '@/index';
 import { clearServicesCache } from '@/lib/services';
 import type { AppBindings } from '@/types';
 

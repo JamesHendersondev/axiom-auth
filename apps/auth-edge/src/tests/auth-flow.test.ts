@@ -11,7 +11,7 @@ import {
   getTestBindings,
 } from '@axiom/utils/testing';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import app from '../index';
+import { app } from '../index';
 import { clearServicesCache } from '../lib/services';
 
 let testEnv = getTestBindings();
