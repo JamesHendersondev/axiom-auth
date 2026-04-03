@@ -1,5 +1,6 @@
 import { logger } from '@axiom/utils';
 import { getNodeAutoInstrumentations } from '@opentelemetry/auto-instrumentations-node';
+import { PrometheusExporter } from '@opentelemetry/exporter-prometheus';
 import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-proto';
 import { Resource } from '@opentelemetry/resources';
 import { NodeSDK } from '@opentelemetry/sdk-node';
@@ -11,7 +12,16 @@ const sdk = new NodeSDK({
     [ATTR_SERVICE_NAMESPACE]: 'axiom',
   }),
   traceExporter: new OTLPTraceExporter(),
-  instrumentations: [getNodeAutoInstrumentations()],
+  instrumentations: [
+    getNodeAutoInstrumentations({
+      '@opentelemetry/instrumentation-pg': {
+        enhancedDatabaseReporting: true,
+      },
+      '@opentelemetry/instrumentation-ioredis': {},
+    }),
+  ],
+  // @ts-expect-error: PrometheusExporter has a private _shutdown type mismatch with MetricReader due to an upstream OTel bug
+  metricReader: new PrometheusExporter({ port: 9464 }),
 });
 
 sdk.start();
