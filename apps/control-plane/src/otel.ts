@@ -6,6 +6,8 @@ import { Resource } from '@opentelemetry/resources';
 import { NodeSDK } from '@opentelemetry/sdk-node';
 import { ATTR_SERVICE_NAME, ATTR_SERVICE_NAMESPACE } from '@opentelemetry/semantic-conventions';
 
+export const prometheusExporter = new PrometheusExporter({ port: 9464 });
+
 const sdk = new NodeSDK({
   resource: new Resource({
     [ATTR_SERVICE_NAME]: 'control-plane',
@@ -21,7 +23,7 @@ const sdk = new NodeSDK({
     }),
   ],
   // @ts-expect-error: PrometheusExporter has a private _shutdown type mismatch with MetricReader due to an upstream OTel bug
-  metricReader: new PrometheusExporter({ port: 9464 }),
+  metricReader: prometheusExporter,
 });
 
 sdk.start();

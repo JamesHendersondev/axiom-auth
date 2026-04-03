@@ -4,6 +4,7 @@ import { STREAM_CONFIG } from '@axiom/config';
 import { IoRedisAdapter, Redis, RedisService, StreamConsumer } from '@axiom/core';
 import { connect, UnitOfWork } from '@axiom/database';
 import { logger } from '@axiom/utils';
+import { PrometheusExporter } from '@opentelemetry/exporter-prometheus';
 import fastify, { type FastifyInstance } from 'fastify';
 import { container } from 'tsyringe';
 import { CreateOrganizationCommand } from '@/application/commands/create-organization.command';
@@ -20,9 +21,14 @@ import { CommandBus } from '@/infrastructure/bus/command-bus';
 import { QueryBus } from '@/infrastructure/bus/query-bus';
 import { GrpcServer } from '@/infrastructure/grpc/grpc-server';
 import { ExportJobHandler } from '@/infrastructure/redis/handlers/export-job.handler';
+import { prometheusExporter } from '@/otel';
 
 class HttpServer {
-  constructor(private app: FastifyInstance = fastify()) {}
+  constructor(private app: FastifyInstance = fastify()) {
+    this.app.get('/metrics', (request, reply) => {
+      prometheusExporter.getMetricsRequestHandler(request.raw, reply.raw);
+    });
+  }
 
   async start(port = 8000) {
     return new Promise<void>((resolve, reject) => {
