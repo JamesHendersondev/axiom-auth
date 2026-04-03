@@ -1,11 +1,12 @@
 import 'reflect-metadata';
 import '@/otel';
+import { timingSafeEqual } from 'node:crypto';
 import { STREAM_CONFIG } from '@axiom/config';
 import { IoRedisAdapter, Redis, RedisService, StreamConsumer } from '@axiom/core';
 import { connect, UnitOfWork } from '@axiom/database';
-import { logger } from '@axiom/utils';
+import { ApiError, logger } from '@axiom/utils';
 import { PrometheusExporter } from '@opentelemetry/exporter-prometheus';
-import fastify, { type FastifyInstance } from 'fastify';
+import fastify, { type FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { container } from 'tsyringe';
 import { CreateOrganizationCommand } from '@/application/commands/create-organization.command';
 import { CreateOrganizationHandler } from '@/application/commands/create-organization.handler';
@@ -25,9 +26,26 @@ import { prometheusExporter } from '@/otel';
 
 class HttpServer {
   constructor(private app: FastifyInstance = fastify()) {
-    this.app.get('/metrics', (request, reply) => {
+    this.app.get('/metrics', { preHandler: this.metricsGuard.bind(this) }, (request, reply) => {
       prometheusExporter.getMetricsRequestHandler(request.raw, reply.raw);
     });
+  }
+
+  private metricsGuard(request: FastifyRequest, _reply: FastifyReply) {
+    const expectedToken = process.env.METRICS_SCRAPE_TOKEN;
+    const receivedToken = request.headers['x-metrics-token'] ?? '';
+
+    const expectedBuffer = Buffer.from(expectedToken ?? '');
+    const receivedBuffer = Buffer.from(
+      Array.isArray(receivedToken) ? receivedToken[0] : receivedToken,
+    );
+
+    if (
+      expectedBuffer.length !== receivedBuffer.length ||
+      !timingSafeEqual(expectedBuffer, receivedBuffer)
+    ) {
+      throw new ApiError('AUTH.INVALID_CREDENTIALS');
+    }
   }
 
   async start(port = 8000) {

@@ -18,6 +18,7 @@ export const envSchema = z.object({
   REDIS_URL: z.url(),
   EDGE_REDIS_URL: z.url(),
   EDGE_REDIS_TOKEN: z.string().min(1),
+  METRICS_SCRAPE_TOKEN: z.string(),
 });
 
 export type EnvSchema = z.infer<typeof envSchema>;
