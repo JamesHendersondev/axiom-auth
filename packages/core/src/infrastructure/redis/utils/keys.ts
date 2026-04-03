@@ -1,39 +1,20 @@
 export const CacheKeys = {
   kms: {
-    root: () => {
-      return 'kms';
-    },
-    privateKey: (kid: string) => {
-      return `kms:private:${kid}`;
-    },
-    activePrivateKey: () => {
-      return 'kms:private:active';
-    },
-    publicKey: (kid: string) => {
-      return `kms:public:${kid}`;
-    },
-    jwks: () => {
-      return 'kms:jwks';
-    },
+    root: () => 'kms',
+    privateKey: (kid: string) => `kms:private:${kid}`,
+    activePrivateKey: () => 'kms:private:active',
+    publicKey: (kid: string) => `kms:public:${kid}`,
+    jwks: () => 'kms:jwks',
     rotationLock: () => 'kms:rotation:lock',
   },
   auth: {
-    session: (sessionId: string) => {
-      return `auth:session:${sessionId}`;
-    },
-    emailAttempts: (email: string) => {
-      return `auth:attempts:${email}`;
-    },
-    emailLockout: (email: string) => {
-      return `auth:lockout:${email}`;
-    },
-    magicLink: (token: string) => {
-      return `auth:magic:${token}`;
-    },
+    session: (sessionId: string) => `auth:session:${sessionId}`,
+    emailAttempts: (email: string) => `auth:attempts:${email}`,
+    emailLockout: (email: string) => `auth:lockout:${email}`,
+    magicLink: (token: string) => `auth:magic:${token}`,
+    recovery: (token: string) => `auth:recovery:${token}`,
   },
   rateLimit: {
-    ip: (ip: string) => {
-      return `auth:ratelimit:${ip}`;
-    },
+    ip: (ip: string) => `auth:ratelimit:${ip}`,
   },
 } as const;
