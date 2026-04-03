@@ -13,6 +13,7 @@ The system utilizes a **Data Plane / Control Plane** separation. The Data Plane 
 ## 2. Core Capabilities
 
 - **Edge-Native Authentication**: Full authentication lifecycle (Registration, Login, Token Issuance) running on Cloudflare Workers.
+- **Account Recovery**: Stateful nonce-based reset flow with global session invalidation.
 - **Agent-First Auth (M2M)**: Dedicated OAuth 2.1 Client Credentials flow for AI agents and microservices with capability-based scoping.
 - **Strict Multi-Tenancy**: Data isolation enforced via the `TenantScope` pattern and Row-Level Security logic in the repository layer.
 - **Fractal Identity**: Support for multiple Organizations per user with context-specific permissions.
@@ -67,7 +68,8 @@ _Practical details for backend developers building features._
 - **[Node.js SDK](./packages/axiom-node/README.md)**: Official library for integrating Axiom into Node.js backends (Express, Fastify, NestJS).
 - **[Data Portability & Exports](./guides/12-DATA_PORTABILITY.md)**: Technical spec for the JSONL export format and password migration.
 - **[Passwordless Auth (Magic Links)](./guides/13-PASSWORDLESS_FLOW.md)**: Stateful nonce architecture and replay protection.
-- **[Observability & Tracing](./guides/14-observability-tracing.md)**: Distributed tracing waterfalls and OTel configuration. <-- ADD THIS LINE
+- **[Observability & Tracing](./guides/14-observability-tracing.md)**: Distributed tracing waterfalls and OTel configuration.
+- **[Account Recovery & Hygiene](./guides/15-account-recovery.md)**:
 
 ### 📚 Reference
 
