@@ -16,17 +16,12 @@ const sdk = new NodeSDK({
 
 sdk.start();
 
-process.on('SIGTERM', () => {
-  sdk
-    .shutdown()
-    .then(() => logger.info('Tracing terminated'))
-    .catch((error) => logger.error('Error terminating tracing', error))
-    .finally(() => process.exit(0));
-});
-process.on('SIGINT', () => {
-  sdk
-    .shutdown()
-    .then(() => logger.info('Tracing terminated'))
-    .catch((error) => logger.error('Error terminating tracing', error))
-    .finally(() => process.exit(0));
+['SIGTERM', 'SIGINT'].forEach((signal) => {
+  process.on(signal, () => {
+    sdk
+      .shutdown()
+      .then(() => logger.info(`Tracing terminated (${signal})`))
+      .catch((error) => logger.error('Error terminating tracing', error))
+      .finally(() => process.exit(0));
+  });
 });
