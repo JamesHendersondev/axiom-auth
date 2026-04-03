@@ -603,4 +603,76 @@ export const openApiSpec = {
       },
     },
   },
+  '/auth/password/forgot': {
+    post: {
+      summary: 'Initiate password recovery',
+      description:
+        'Sends a recovery email if the account exists. Always returns 200 to prevent enumeration.',
+      requestBody: {
+        required: true,
+        content: {
+          'application/json': {
+            schema: {
+              type: 'object',
+              required: ['email'],
+              properties: { email: { type: 'string', format: 'email' } },
+            },
+          },
+        },
+      },
+      responses: {
+        '200': { description: 'Recovery process initiated' },
+      },
+    },
+  },
+  '/auth/password/reset': {
+    post: {
+      summary: 'Reset password using token',
+      description: 'Updates password and revokes all active sessions globally.',
+      requestBody: {
+        required: true,
+        content: {
+          'application/json': {
+            schema: {
+              type: 'object',
+              required: ['token', 'newPassword'],
+              properties: {
+                token: { type: 'string' },
+                newPassword: { type: 'string', minLength: 8 },
+              },
+            },
+          },
+        },
+      },
+      responses: {
+        '200': { description: 'Password reset successful' },
+        '401': { description: 'Invalid or expired token' },
+      },
+    },
+  },
+  '/user/me/password': {
+    patch: {
+      summary: 'Change password (Authenticated)',
+      security: [{ BearerAuth: [] }],
+      requestBody: {
+        required: true,
+        content: {
+          'application/json': {
+            schema: {
+              type: 'object',
+              required: ['currentPassword', 'newPassword'],
+              properties: {
+                currentPassword: { type: 'string' },
+                newPassword: { type: 'string', minLength: 8 },
+              },
+            },
+          },
+        },
+      },
+      responses: {
+        '200': { description: 'Password updated successfully' },
+        '401': { description: 'Incorrect current password' },
+      },
+    },
+  },
 };
