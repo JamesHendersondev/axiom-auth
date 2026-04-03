@@ -5,6 +5,7 @@ import { logger } from './logger';
 import type { ApiResponse } from './types';
 
 export * from './testing/auth-helpers';
+export * from './testing/cloudflare';
 export * from './testing/test-env';
 
 export const getFakeIp = (): string => faker.internet.ip();

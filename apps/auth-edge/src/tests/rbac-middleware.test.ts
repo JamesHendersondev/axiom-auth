@@ -1,8 +1,13 @@
 import { Permission } from '@axiom/config';
 import { TestContext } from '@axiom/core';
-import { assertApiResponse, getAuthHeaders, getTestBindings } from '@axiom/utils/testing';
+import {
+  assertApiResponse,
+  getAuthHeaders,
+  getTestBindings,
+  mockExecutionContext,
+} from '@axiom/utils/testing';
 import { beforeAll, describe, expect, it } from 'vitest';
-import app from '../index';
+import { app } from '../index';
 import { clearServicesCache } from '../lib/services';
 import requireAuth from '../middleware/auth';
 import { requirePermission } from '../middleware/rbac';
@@ -51,6 +56,7 @@ describe('RBAC Middleware Integration', () => {
         headers: getAuthHeaders(ctx.tenantId, token),
       },
       testEnv,
+      mockExecutionContext,
     );
 
     expect(res.status).toBe(200);
@@ -68,6 +74,7 @@ describe('RBAC Middleware Integration', () => {
         headers: getAuthHeaders(ctx.tenantId, token),
       },
       testEnv,
+      mockExecutionContext,
     );
 
     await assertApiResponse(res, 'AUTH.SESSION_HIJACKED');
@@ -84,6 +91,7 @@ describe('RBAC Middleware Integration', () => {
         headers: getAuthHeaders(ctx.tenantId, token),
       },
       testEnv,
+      mockExecutionContext,
     );
 
     await assertApiResponse(res, 'AUTH.SESSION_HIJACKED');

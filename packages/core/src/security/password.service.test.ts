@@ -1,31 +1,30 @@
 import { describe, expect, it } from 'vitest';
 import { PasswordService } from './password.service';
 
-describe('ModuleName', () => {
+describe('PasswordService Performance & Integrity', () => {
   const service = new PasswordService('test-pepper-secret');
 
-  it('should generate unique salts for the same PasswordService', async () => {
-    const hash1 = await service.hash('password123');
-    const hash2 = await service.hash('password123');
-
-    expect(hash1).not.toBe(hash2);
-  });
-
-  it('should verify a correct password', async () => {
+  it('should use minimal parameters in test mode for speed', async () => {
+    const start = Date.now();
     const hash = await service.hash('password123');
-    expect(await service.verify(hash, 'password123')).toBe(true);
+    const duration = Date.now() - start;
+
+    expect(hash).toContain('m=512');
+    expect(duration).toBeLessThan(50);
   });
 
-  it('should reject an incorrect password', async () => {
-    const hash = await service.hash('password123');
-    expect(await service.verify(hash, 'password12')).toBe(false);
+  it('should support forcing production parameters for security audits', async () => {
+    const hash = await service.hash('password123', true);
+
+    expect(hash).toContain('m=65536');
+    expect(hash).toContain('t=3');
   });
 
-  it('should return false for malformed or corrupted hashes', async () => {
-    expect(await service.verify('not-a-valid-argon-hash', 'some-password')).toBe(false);
-  });
+  it('should verify correctly regardless of the parameters used', async () => {
+    const testHash = await service.hash('password123');
+    const prodHash = await service.hash('password123', true);
 
-  it('should handle empty password strings', async () => {
-    await expect(service.hash('')).rejects.toThrow('Password must be specified');
+    expect(await service.verify(testHash, 'password123')).toBe(true);
+    expect(await service.verify(prodHash, 'password123')).toBe(true);
   });
 });

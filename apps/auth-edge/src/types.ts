@@ -16,6 +16,8 @@ export interface AppBindings {
   REDIS_PREFIX?: string;
   STRIPE_SECRET_KEY: string;
   STRIPE_WEBHOOK_SECRET: string;
+  OTEL_EXPORTER_OTLP_ENDPOINT: string;
+  OTEL_EXPORTER_OTLP_HEADERS: string;
 }
 
 export interface AppVariables {

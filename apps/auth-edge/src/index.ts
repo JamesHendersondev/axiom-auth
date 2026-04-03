@@ -1,3 +1,4 @@
+import { instrument } from '@microlabs/otel-cf-workers';
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { requestId } from 'hono/request-id';
@@ -16,7 +17,7 @@ import uiRouter from '@/routes/ui';
 import stripeWebhook from '@/routes/webhooks/stripe';
 import type { HonoContext } from '@/types';
 
-const app = new Hono<HonoContext>();
+export const app = new Hono<HonoContext>();
 
 app.use('*', requestId());
 app.use('*', initMiddleware);
@@ -73,4 +74,17 @@ app.route('/v1/orgs', orgsRouter);
 
 app.get('/v1/health', (c) => c.json({ status: 'ok', env: c.env.APP_ENV }));
 
-export default app;
+export default instrument(app, (env: Record<string, string>) => {
+  return {
+    service: {
+      name: 'auth-edge',
+      namespace: 'axiom',
+    },
+    exporter: {
+      url: env.OTEL_EXPORTER_OTLP_ENDPOINT,
+      headers: {
+        'x-otlp-api-key': env.OTEL_EXPORTER_OTLP_HEADERS,
+      },
+    },
+  };
+});

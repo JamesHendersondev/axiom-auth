@@ -8,14 +8,25 @@ export class PasswordService {
 
   constructor(private readonly pepper: string) {}
 
-  async hash(plainText: string): Promise<string> {
+  async hash(plainText: string, forceProduction = false): Promise<string> {
+    if (!plainText) throw new Error('Password must be specified');
+
+    const isTest = process.env.NODE_ENV === 'test' && !forceProduction;
+
+    const params = {
+      memorySize: isTest ? 512 : 65536,
+      iterations: isTest ? 1 : 3,
+      parallelism: 1,
+      hashLength: 32,
+    };
+
     return await argon2id({
       salt: crypto.getRandomValues(new Uint8Array(16)),
       password: plainText,
-      parallelism: 1,
-      iterations: 3,
-      memorySize: 65536,
-      hashLength: 32,
+      parallelism: params.parallelism,
+      iterations: params.iterations,
+      memorySize: params.memorySize,
+      hashLength: params.hashLength,
       outputType: 'encoded',
       secret: this.pepper,
     });

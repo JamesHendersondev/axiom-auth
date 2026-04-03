@@ -1,9 +1,11 @@
 import 'reflect-metadata';
+import '@/otel';
+import { timingSafeEqual } from 'node:crypto';
 import { STREAM_CONFIG } from '@axiom/config';
 import { IoRedisAdapter, Redis, RedisService, StreamConsumer } from '@axiom/core';
 import { connect, UnitOfWork } from '@axiom/database';
-import { logger } from '@axiom/utils';
-import fastify, { type FastifyInstance } from 'fastify';
+import { ApiError, logger } from '@axiom/utils';
+import fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
 import { container } from 'tsyringe';
 import { CreateOrganizationCommand } from '@/application/commands/create-organization.command';
 import { CreateOrganizationHandler } from '@/application/commands/create-organization.handler';
@@ -19,9 +21,31 @@ import { CommandBus } from '@/infrastructure/bus/command-bus';
 import { QueryBus } from '@/infrastructure/bus/query-bus';
 import { GrpcServer } from '@/infrastructure/grpc/grpc-server';
 import { ExportJobHandler } from '@/infrastructure/redis/handlers/export-job.handler';
+import { prometheusExporter } from '@/otel';
 
 class HttpServer {
-  constructor(private app: FastifyInstance = fastify()) {}
+  constructor(private app: FastifyInstance = fastify()) {
+    this.app.get('/metrics', { preHandler: this.metricsGuard.bind(this) }, (request, reply) => {
+      prometheusExporter.getMetricsRequestHandler(request.raw, reply.raw);
+    });
+  }
+
+  private metricsGuard(request: FastifyRequest, _reply: FastifyReply) {
+    const expectedToken = process.env.METRICS_SCRAPE_TOKEN ?? '';
+    const rawHeader = request.headers['x-metrics-token'];
+
+    const receivedToken = Array.isArray(rawHeader) ? rawHeader[0] : (rawHeader ?? '');
+
+    const expectedBuffer = Buffer.from(expectedToken);
+    const receivedBuffer = Buffer.from(receivedToken);
+
+    if (
+      expectedBuffer.length !== receivedBuffer.length ||
+      !timingSafeEqual(expectedBuffer, receivedBuffer)
+    ) {
+      throw new ApiError('AUTH.INVALID_CREDENTIALS');
+    }
+  }
 
   async start(port = 8000) {
     return new Promise<void>((resolve, reject) => {

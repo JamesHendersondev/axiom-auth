@@ -3,9 +3,14 @@
 import { Permission } from '@axiom/config';
 import { TestContext } from '@axiom/core';
 import { insertAgent, insertAgentKey, insertTenant, insertUser } from '@axiom/database';
-import { assertApiResponse, getAuthHeaders, getTestBindings } from '@axiom/utils/testing';
+import {
+  assertApiResponse,
+  getAuthHeaders,
+  getTestBindings,
+  mockExecutionContext,
+} from '@axiom/utils/testing';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import app from '../index';
+import { app } from '../index';
 import { clearServicesCache } from '../lib/services';
 import requireAuth from '../middleware/auth';
 import { requirePermission } from '../middleware/rbac';
@@ -74,6 +79,7 @@ describe('M2M Authentication & Scoped Resilience', () => {
         }),
       },
       testEnv,
+      mockExecutionContext,
     );
 
     const body = await assertApiResponse<{ access_token: string }>(res, 'AUTH.TOKEN_ISSUED');
@@ -113,6 +119,7 @@ describe('M2M Authentication & Scoped Resilience', () => {
         }),
       },
       testEnv,
+      mockExecutionContext,
     );
 
     await assertApiResponse(res, 'AUTH.INVALID_CREDENTIALS');
@@ -141,6 +148,7 @@ describe('M2M Authentication & Scoped Resilience', () => {
         }),
       },
       testEnv,
+      mockExecutionContext,
     );
 
     await assertApiResponse(res, 'AUTH.INVALID_CREDENTIALS');
@@ -159,6 +167,7 @@ describe('M2M Authentication & Scoped Resilience', () => {
         headers: getAuthHeaders(ctx.tenantId, token),
       },
       testEnv,
+      mockExecutionContext,
     );
 
     expect(res.status).toBe(200);
@@ -179,6 +188,7 @@ describe('M2M Authentication & Scoped Resilience', () => {
         headers: getAuthHeaders(ctx.tenantId, token),
       },
       testEnv,
+      mockExecutionContext,
     );
 
     await assertApiResponse(res, 'AUTH.SESSION_HIJACKED');
@@ -198,6 +208,7 @@ describe('M2M Authentication & Scoped Resilience', () => {
         headers: getAuthHeaders(ctx.tenantId, token),
       },
       testEnv,
+      mockExecutionContext,
     );
 
     await assertApiResponse(res, 'AUTH.SESSION_HIJACKED');

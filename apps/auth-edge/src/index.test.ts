@@ -2,9 +2,9 @@
 
 import { createTestRedis, KeyService } from '@axiom/core';
 import { drizzle, KeyRepository, postgres } from '@axiom/database';
-import { getTestBindings } from '@axiom/utils/testing';
+import { getTestBindings, mockExecutionContext } from '@axiom/utils/testing';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import app from '@/index';
+import { app } from '@/index';
 import { clearServicesCache } from '@/lib/services';
 import type { AppBindings } from '@/types';
 
@@ -33,14 +33,14 @@ describe('edge Redis testing', async () => {
 
   it('should return valid JWKS', async () => {
     await keyService.generateKey('active');
-    const res = await app.request('/.well-known/jwks.json', {}, testEnv);
+    const res = await app.request('/.well-known/jwks.json', {}, testEnv, mockExecutionContext);
     expect(res.status).toBe(200);
     const body = (await res.json()) as any;
     expect(body.data.keys.length).toBeGreaterThan(0);
   });
 
   it('should set strict security headers', async () => {
-    const res = await app.request('/v1/health', {}, testEnv);
+    const res = await app.request('/v1/health', {}, testEnv, mockExecutionContext);
     expect(res.headers.get('X-Content-Type-Options')).toBe('nosniff');
     expect(res.headers.get('X-Frame-Options')).toBe('DENY');
     expect(res.headers.get('Referrer-Policy')).toBe('no-referrer');
@@ -54,6 +54,7 @@ describe('edge Redis testing', async () => {
         headers: { Origin: 'http://localhost:3000' },
       },
       testEnv,
+      mockExecutionContext,
     );
     expect(res.headers.get('Access-Control-Allow-Origin')).toBe('http://localhost:3000');
     expect(res.headers.get('Access-Control-Allow-Credentials')).toBe('true');
@@ -68,6 +69,7 @@ describe('edge Redis testing', async () => {
         '/v1/health',
         { headers: { 'CF-Connecting-IP': uniqueIp } },
         rateLimitEnv,
+        mockExecutionContext,
       );
       expect(res.status).toBe(200);
     }
@@ -76,6 +78,7 @@ describe('edge Redis testing', async () => {
       '/v1/health',
       { headers: { 'CF-Connecting-IP': uniqueIp } },
       rateLimitEnv,
+      mockExecutionContext,
     );
     expect(res.status).toBe(429);
   });
@@ -85,18 +88,19 @@ describe('edge Redis testing', async () => {
       '/v1/health',
       { headers: { 'X-Request-Id': 'my-custom-trace-id' } },
       testEnv,
+      mockExecutionContext,
     );
     expect(res.status).toBe(200);
     expect(res.headers.get('X-Trace-Id')).toBe('my-custom-trace-id');
   });
 
   it('Health Check', async () => {
-    const res = await app.request('/v1/health', {}, testEnv);
+    const res = await app.request('/v1/health', {}, testEnv, mockExecutionContext);
     expect(res.status).toBe(200);
   });
 
   it('Global Error Handler', async () => {
-    const res = await app.request('/boom', {}, testEnv);
+    const res = await app.request('/boom', {}, testEnv, mockExecutionContext);
     expect(res.status).toBe(500);
     const body = (await res.json()) as any;
     expect(body.error).toBe('Error');
