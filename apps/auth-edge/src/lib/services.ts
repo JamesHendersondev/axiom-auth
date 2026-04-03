@@ -6,6 +6,7 @@ import {
   MfaService,
   OauthStateService,
   PasswordService,
+  RecoveryTokenService,
   RedisService,
   SessionService,
   StripeService,
@@ -82,6 +83,7 @@ export const createServices = (
   const stripeService = new StripeService();
   const entitlementService = new EntitlementService(uof);
   const magicLinkService = new MagicLinkService(uof, redisService);
+  const recoveryTokenService = new RecoveryTokenService(redisService);
 
   return {
     authService: new AuthService(
@@ -103,5 +105,6 @@ export const createServices = (
     stripeService,
     entitlementService,
     magicLinkService,
+    recoveryTokenService,
   };
 };
