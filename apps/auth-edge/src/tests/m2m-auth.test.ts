@@ -79,7 +79,7 @@ describe('M2M Authentication & Scoped Resilience', () => {
         }),
       },
       testEnv,
-      mockExecutionContext as any,
+      mockExecutionContext,
     );
 
     const body = await assertApiResponse<{ access_token: string }>(res, 'AUTH.TOKEN_ISSUED');
@@ -119,7 +119,7 @@ describe('M2M Authentication & Scoped Resilience', () => {
         }),
       },
       testEnv,
-      mockExecutionContext as any,
+      mockExecutionContext,
     );
 
     await assertApiResponse(res, 'AUTH.INVALID_CREDENTIALS');
@@ -148,7 +148,7 @@ describe('M2M Authentication & Scoped Resilience', () => {
         }),
       },
       testEnv,
-      mockExecutionContext as any,
+      mockExecutionContext,
     );
 
     await assertApiResponse(res, 'AUTH.INVALID_CREDENTIALS');
@@ -167,7 +167,7 @@ describe('M2M Authentication & Scoped Resilience', () => {
         headers: getAuthHeaders(ctx.tenantId, token),
       },
       testEnv,
-      mockExecutionContext as any,
+      mockExecutionContext,
     );
 
     expect(res.status).toBe(200);
@@ -188,7 +188,7 @@ describe('M2M Authentication & Scoped Resilience', () => {
         headers: getAuthHeaders(ctx.tenantId, token),
       },
       testEnv,
-      mockExecutionContext as any,
+      mockExecutionContext,
     );
 
     await assertApiResponse(res, 'AUTH.SESSION_HIJACKED');
@@ -208,7 +208,7 @@ describe('M2M Authentication & Scoped Resilience', () => {
         headers: getAuthHeaders(ctx.tenantId, token),
       },
       testEnv,
-      mockExecutionContext as any,
+      mockExecutionContext,
     );
 
     await assertApiResponse(res, 'AUTH.SESSION_HIJACKED');

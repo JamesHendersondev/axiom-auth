@@ -61,7 +61,7 @@ describe('Stripe Webhook Integration', () => {
         body: JSON.stringify(payload),
       },
       testEnv,
-      mockExecutionContext as any,
+      mockExecutionContext,
     );
 
     await assertApiResponse(res, 'BILLING.WEBHOOK_RECEIVED');
@@ -96,7 +96,7 @@ describe('Stripe Webhook Integration', () => {
         body: JSON.stringify(payload),
       },
       testEnv,
-      mockExecutionContext as any,
+      mockExecutionContext,
     );
     expect(res1.status).toBe(200);
 
@@ -108,7 +108,7 @@ describe('Stripe Webhook Integration', () => {
         body: JSON.stringify(payload),
       },
       testEnv,
-      mockExecutionContext as any,
+      mockExecutionContext,
     );
 
     expect(res2.status).toBe(200);
@@ -149,7 +149,7 @@ describe('Stripe Webhook Integration', () => {
         body: JSON.stringify(payload),
       },
       testEnv,
-      mockExecutionContext as any,
+      mockExecutionContext,
     );
 
     await assertApiResponse(res, 'BILLING.WEBHOOK_RECEIVED');

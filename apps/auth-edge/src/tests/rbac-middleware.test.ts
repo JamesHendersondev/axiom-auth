@@ -56,7 +56,7 @@ describe('RBAC Middleware Integration', () => {
         headers: getAuthHeaders(ctx.tenantId, token),
       },
       testEnv,
-      mockExecutionContext as any,
+      mockExecutionContext,
     );
 
     expect(res.status).toBe(200);
@@ -74,7 +74,7 @@ describe('RBAC Middleware Integration', () => {
         headers: getAuthHeaders(ctx.tenantId, token),
       },
       testEnv,
-      mockExecutionContext as any,
+      mockExecutionContext,
     );
 
     await assertApiResponse(res, 'AUTH.SESSION_HIJACKED');
@@ -91,7 +91,7 @@ describe('RBAC Middleware Integration', () => {
         headers: getAuthHeaders(ctx.tenantId, token),
       },
       testEnv,
-      mockExecutionContext as any,
+      mockExecutionContext,
     );
 
     await assertApiResponse(res, 'AUTH.SESSION_HIJACKED');

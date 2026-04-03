@@ -75,7 +75,7 @@ describe('MFA Lifecycle Integration', () => {
       '/v1/mfa/setup',
       { method: 'POST', headers: getAuthHeaders(tenantId, token) },
       testEnv,
-      mockExecutionContext as any,
+      mockExecutionContext,
     );
 
     const body = await assertApiResponse<{ qrCode: string; secret: string }>(
@@ -102,7 +102,7 @@ describe('MFA Lifecycle Integration', () => {
         body: JSON.stringify({ code: totp.generate() }),
       },
       testEnv,
-      mockExecutionContext as any,
+      mockExecutionContext,
     );
 
     await assertApiResponse(res, 'MFA.TOTP_ENABLED');
@@ -121,7 +121,7 @@ describe('MFA Lifecycle Integration', () => {
         body: JSON.stringify({ email: user.email, password: 'Password123!' }),
       },
       testEnv,
-      mockExecutionContext as any,
+      mockExecutionContext,
     );
 
     const body = await assertApiResponse<{ mfaRequired: boolean; mfaToken: string }>(
@@ -148,7 +148,7 @@ describe('MFA Lifecycle Integration', () => {
         body: JSON.stringify({ email: user.email, password: 'Password123!' }),
       },
       testEnv,
-      mockExecutionContext as any,
+      mockExecutionContext,
     );
 
     const loginBody = await assertApiResponse<{ mfaToken: string }>(loginRes, 'AUTH.MFA_REQUIRED');
@@ -163,7 +163,7 @@ describe('MFA Lifecycle Integration', () => {
         body: JSON.stringify({ mfaToken: loginBody.data.mfaToken, code: totp.generate() }),
       },
       testEnv,
-      mockExecutionContext as any,
+      mockExecutionContext,
     );
 
     await assertApiResponse(resMfa, 'AUTH.LOGIN_SUCCESS');

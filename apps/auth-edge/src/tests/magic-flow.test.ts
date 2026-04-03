@@ -76,7 +76,7 @@ describe('Magic Link Edge Flow', () => {
         body: JSON.stringify({ email: user.email, password }),
       },
       testEnv,
-      mockExecutionContext as any,
+      mockExecutionContext,
     );
 
     await assertApiResponse(res, 'AUTH.MAGIC_LINK_SENT');
@@ -91,7 +91,7 @@ describe('Magic Link Edge Flow', () => {
         body: JSON.stringify({ email: 'non-existent@axiom.com', password }),
       },
       testEnv,
-      mockExecutionContext as any,
+      mockExecutionContext,
     );
 
     await assertApiResponse(res, 'AUTH.MAGIC_LINK_SENT');
@@ -107,7 +107,7 @@ describe('Magic Link Edge Flow', () => {
         headers: getAuthHeaders(tenant.id),
       },
       testEnv,
-      mockExecutionContext as any,
+      mockExecutionContext,
     );
 
     expect(res.status).toBe(200);
@@ -132,7 +132,7 @@ describe('Magic Link Edge Flow', () => {
         headers: getAuthHeaders(tenant.id),
       },
       testEnv,
-      mockExecutionContext as any,
+      mockExecutionContext,
     );
 
     await assertApiResponse(res, 'AUTH.INVALID_SESSION');
@@ -146,7 +146,7 @@ describe('Magic Link Edge Flow', () => {
         headers: getAuthHeaders(tenant.id),
       },
       testEnv,
-      mockExecutionContext as any,
+      mockExecutionContext,
     );
 
     await assertApiResponse(res, 'AUTH.INVALID_SESSION');
