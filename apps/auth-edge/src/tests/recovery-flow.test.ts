@@ -71,4 +71,35 @@ describe('Account Recovery Security Flow', () => {
   afterAll(async () => {
     await ctx.teardown();
   });
+
+  it('should enforce the one-time-use (atomic burn) constraint on recovery tokens', async () => {
+    const token = await ctx.recoveryTokenService.generateToken(user.email, tenant.id);
+
+    const firstRes = await testApp.request(
+      '/v1/auth/password/reset',
+      {
+        method: 'POST',
+        headers: getAuthHeaders(tenant.id),
+        body: JSON.stringify({ token, newPassword }),
+      },
+      testEnv,
+      mockExecutionContext,
+    );
+
+    await assertApiResponse(firstRes, 'SYSTEM.SUCCESS');
+
+    const secondRes = await testApp.request(
+      '/v1/auth/password/reset',
+      {
+        method: 'POST',
+        headers: getAuthHeaders(tenant.id),
+        body: JSON.stringify({ token, newPassword: 'HackerPassword789!' }),
+      },
+      testEnv,
+      mockExecutionContext,
+    );
+
+    await assertApiResponse(secondRes, 'AUTH.INVALID_SESSION');
+    expect(secondRes.status).toBe(401);
+  });
 });
