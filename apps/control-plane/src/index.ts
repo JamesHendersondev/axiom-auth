@@ -1,4 +1,5 @@
 import 'reflect-metadata';
+import '@/otel';
 import { STREAM_CONFIG } from '@axiom/config';
 import { IoRedisAdapter, Redis, RedisService, StreamConsumer } from '@axiom/core';
 import { connect, UnitOfWork } from '@axiom/database';

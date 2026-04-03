@@ -1,3 +1,4 @@
+import { logger } from '@axiom/utils';
 import { getNodeAutoInstrumentations } from '@opentelemetry/auto-instrumentations-node';
 import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-proto';
 import { Resource } from '@opentelemetry/resources';
@@ -11,4 +12,21 @@ const sdk = new NodeSDK({
   }),
   traceExporter: new OTLPTraceExporter(),
   instrumentations: [getNodeAutoInstrumentations()],
+});
+
+sdk.start();
+
+process.on('SIGTERM', () => {
+  sdk
+    .shutdown()
+    .then(() => logger.info('Tracing terminated'))
+    .catch((error) => logger.error('Error terminating tracing', error))
+    .finally(() => process.exit(0));
+});
+process.on('SIGINT', () => {
+  sdk
+    .shutdown()
+    .then(() => logger.info('Tracing terminated'))
+    .catch((error) => logger.error('Error terminating tracing', error))
+    .finally(() => process.exit(0));
 });
