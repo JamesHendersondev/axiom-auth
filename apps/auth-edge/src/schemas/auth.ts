@@ -1,4 +1,5 @@
 /** biome-ignore-all lint/style/useNamingConvention: It's okay for validations. */
+
 import * as v from 'valibot';
 
 const Email = v.pipe(
@@ -27,18 +28,19 @@ export const M2MTokenSchema = v.object({
   client_id: v.pipe(v.string(), v.nonEmpty('client_id is required.')),
   client_secret: v.pipe(v.string(), v.nonEmpty('client_secret is required.')),
 });
-
-// ------------------------------ Body Schema------------------------------
 export type M2MTokenType = v.InferInput<typeof M2MTokenSchema>;
 
-// Schemas and types for user login requests
+export const ForgotPasswordSchema = v.object({
+  email: v.pipe(v.string(), v.email()),
+});
+export type ForgotPasswordSchemaType = v.InferInput<typeof ForgotPasswordSchema>;
+
 export const LoginSchema = v.object({
   email: Email,
   password: Password,
 });
 export type LoginType = v.InferInput<typeof LoginSchema>;
 
-// Schemas and types for user registration requests
 export const RegisterSchema = v.object({
   name: v.optional(Name),
   email: Email,
@@ -46,22 +48,17 @@ export const RegisterSchema = v.object({
 });
 export type RegisterType = v.InferInput<typeof RegisterSchema>;
 
-// Schemas and types for TOTP (MFA) Code Activation
 export const MfaSetupSchema = v.object({
   code: v.pipe(v.string(), v.length(6)),
 });
 export type MfaSetupType = v.InferInput<typeof MfaSetupSchema>;
 
-// Schemas and types for MFA Verification
 export const MfaVerifySchema = v.object({
   mfaToken: v.string('MFA Token is required'),
   code: v.string('Code is required'),
 });
 export type MfaVerifyType = v.InferInput<typeof MfaVerifySchema>;
 
-// ------------------------ Header schema-------------------------------
-
-// Schemas and types for authenticated requests (requires X-Tenant-Id header)
 export const AuthHeadersSchema = v.object({
   'x-tenant-id': v.pipe(v.string(), v.uuid()),
 });
