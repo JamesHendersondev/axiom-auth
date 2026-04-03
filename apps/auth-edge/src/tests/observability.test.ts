@@ -5,9 +5,7 @@ import { afterAll, describe, expect, it, vi } from 'vitest';
 import instrumentedApp, { app as rawApp } from '../index';
 
 describe('Observability Propagation', () => {
-  const testEnv = {
-    ...getTestBindings(),
-  };
+  const testEnv = { ...getTestBindings() };
 
   afterAll(async () => {
     await close();
@@ -22,11 +20,6 @@ describe('Observability Propagation', () => {
       slug: `obs-test-${crypto.randomUUID()}`,
     });
 
-    (rawApp as any).get('/v1/test-trace-outbound', async () => {
-      await fetch('https://api.external-service.com/data');
-      return Response.json({ ok: true });
-    });
-
     const mockFetch = vi.fn().mockImplementation(async () => {
       return new Response(JSON.stringify({ success: true }), {
         status: 200,
@@ -34,6 +27,11 @@ describe('Observability Propagation', () => {
       });
     });
     vi.stubGlobal('fetch', mockFetch);
+
+    (rawApp as any).get('/v1/test-trace-outbound', async () => {
+      await fetch('https://api.external-service.com/data');
+      return Response.json({ ok: true });
+    });
 
     const request = new Request('http://localhost/v1/test-trace-outbound', {
       method: 'GET',
@@ -52,15 +50,14 @@ describe('Observability Propagation', () => {
       (call) => !call[0].toString().includes('localhost'),
     );
 
-    if (!outboundCall) {
-      throw new Error('Outbound fetch call to external service was not captured');
-    }
+    if (!outboundCall) throw new Error('Outbound fetch call was not captured');
 
     const [input, init] = outboundCall;
     const headers = new Headers((input instanceof Request ? input.headers : init?.headers) as any);
     const traceparent = headers.get('traceparent');
 
-    const traceparentRegex = /^00-[0-9a-f]{32}-[0-9a-f]{16}-[0-9a-f]{2}$/;
-    expect(traceparent).toMatch(traceparentRegex);
+    expect(traceparent).toMatch(/^00-[0-9a-f]{32}-[0-9a-f]{16}-[0-9a-f]{2}$/);
+
+    vi.unstubAllGlobals();
   });
 });

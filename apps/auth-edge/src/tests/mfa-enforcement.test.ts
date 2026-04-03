@@ -4,7 +4,12 @@
 import { UserRole } from '@axiom/config';
 import { TestContext } from '@axiom/core';
 import { insertTenant, insertUser, schema } from '@axiom/database';
-import { assertApiResponse, getAuthHeaders, getTestBindings } from '@axiom/utils/testing';
+import {
+  assertApiResponse,
+  getAuthHeaders,
+  getTestBindings,
+  mockExecutionContext,
+} from '@axiom/utils/testing';
 import { Secret, TOTP } from 'otpauth';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { app } from '../index';
@@ -70,14 +75,7 @@ describe('MFA Lifecycle Integration', () => {
       '/v1/mfa/setup',
       { method: 'POST', headers: getAuthHeaders(tenantId, token) },
       testEnv,
-      {
-        waitUntil: () => {
-          /* No-op for testing */
-        },
-        passThroughOnException: () => {
-          /* No-op for testing */
-        },
-      } as any,
+      mockExecutionContext as any,
     );
 
     const body = await assertApiResponse<{ qrCode: string; secret: string }>(
@@ -104,14 +102,7 @@ describe('MFA Lifecycle Integration', () => {
         body: JSON.stringify({ code: totp.generate() }),
       },
       testEnv,
-      {
-        waitUntil: () => {
-          /* No-op for testing */
-        },
-        passThroughOnException: () => {
-          /* No-op for testing */
-        },
-      } as any,
+      mockExecutionContext as any,
     );
 
     await assertApiResponse(res, 'MFA.TOTP_ENABLED');
@@ -130,14 +121,7 @@ describe('MFA Lifecycle Integration', () => {
         body: JSON.stringify({ email: user.email, password: 'Password123!' }),
       },
       testEnv,
-      {
-        waitUntil: () => {
-          /* No-op for testing */
-        },
-        passThroughOnException: () => {
-          /* No-op for testing */
-        },
-      } as any,
+      mockExecutionContext as any,
     );
 
     const body = await assertApiResponse<{ mfaRequired: boolean; mfaToken: string }>(
@@ -164,14 +148,7 @@ describe('MFA Lifecycle Integration', () => {
         body: JSON.stringify({ email: user.email, password: 'Password123!' }),
       },
       testEnv,
-      {
-        waitUntil: () => {
-          /* No-op for testing */
-        },
-        passThroughOnException: () => {
-          /* No-op for testing */
-        },
-      } as any,
+      mockExecutionContext as any,
     );
 
     const loginBody = await assertApiResponse<{ mfaToken: string }>(loginRes, 'AUTH.MFA_REQUIRED');
@@ -186,14 +163,7 @@ describe('MFA Lifecycle Integration', () => {
         body: JSON.stringify({ mfaToken: loginBody.data.mfaToken, code: totp.generate() }),
       },
       testEnv,
-      {
-        waitUntil: () => {
-          /* No-op for testing */
-        },
-        passThroughOnException: () => {
-          /* No-op for testing */
-        },
-      } as any,
+      mockExecutionContext as any,
     );
 
     await assertApiResponse(resMfa, 'AUTH.LOGIN_SUCCESS');

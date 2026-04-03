@@ -9,6 +9,7 @@ import {
   extractRefreshCookie,
   getAuthHeaders,
   getTestBindings,
+  mockExecutionContext,
 } from '@axiom/utils/testing';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { app } from '../index';
@@ -38,6 +39,7 @@ const registerUser = async (email: string, password: string, name: string, tenan
       body: JSON.stringify({ email, password, name }),
     },
     testEnv,
+    mockExecutionContext as any,
   );
 
   return await assertApiResponse(res, 'AUTH.REGISTER_SUCCESS');
@@ -52,6 +54,7 @@ const loginUser = async (email: string, password: string, tenantId: string) => {
       body: JSON.stringify({ email, password }),
     },
     testEnv,
+    mockExecutionContext as any,
   );
 
   return await assertApiResponse<{
@@ -82,6 +85,7 @@ const refreshToken = async (cookiePair: string, tenantId: string) => {
       },
     },
     testEnv,
+    mockExecutionContext as any,
   );
 
   return await assertApiResponse<{ accessToken: string }>(res, 'AUTH.REFRESH_SUCCESS');
@@ -170,6 +174,7 @@ describe('Session Management & Token Rotation', () => {
         },
       },
       testEnv,
+      mockExecutionContext as any,
     );
 
     await assertApiResponse(resAgain, 'AUTH.INVALID_SESSION');
@@ -189,6 +194,7 @@ describe('Session Management & Token Rotation', () => {
         },
       },
       testEnv,
+      mockExecutionContext as any,
     );
 
     const setCookieLogout = logOutRes.headers.get('set-cookie');
