@@ -7,6 +7,7 @@ import {
   UnitOfWork,
 } from '@axiom/database';
 import { env } from '@axiom/utils/env';
+import { RecoveryTokenService } from '@/services/recovery-token.service';
 import { KeyService } from '../crypto/key.service';
 import { TokenService } from '../crypto/token.service';
 import { IoRedisAdapter } from '../infrastructure/redis/adapters/ioredis.adapter';
@@ -31,6 +32,7 @@ export class TestContext {
   public readonly redisPrefix: string;
   public mfaService: MfaService;
   public magicLinkService: MagicLinkService;
+  public recoveryTokenService: RecoveryTokenService;
 
   private constructor(tenantId: string, pepper: string) {
     this.tenantId = tenantId;
@@ -59,6 +61,7 @@ export class TestContext {
       this.redis,
     );
     this.magicLinkService = new MagicLinkService(this.uow, this.redis);
+    this.recoveryTokenService = new RecoveryTokenService(this.redis);
   }
 
   static async create(tenantId = crypto.randomUUID(), pepper = 'test-pepper-secret-value-123456') {
