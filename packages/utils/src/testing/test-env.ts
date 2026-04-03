@@ -12,6 +12,8 @@ export const getTestBindings = (prefix?: string) => ({
   REDIS_PREFIX: prefix,
   STRIPE_SECRET_KEY: 'sk_test_dummy_key',
   STRIPE_WEBHOOK_SECRET: 'whsec_dummy_secret',
+  OTEL_EXPORTER_OTLP_ENDPOINT: 'http://localhost:4318',
+  OTEL_EXPORTER_OTLP_HEADERS: 'test-key',
 });
 
 export type TestBindings = ReturnType<typeof getTestBindings>;

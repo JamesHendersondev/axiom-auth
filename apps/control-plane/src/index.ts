@@ -31,13 +31,13 @@ class HttpServer {
   }
 
   private metricsGuard(request: FastifyRequest, _reply: FastifyReply) {
-    const expectedToken = process.env.METRICS_SCRAPE_TOKEN;
-    const receivedToken = request.headers['x-metrics-token'] ?? '';
+    const expectedToken = process.env.METRICS_SCRAPE_TOKEN ?? '';
+    const rawHeader = request.headers['x-metrics-token'];
 
-    const expectedBuffer = Buffer.from(expectedToken ?? '');
-    const receivedBuffer = Buffer.from(
-      Array.isArray(receivedToken) ? receivedToken[0] : receivedToken,
-    );
+    const receivedToken = Array.isArray(rawHeader) ? rawHeader[0] : (rawHeader ?? '');
+
+    const expectedBuffer = Buffer.from(expectedToken);
+    const receivedBuffer = Buffer.from(receivedToken);
 
     if (
       expectedBuffer.length !== receivedBuffer.length ||
