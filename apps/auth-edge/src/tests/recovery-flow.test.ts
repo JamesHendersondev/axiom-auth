@@ -102,4 +102,34 @@ describe('Account Recovery Security Flow', () => {
     await assertApiResponse(secondRes, 'AUTH.INVALID_SESSION');
     expect(secondRes.status).toBe(401);
   });
+  it('should revoke all active sessions globally upon a successful password reset', async () => {
+    await ctx.sessionService.createSession(user.id, 'Desktop Browser', '1.1.1.1');
+    await ctx.sessionService.createSession(user.id, 'Mobile App', '2.2.2.2');
+
+    const sessionsBefore = await ctx.db.query.sessions.findMany({
+      where: (s, { eq }) => eq(s.userId, user.id),
+    });
+    expect(sessionsBefore.length).toBe(2);
+
+    const token = await ctx.recoveryTokenService.generateToken(user.email, tenant.id);
+
+    const resetRes = await testApp.request(
+      '/v1/auth/password/reset',
+      {
+        method: 'POST',
+        headers: getAuthHeaders(tenant.id),
+        body: JSON.stringify({ token, newPassword: 'FinalSecurePassword!@#' }),
+      },
+      testEnv,
+      mockExecutionContext,
+    );
+
+    await assertApiResponse(resetRes, 'SYSTEM.SUCCESS');
+
+    const sessionsAfter = await ctx.db.query.sessions.findMany({
+      where: (s, { eq }) => eq(s.userId, user.id),
+    });
+
+    expect(sessionsAfter.length).toBe(0);
+  });
 });
