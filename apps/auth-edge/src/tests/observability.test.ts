@@ -1,5 +1,5 @@
 import { close, connect, schema } from '@axiom/database';
-import { getTestBindings } from '@axiom/utils/testing';
+import { getTestBindings, mockExecutionContext } from '@axiom/utils/testing';
 import type { ExecutionContext } from '@cloudflare/workers-types';
 import { afterAll, describe, expect, it, vi } from 'vitest';
 import instrumentedApp, { app as rawApp } from '../index';
@@ -44,12 +44,7 @@ describe('Observability Propagation', () => {
       await instrumentedApp.fetch(
         request as any,
         testEnv as any,
-        {
-          waitUntil: (promise: Promise<unknown>) => promise,
-          passThroughOnException: () => {
-            // Intentionally empty for test mock
-          },
-        } as unknown as ExecutionContext,
+        mockExecutionContext as unknown as ExecutionContext,
       );
     }
 
