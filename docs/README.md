@@ -67,6 +67,7 @@ _Practical details for backend developers building features._
 - **[Node.js SDK](./packages/axiom-node/README.md)**: Official library for integrating Axiom into Node.js backends (Express, Fastify, NestJS).
 - **[Data Portability & Exports](./guides/12-DATA_PORTABILITY.md)**: Technical spec for the JSONL export format and password migration.
 - **[Passwordless Auth (Magic Links)](./guides/13-PASSWORDLESS_FLOW.md)**: Stateful nonce architecture and replay protection.
+- **[Observability & Tracing](./guides/14-observability-tracing.md)**: Distributed tracing waterfalls and OTel configuration. <-- ADD THIS LINE
 
 ### 📚 Reference
 
