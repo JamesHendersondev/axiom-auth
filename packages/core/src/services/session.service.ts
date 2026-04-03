@@ -84,4 +84,10 @@ export class SessionService {
       await scope.db.delete(schema.sessions).where(eq(schema.sessions.id, sessionId));
     });
   }
+
+  async revokeAllUserSessions(userId: string): Promise<void> {
+    await this.unitOfWork.execute(async (scope) => {
+      await scope.db.delete(schema.sessions).where(eq(schema.sessions.userId, userId));
+    });
+  }
 }

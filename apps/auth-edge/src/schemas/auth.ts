@@ -35,6 +35,17 @@ export const ForgotPasswordSchema = v.object({
 });
 export type ForgotPasswordSchemaType = v.InferInput<typeof ForgotPasswordSchema>;
 
+export const ResetPasswordSchema = v.object({
+  token: v.pipe(v.string(), v.nonEmpty()),
+  newPassword: v.pipe(
+    v.string(),
+    v.minLength(8, 'Password must be at least 8 characters.'),
+    v.maxLength(100),
+  ),
+});
+
+export type ResetPasswordSchemaType = v.InferInput<typeof ResetPasswordSchema>;
+
 export const LoginSchema = v.object({
   email: Email,
   password: Password,

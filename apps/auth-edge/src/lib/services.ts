@@ -106,5 +106,6 @@ export const createServices = (
     entitlementService,
     magicLinkService,
     recoveryTokenService,
+    sessionService,
   };
 };
