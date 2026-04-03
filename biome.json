@@ -1,156 +1,156 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.4.9/schema.json",
-  "vcs": {
-    "enabled": true,
-    "clientKind": "git",
-    "useIgnoreFile": true
-  },
-  "files": {
-    "ignoreUnknown": true,
-    "includes": ["**/*.js", "**/*.jsx", "**/*.ts", "**/*.tsx", "**/*.json"],
-    "maxSize": 1048576
-  },
-  "formatter": {
-    "enabled": false
-  },
-  "linter": {
-    "enabled": true,
-    "rules": {
-      "recommended": true,
-      "correctness": {
-        "noUnusedImports": "warn",
-        "noUnusedVariables": "warn",
-        "useExhaustiveDependencies": "warn",
-        "noConstAssign": "error",
-        "noGlobalObjectCalls": "error",
-        "noInvalidConstructorSuper": "error",
-        "noUnreachable": "warn",
-        "noUnsafeFinally": "error",
-        "noUndeclaredVariables": "error",
-        "useHookAtTopLevel": "error",
-        "useValidTypeof": "error",
-        "useIsNan": "error"
-      },
-      "suspicious": {
-        "noExplicitAny": "warn",
-        "noConsole": "warn",
-        "noDoubleEquals": "error",
-        "noDebugger": "error",
-        "noEmptyBlockStatements": "error",
-        "noDuplicateClassMembers": "error",
-        "noDuplicateObjectKeys": "error",
-        "noDuplicateParameters": "error",
-        "noRedeclare": "error",
-        "noShadowRestrictedNames": "error",
-        "noTsIgnore": "error",
-        "useAdjacentOverloadSignatures": "error",
-        "noVar": "error"
-      },
-      "style": {
-        "useBlockStatements": "off",
-        "noNonNullAssertion": "warn",
-        "useImportType": "error",
-        "useNodejsImportProtocol": "error",
-        "useTemplate": "error",
-        "useConst": "error",
-        "useExportType": "error",
-        "useShorthandAssign": "error",
-        "useNamingConvention": "warn",
-        "useConsistentArrayType": {
-          "level": "error",
-          "options": {
-            "syntax": "shorthand"
-          }
-        },
-        "noRestrictedImports": {
-          "level": "error",
-          "options": {
-            "patterns": [
-              {
-                "group": ["lodash/*", "!lodash/get"],
-                "message": "Prefer native methods or specific lodash utilities."
-              }
-            ]
-          }
-        },
-        "useArrayLiterals": "error"
-      },
-      "complexity": {
-        "noBannedTypes": "error",
-        "noForEach": "off",
-        "noUselessConstructor": "error",
-        "noUselessTypeConstraint": "error",
-        "useArrowFunction": "warn",
-        "useFlatMap": "error",
-        "useLiteralKeys": "error",
-        "noExcessiveCognitiveComplexity": "warn"
-      },
-      "performance": {
-        "noDelete": "error",
-        "noAccumulatingSpread": "warn"
-      },
-      "security": {
-        "noSecrets": {
-          "level": "error",
-          "options": {
-            "entropyThreshold": 40
-          }
-        },
-        "noGlobalEval": "error"
-      },
-      "nursery": {
-        "useSortedClasses": "off"
-      }
-    }
-  },
-  "javascript": {
-    "parser": {
-      "unsafeParameterDecoratorsEnabled": true
-    },
-    "formatter": {
-      "enabled": false
-    }
-  },
-  "json": {
-    "parser": {
-      "allowComments": true,
-      "allowTrailingCommas": true
-    },
-    "formatter": {
-      "enabled": false
-    }
-  },
-  "overrides": [
-    {
-      "includes": ["**/*.test.ts", "**/*.test.tsx", "**/__tests__/**"],
-      "linter": {
-        "rules": {
-          "suspicious": {
-            "noExplicitAny": "off"
-          },
-          "style": {
-            "noNonNullAssertion": "off"
-          },
-          "complexity": {
-            "useArrowFunction": "off"
-          }
-        }
-      }
-    },
-    {
-      "includes": ["**/*.svelte", "**/*.astro", "**/*.vue"],
-      "linter": {
-        "rules": {
-          "style": {
-            "useConst": "off",
-            "useImportType": "off"
-          },
-          "correctness": {
-            "noUnusedVariables": "off",
-            "noUnusedImports": "off"
-          }
-        }
-      }
-    }
-  ]
+	"$schema": "https://biomejs.dev/schemas/2.4.10/schema.json",
+	"vcs": {
+		"enabled": true,
+		"clientKind": "git",
+		"useIgnoreFile": true
+	},
+	"files": {
+		"ignoreUnknown": true,
+		"includes": ["**/*.js", "**/*.jsx", "**/*.ts", "**/*.tsx", "**/*.json"],
+		"maxSize": 1048576
+	},
+	"formatter": {
+		"enabled": false
+	},
+	"linter": {
+		"enabled": true,
+		"rules": {
+			"recommended": true,
+			"correctness": {
+				"noUnusedImports": "warn",
+				"noUnusedVariables": "warn",
+				"useExhaustiveDependencies": "warn",
+				"noConstAssign": "error",
+				"noGlobalObjectCalls": "error",
+				"noInvalidConstructorSuper": "error",
+				"noUnreachable": "warn",
+				"noUnsafeFinally": "error",
+				"noUndeclaredVariables": "error",
+				"useHookAtTopLevel": "error",
+				"useValidTypeof": "error",
+				"useIsNan": "error"
+			},
+			"suspicious": {
+				"noExplicitAny": "warn",
+				"noConsole": "warn",
+				"noDoubleEquals": "error",
+				"noDebugger": "error",
+				"noEmptyBlockStatements": "error",
+				"noDuplicateClassMembers": "error",
+				"noDuplicateObjectKeys": "error",
+				"noDuplicateParameters": "error",
+				"noRedeclare": "error",
+				"noShadowRestrictedNames": "error",
+				"noTsIgnore": "error",
+				"useAdjacentOverloadSignatures": "error",
+				"noVar": "error"
+			},
+			"style": {
+				"useBlockStatements": "off",
+				"noNonNullAssertion": "warn",
+				"useImportType": "error",
+				"useNodejsImportProtocol": "error",
+				"useTemplate": "error",
+				"useConst": "error",
+				"useExportType": "error",
+				"useShorthandAssign": "error",
+				"useNamingConvention": "warn",
+				"useConsistentArrayType": {
+					"level": "error",
+					"options": {
+						"syntax": "shorthand"
+					}
+				},
+				"noRestrictedImports": {
+					"level": "error",
+					"options": {
+						"patterns": [
+							{
+								"group": ["lodash/*", "!lodash/get"],
+								"message": "Prefer native methods or specific lodash utilities."
+							}
+						]
+					}
+				},
+				"useArrayLiterals": "error"
+			},
+			"complexity": {
+				"noBannedTypes": "error",
+				"noForEach": "off",
+				"noUselessConstructor": "error",
+				"noUselessTypeConstraint": "error",
+				"useArrowFunction": "warn",
+				"useFlatMap": "error",
+				"useLiteralKeys": "error",
+				"noExcessiveCognitiveComplexity": "warn"
+			},
+			"performance": {
+				"noDelete": "error",
+				"noAccumulatingSpread": "warn"
+			},
+			"security": {
+				"noSecrets": {
+					"level": "error",
+					"options": {
+						"entropyThreshold": 40
+					}
+				},
+				"noGlobalEval": "error"
+			},
+			"nursery": {
+				"useSortedClasses": "off"
+			}
+		}
+	},
+	"javascript": {
+		"parser": {
+			"unsafeParameterDecoratorsEnabled": true
+		},
+		"formatter": {
+			"enabled": false
+		}
+	},
+	"json": {
+		"parser": {
+			"allowComments": true,
+			"allowTrailingCommas": true
+		},
+		"formatter": {
+			"enabled": false
+		}
+	},
+	"overrides": [
+		{
+			"includes": ["**/*.test.ts", "**/*.test.tsx", "**/__tests__/**"],
+			"linter": {
+				"rules": {
+					"suspicious": {
+						"noExplicitAny": "off"
+					},
+					"style": {
+						"noNonNullAssertion": "off"
+					},
+					"complexity": {
+						"useArrowFunction": "off"
+					}
+				}
+			}
+		},
+		{
+			"includes": ["**/*.svelte", "**/*.astro", "**/*.vue"],
+			"linter": {
+				"rules": {
+					"style": {
+						"useConst": "off",
+						"useImportType": "off"
+					},
+					"correctness": {
+						"noUnusedVariables": "off",
+						"noUnusedImports": "off"
+					}
+				}
+			}
+		}
+	]
 }
