@@ -102,4 +102,10 @@ export class UserRepository {
       .returning();
     return user;
   }
+  async updatePassword(userId: string, provider: string, newHash: string): Promise<void> {
+    await this.db
+      .update(identities)
+      .set({ passwordHash: newHash })
+      .where(orm.and(orm.eq(identities.userId, userId), orm.eq(identities.provider, provider)));
+  }
 }

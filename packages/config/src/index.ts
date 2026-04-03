@@ -75,6 +75,9 @@ export enum AxiomEvent {
 
   // Magic Links
   MAGIC_LINK_REQUESTED = 'AUTH.MAGIC_LINK_REQUESTED',
+
+  // account password reset
+  PASSWORD_RECOVERY_REQUESTED = 'AUTH.PASSWORD_RECOVERY_REQUESTED',
 }
 
 export const KMS_CONFIG = {

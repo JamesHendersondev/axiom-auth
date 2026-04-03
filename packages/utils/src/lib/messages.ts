@@ -32,6 +32,11 @@ export const MESSAGES = {
       message: 'If an account exists with this email, a magic link has been sent to your inbox.',
       code: 'MAGIC_LINK_SENT',
     },
+    RECOVERY_EMAIL_SENT: {
+      status: 200,
+      message: 'If an account exists with this email, a recovery link has been sent to your inbox.',
+      code: 'RECOVERY_EMAIL_SENT',
+    },
     BREACHED_PASSWORD: {
       status: 400,
       message:

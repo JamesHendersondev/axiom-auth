@@ -24,6 +24,7 @@ export * from './services/entitlement.service.ts';
 export * from './services/export-stream.service.ts';
 export * from './services/magic-link.service.ts';
 export * from './services/outbox-sweeper.service';
+export * from './services/recovery-token.service';
 export * from './services/session.service.ts';
 export * from './testing';
 export * from './testing/test-context';
