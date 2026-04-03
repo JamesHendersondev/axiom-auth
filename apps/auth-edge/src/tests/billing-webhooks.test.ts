@@ -13,7 +13,7 @@ import {
   schema,
 } from '@axiom/database';
 import { env } from '@axiom/utils/env';
-import { assertApiResponse, getTestBindings } from '@axiom/utils/testing';
+import { assertApiResponse, getTestBindings, mockExecutionContext } from '@axiom/utils/testing';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { app } from '../index';
 
@@ -61,6 +61,7 @@ describe('Stripe Webhook Integration', () => {
         body: JSON.stringify(payload),
       },
       testEnv,
+      mockExecutionContext as any,
     );
 
     await assertApiResponse(res, 'BILLING.WEBHOOK_RECEIVED');
@@ -95,6 +96,7 @@ describe('Stripe Webhook Integration', () => {
         body: JSON.stringify(payload),
       },
       testEnv,
+      mockExecutionContext as any,
     );
     expect(res1.status).toBe(200);
 
@@ -106,6 +108,7 @@ describe('Stripe Webhook Integration', () => {
         body: JSON.stringify(payload),
       },
       testEnv,
+      mockExecutionContext as any,
     );
 
     expect(res2.status).toBe(200);
@@ -146,6 +149,7 @@ describe('Stripe Webhook Integration', () => {
         body: JSON.stringify(payload),
       },
       testEnv,
+      mockExecutionContext as any,
     );
 
     await assertApiResponse(res, 'BILLING.WEBHOOK_RECEIVED');

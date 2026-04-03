@@ -2,7 +2,12 @@
 import { AUTH_CONFIG } from '@axiom/config';
 import { TestContext } from '@axiom/core';
 import { insertIdentity, insertTenant, insertUser, type schema } from '@axiom/database';
-import { assertApiResponse, getAuthHeaders, getTestBindings } from '@axiom/utils/testing';
+import {
+  assertApiResponse,
+  getAuthHeaders,
+  getTestBindings,
+  mockExecutionContext,
+} from '@axiom/utils/testing';
 import { Hono } from 'hono';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { app } from '../index';
@@ -71,6 +76,7 @@ describe('Magic Link Edge Flow', () => {
         body: JSON.stringify({ email: user.email, password }),
       },
       testEnv,
+      mockExecutionContext as any,
     );
 
     await assertApiResponse(res, 'AUTH.MAGIC_LINK_SENT');
@@ -85,6 +91,7 @@ describe('Magic Link Edge Flow', () => {
         body: JSON.stringify({ email: 'non-existent@axiom.com', password }),
       },
       testEnv,
+      mockExecutionContext as any,
     );
 
     await assertApiResponse(res, 'AUTH.MAGIC_LINK_SENT');
@@ -100,6 +107,7 @@ describe('Magic Link Edge Flow', () => {
         headers: getAuthHeaders(tenant.id),
       },
       testEnv,
+      mockExecutionContext as any,
     );
 
     expect(res.status).toBe(200);
@@ -124,6 +132,7 @@ describe('Magic Link Edge Flow', () => {
         headers: getAuthHeaders(tenant.id),
       },
       testEnv,
+      mockExecutionContext as any,
     );
 
     await assertApiResponse(res, 'AUTH.INVALID_SESSION');
@@ -137,6 +146,7 @@ describe('Magic Link Edge Flow', () => {
         headers: getAuthHeaders(tenant.id),
       },
       testEnv,
+      mockExecutionContext as any,
     );
 
     await assertApiResponse(res, 'AUTH.INVALID_SESSION');
