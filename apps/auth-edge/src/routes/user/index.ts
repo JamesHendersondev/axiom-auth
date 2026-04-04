@@ -80,4 +80,14 @@ userRouter.get('/me/sessions', async (c) => {
   return c.get('success')(c, sessionList, 'SYSTEM.SUCCESS');
 });
 
+userRouter.delete('/me/sessions/:sessionId', async (c) => {
+  const { sessionService } = c.get('services');
+  const authUser = c.get('user');
+  const sessionId = c.req.param('sessionId');
+
+  await sessionService.revokeSession(sessionId, authUser.sub);
+
+  return c.get('success')(c, {}, 'SYSTEM.SUCCESS');
+});
+
 export default userRouter;
