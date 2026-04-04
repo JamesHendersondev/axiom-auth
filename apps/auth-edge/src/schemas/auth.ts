@@ -85,3 +85,8 @@ export const AuthHeadersSchema = v.object({
   'x-tenant-id': v.pipe(v.string(), v.uuid()),
 });
 export type AuthHeadersType = v.InferInput<typeof AuthHeadersSchema>;
+
+export const VerifyEmailSchema = v.object({
+  token: v.pipe(v.string(), v.nonEmpty('Verification token is required.')),
+});
+export type VerifyEmailType = v.InferInput<typeof VerifyEmailSchema>;
