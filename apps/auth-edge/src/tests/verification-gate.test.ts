@@ -12,11 +12,14 @@ import {
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { app } from '../index';
 import { clearServicesCache } from '../lib/services';
+import * as servicesLib from '@/lib/services';
 import { servicesMiddleware } from '@/middleware/services';
 import requireAuth from '@/middleware/auth';
 import { requirePermission } from '@/middleware/rbac';
 import { validate } from '@/middleware/validation';
 import { AuthHeadersSchema } from '@/schemas/auth';
+import { CookieService } from '@/lib/cookie.service';
+import { ClientService } from '@/lib/client.service';
 
 vi.mock('@axiom/utils', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@axiom/utils')>();
@@ -38,15 +41,37 @@ describe('Email Verification & Gated Access Suite', () => {
     tenantId = ctx.tenantId;
 
     testEnv = getTestBindings(ctx.redisPrefix);
-
     await ctx.keyService.generateKey('active');
 
     /**
-     * SETUP TEST-ONLY ROUTES
-     * We define these ad-hoc to guarantee a clean middleware stack:
-     * validate (Headers) -> services (Init) -> auth (User) -> rbac (Permission)
+     * SERVICE INJECTION MOCK
+     * We force the app to use the TestContext services (backed by ioredis/TCP).
+     * This avoids connection protocol mismatches between Upstash/HTTP and ioredis.
      */
+    vi.spyOn(servicesLib, 'createServices').mockImplementation(
+      () =>
+        ({
+          authService: ctx.authService,
+          redisService: ctx.redis,
+          tokenService: ctx.tokenService,
+          passwordService: ctx.passwordService,
+          uof: ctx.uow,
+          mfaService: ctx.mfaService,
+          verificationService: ctx.verificationService,
+          sessionService: ctx.sessionService,
+          recoveryTokenService: ctx.recoveryTokenService,
+          magicLinkService: ctx.magicLinkService,
+          cookieService: new CookieService(),
+          clientService: new ClientService(),
+          oauthStateService: {} as any,
+          stripeService: {} as any,
+          entitlementService: {} as any,
+        }) as any,
+    );
 
+    /**
+     * SETUP TEST ROUTES
+     */
     app.get(
       '/v1/test/sensitive-action',
       validate({ headerSchema: AuthHeadersSchema }),
@@ -71,6 +96,7 @@ describe('Email Verification & Gated Access Suite', () => {
 
   afterAll(async () => {
     await ctx.teardown();
+    vi.restoreAllMocks();
   });
 
   it('1. [RBAC] should block unverified humans from permission-guarded routes', async () => {
@@ -165,6 +191,7 @@ describe('Email Verification & Gated Access Suite', () => {
 
   it('5. [Logic] should verify email and burn token atomically', async () => {
     const user = await insertUser(ctx.db, tenantId, { emailVerifiedAt: null });
+
     const token = await ctx.verificationService.generateToken(user.email, tenantId);
 
     const res1 = await app.request(
@@ -198,6 +225,7 @@ describe('Email Verification & Gated Access Suite', () => {
 
     await assertApiResponse(res2, 'AUTH.INVALID_SESSION');
   });
+
   it('6. [RateLimit] should enforce cooldown on verification resends', async () => {
     const user = await insertUser(ctx.db, tenantId, { emailVerifiedAt: null });
     const token = await ctx.tokenService.signAccessToken({
