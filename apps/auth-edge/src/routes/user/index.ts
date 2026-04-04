@@ -61,4 +61,23 @@ userRouter.patch('/me', validate({ bodySchema: UpdateProfileSchema }), async (c)
   return c.get('success')(c, profile, 'SYSTEM.SUCCESS');
 });
 
+userRouter.get('/me/sessions', async (c) => {
+  const { sessionService } = c.get('services');
+  const authUser = c.get('user');
+
+  const sessions = await sessionService.getSessionsByUserId(authUser.sub);
+
+  const sessionList = sessions.map((s) => ({
+    id: s.id,
+    ipAddress: s.ipAddress,
+    userAgent: s.userAgent,
+    createdAt: s.createdAt,
+    lastActiveAt: s.lastActiveAt,
+    expiresAt: s.expiresAt,
+    isCurrent: false,
+  }));
+
+  return c.get('success')(c, sessionList, 'SYSTEM.SUCCESS');
+});
+
 export default userRouter;
