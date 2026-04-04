@@ -44,4 +44,15 @@ describe('EmailVerificationService Concurrency & Atomicity', () => {
       expect(error.code).toBe('INVALID_SESSION');
     }
   });
+
+  it('should expire tokens after the configured TTL', async () => {
+    const token = await service.generateToken('ttl@test.com', ctx.tenantId);
+
+    const key = CacheKeys.auth.emailVerification(token);
+
+    const ttl = await ctx.redis.eval("return redis.call('TTL', KEYS[1])", [key], []);
+
+    expect(ttl).toBeGreaterThan(86300);
+    expect(ttl).toBeLessThanOrEqual(86400);
+  });
 });
