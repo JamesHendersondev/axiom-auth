@@ -198,4 +198,39 @@ describe('Email Verification & Gated Access Suite', () => {
 
     await assertApiResponse(res2, 'AUTH.INVALID_SESSION');
   });
+  it('6. [RateLimit] should enforce cooldown on verification resends', async () => {
+    const user = await insertUser(ctx.db, tenantId, { emailVerifiedAt: null });
+    const token = await ctx.tokenService.signAccessToken({
+      sub: user.id,
+      tid: tenantId,
+      ev: false,
+      role: user.role,
+    });
+
+    const res1 = await app.request(
+      '/v1/auth/verify-email/resend',
+      {
+        method: 'POST',
+        headers: getAuthHeaders(tenantId, token),
+      },
+      testEnv,
+      mockExecutionContext,
+    );
+    expect(res1.status).toBe(200);
+
+    const res2 = await app.request(
+      '/v1/auth/verify-email/resend',
+      {
+        method: 'POST',
+        headers: getAuthHeaders(tenantId, token),
+      },
+      testEnv,
+      mockExecutionContext,
+    );
+
+    await assertApiResponse(res2, 'SYSTEM.RATE_LIMIT_EXCEEDED');
+    expect(res2.headers.get('Retry-After')).toBe(
+      RATE_LIMIT_CONFIG.EMAIL_RESEND.DURATION_SECONDS.toString(),
+    );
+  });
 });
