@@ -10,6 +10,7 @@ export type UserPayload = {
   role?: UserRole;
   tid: string;
   scope: TokenScope;
+  ev: boolean;
   orgId?: string;
   orgRole?: string;
   orgPermissions?: Permission[];

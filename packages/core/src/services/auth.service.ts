@@ -299,6 +299,7 @@ export class AuthService {
       tid: user.tenantId,
       email: user.email,
       role: user.role,
+      ev: !!user.emailVerifiedAt,
     });
     return {
       status: 'SUCCESS',
@@ -332,6 +333,7 @@ export class AuthService {
       tid: session.user.tenantId,
       email: session.user.email,
       role: session.user.role,
+      ev: !!session.user.emailVerifiedAt,
     });
 
     return {
@@ -375,6 +377,7 @@ export class AuthService {
         tid: user.tenantId,
         email: user.email,
         role: user.role,
+        ev: !!user.emailVerifiedAt,
         orgId: targetOrgId,
         orgRole: membership.role.name,
         orgPermissions: permissions,
