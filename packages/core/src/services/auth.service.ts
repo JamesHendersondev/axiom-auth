@@ -8,6 +8,7 @@ import { INCR_ATTEMPTS_LUA } from '../infrastructure/redis/utils/scripts';
 import type { MfaService } from '../security/mfa.service';
 import type { PasswordService } from '../security/password.service';
 import type { SessionService } from './session.service';
+import type { EmailVerificationService } from './email-verification.service';
 
 interface RegisterSchema {
   email: string;
@@ -51,6 +52,7 @@ export class AuthService {
     private readonly sessionService: SessionService,
     private readonly mfaService: MfaService,
     private readonly redis: RedisService,
+    private readonly verificationService: EmailVerificationService,
   ) {}
 
   async register(data: RegisterSchema): Promise<schema.User> {
@@ -70,10 +72,13 @@ export class AuthService {
         passwordHash,
       });
 
+      const verificationToken = await this.verificationService.generateToken(email, data.tenantId);
+
       scope.queueEvent(AxiomEvent.USER_REGISTERED, {
         userId: user.id,
         email: user.email,
         tenantId: data.tenantId,
+        token: verificationToken,
       });
 
       return user;
