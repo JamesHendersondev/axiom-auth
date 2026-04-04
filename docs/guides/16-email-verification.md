@@ -16,3 +16,34 @@ Upon successful registration via `POST /v1/auth/register`, the system:
 2.  Stores the token in Redis with a 24-hour TTL.
 3.  Emits a `USER.REGISTERED` event containing the token.
 4.  The Email Worker dispatches the verification link to the user.
+
+### Phase B: Atomic Consumption
+
+When the user clicks the link:
+
+1.  The frontend calls `POST /v1/auth/verify-email` with the token.
+2.  The system executes an atomic Redis Lua script to "Burn-on-Read."
+3.  The user's `emailVerifiedAt` timestamp is updated in PostgreSQL.
+4.  Subsequent tokens issued to this user will contain `ev: true`.
+
+## 3. The "ev" Claim & Middleware
+
+The PASETO access token includes a boolean claim `ev`.
+
+- **`ev: false`**: User can access their profile and basic dashboard but is blocked from "Permission-Guarded" routes (e.g., inviting members, deleting orgs).
+- **`ev: true`**: Full access granted based on RBAC roles.
+- **Agents**: AI Agents are exempt from this gate and always carry `ev: true`.
+
+## 4. Handling 403 Verification Required
+
+If a request is blocked, the API returns:
+
+```json
+{
+  "success": false,
+  "error": "ApiError",
+  "message": "Email verification is required to perform this action.",
+  "code": "VERIFICATION_REQUIRED",
+  "traceId": "..."
+}
+```
