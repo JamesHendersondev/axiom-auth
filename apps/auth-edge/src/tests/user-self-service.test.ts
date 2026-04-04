@@ -174,4 +174,61 @@ describe('User Self-Service - Professional Chaos Suite', () => {
       await assertApiResponse(res, 'SYSTEM.INVALID_REQUEST_BODY');
     });
   });
+
+  describe('GET /v1/user/me/sessions (Session Auditing)', () => {
+    it('should flag the current session correctly using cookie-to-db comparison', async () => {
+      const user = await insertUser(ctx.db, tenantId);
+
+      const current = await ctx.authService.finalizeAuthentication(user, '1.1.1.1', 'Chrome/Mac');
+
+      await ctx.sessionService.createSession(user.id, 'Safari/iPhone', '2.2.2.2');
+
+      const res = await app.request(
+        '/v1/user/me/sessions',
+        {
+          headers: {
+            ...getAuthHeaders(tenantId, current.accessToken),
+            Cookie: `__Host-refresh_token=${current.refreshToken}`,
+          },
+        },
+        testEnv,
+        mockExecutionContext,
+      );
+
+      const body = await assertApiResponse<SessionDTO[]>(res, 'SYSTEM.SUCCESS');
+      if (body.success) {
+        const currentDevice = body.data.find((s) => s.userAgent === 'Chrome/Mac');
+        const otherDevice = body.data.find((s) => s.userAgent === 'Safari/iPhone');
+
+        expect(currentDevice?.isCurrent).toBe(true);
+        expect(otherDevice?.isCurrent).toBe(false);
+      }
+    });
+
+    it('should return false for all "isCurrent" flags if the refresh cookie is missing', async () => {
+      const user = await insertUser(ctx.db, tenantId);
+      await ctx.sessionService.createSession(user.id, 'Device A', '1.1.1.1');
+      const token = await ctx.tokenService.signAccessToken({
+        sub: user.id,
+        tid: tenantId,
+        email: user.email,
+        role: user.role,
+        ev: true,
+      });
+
+      const res = await app.request(
+        '/v1/user/me/sessions',
+        {
+          headers: getAuthHeaders(tenantId, token),
+        },
+        testEnv,
+        mockExecutionContext,
+      );
+
+      const body = await assertApiResponse<SessionDTO[]>(res, 'SYSTEM.SUCCESS');
+      if (body.success) {
+        expect(body.data[0].isCurrent).toBe(false);
+      }
+    });
+  });
 });
