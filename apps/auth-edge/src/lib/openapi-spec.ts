@@ -699,4 +699,17 @@ export const openApiSpec = {
       },
     },
   },
+  '/auth/verify-email/resend': {
+    post: {
+      summary: 'Resend verification email',
+      security: [{ BearerAuth: [] }],
+      parameters: [
+        { in: 'header', name: 'X-Tenant-Id', required: true, schema: { type: 'string' } },
+      ],
+      responses: {
+        '200': { description: 'Verification email queued' },
+        '429': { description: 'Rate limit exceeded (wait 2 minutes)' },
+      },
+    },
+  },
 };
