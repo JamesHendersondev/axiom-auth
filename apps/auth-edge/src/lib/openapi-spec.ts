@@ -48,6 +48,16 @@ export const openApiSpec = {
           traceId: { type: 'string' },
         },
       },
+      Session: {
+        type: 'object',
+        properties: {
+          id: { type: 'string', format: 'uuid' },
+          ipAddress: { type: 'string', nullable: true },
+          userAgent: { type: 'string', nullable: true },
+          isCurrent: { type: 'boolean' },
+          lastActiveAt: { type: 'string', format: 'date-time' },
+        },
+      },
     },
   },
   paths: {
@@ -709,6 +719,17 @@ export const openApiSpec = {
       responses: {
         '200': { description: 'Verification email queued' },
         '429': { description: 'Rate limit exceeded (wait 2 minutes)' },
+      },
+    },
+  },
+  '/user/me': {
+    get: {
+      summary: 'Get current user profile',
+      description: 'Returns the absolute source of truth for the authenticated user.',
+      security: [{ BearerAuth: [] }],
+      responses: {
+        '200': { description: 'Profile retrieved successfully' },
+        '401': { description: 'Unauthorized' },
       },
     },
   },
