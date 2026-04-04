@@ -47,3 +47,13 @@ If a request is blocked, the API returns:
   "traceId": "..."
 }
 ```
+
+**Recommended Frontend Flow:**
+
+1.  Intercept the `VERIFICATION_REQUIRED` code.
+2.  Redirect the user to a verification prompt page.
+3.  Provide a "Resend Email" button that calls `POST /v1/auth/verify-email/resend`.
+
+## 5. Rate Limiting
+
+The `resend` endpoint is strictly rate-limited to **1 request every 2 minutes** per user to prevent mail server abuse and protect our domain reputation.
