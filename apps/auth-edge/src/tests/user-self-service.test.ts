@@ -258,4 +258,67 @@ describe('User Self-Service - Professional Chaos Suite', () => {
       expect(firstSession).not.toHaveProperty('deviceFingerprint');
     });
   });
+
+  describe('DELETE /v1/user/me/sessions/:id (Targeted Revocation)', () => {
+    it('should allow a user to revoke their own specific session', async () => {
+      const user = await insertUser(ctx.db, tenantId);
+      const session = await ctx.sessionService.createSession(user.id, 'Burner Phone', '4.4.4.4');
+      const token = await ctx.tokenService.signAccessToken({
+        sub: user.id,
+        tid: tenantId,
+        email: user.email,
+        role: user.role,
+        ev: true,
+      });
+
+      const res = await app.request(
+        `/v1/user/me/sessions/${session.session.id}`,
+        {
+          method: 'DELETE',
+          headers: getAuthHeaders(tenantId, token),
+        },
+        testEnv,
+        mockExecutionContext,
+      );
+
+      await assertApiResponse(res, 'SYSTEM.SUCCESS');
+
+      const check = await ctx.db.query.sessions.findFirst({
+        where: eq(schema.sessions.id, session.session.id),
+      });
+      expect(check).toBeUndefined();
+    });
+
+    it("should protect against IDOR by refusing to delete another user's session", async () => {
+      const victim = await insertUser(ctx.db, tenantId, { email: 'victim@test.com' });
+      const attacker = await insertUser(ctx.db, tenantId, { email: 'attacker@test.com' });
+      const vSession = await ctx.sessionService.createSession(victim.id, 'Victim PC', '5.5.5.5');
+
+      const aToken = await ctx.tokenService.signAccessToken({
+        sub: attacker.id,
+        tid: tenantId,
+        email: attacker.email,
+        role: attacker.role,
+        ev: true,
+      });
+
+      const res = await app.request(
+        `/v1/user/me/sessions/${vSession.session.id}`,
+        {
+          method: 'DELETE',
+          headers: getAuthHeaders(tenantId, aToken),
+        },
+        testEnv,
+        mockExecutionContext,
+      );
+
+      await assertApiResponse(res, 'SYSTEM.SUCCESS');
+
+      const check = await ctx.db.query.sessions.findFirst({
+        where: eq(schema.sessions.id, vSession.session.id),
+      });
+      expect(check).toBeDefined();
+      expect(check?.userId).toBe(victim.id);
+    });
+  });
 });
