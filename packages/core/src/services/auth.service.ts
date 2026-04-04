@@ -98,7 +98,7 @@ export class AuthService {
     if (cache) throw new ApiError('AUTH.INVALID_CREDENTIALS');
 
     const email = data.email.toLowerCase().trim();
-    // biome-ignore lint/complexity/noExcessiveCognitiveComplexity: we can't change this. it's required to use these following if blocks.
+
     return this.unitOfWork.execute(async (scope: TenantScope) => {
       const user = await scope.users.findByEmail(email);
       const identityRecord = user?.identities.find(
@@ -320,11 +320,12 @@ export class AuthService {
 
     const currentFingerprint = generateFingerprint(ip, userAgent);
     if (session.deviceFingerprint !== currentFingerprint) {
-      await this.sessionService.revokeSession(session.id);
+      await this.sessionService.revokeSession(session.id, session.userId);
       throw new ApiError('AUTH.SESSION_HIJACKED');
     }
 
-    await this.sessionService.revokeSession(session.id);
+    await this.sessionService.revokeSession(session.id, session.userId);
+
     const newSession = await this.sessionService.createSession(
       session.userId,
       userAgent,
@@ -349,7 +350,10 @@ export class AuthService {
 
   async logout(refreshToken: string) {
     const session = await this.sessionService.validateSession(refreshToken);
-    if (session) await this.sessionService.revokeSession(session.id);
+
+    if (session) {
+      await this.sessionService.revokeSession(session.id, session.userId);
+    }
   }
 
   async switchOrganization(userId: string, targetOrgId: string): Promise<string> {
