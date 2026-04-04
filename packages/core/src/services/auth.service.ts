@@ -7,8 +7,8 @@ import { CacheKeys } from '../infrastructure/redis/utils/keys';
 import { INCR_ATTEMPTS_LUA } from '../infrastructure/redis/utils/scripts';
 import type { MfaService } from '../security/mfa.service';
 import type { PasswordService } from '../security/password.service';
-import type { SessionService } from './session.service';
 import type { EmailVerificationService } from './email-verification.service';
+import type { SessionService } from './session.service';
 
 interface RegisterSchema {
   email: string;

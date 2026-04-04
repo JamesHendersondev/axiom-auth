@@ -1,8 +1,8 @@
+import { ApiError } from '@axiom/utils';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { CacheKeys } from '../infrastructure/redis/utils/keys';
 import { TestContext } from '../testing/test-context';
 import { EmailVerificationService } from './email-verification.service';
-import { describe, expect, it, beforeEach, afterEach } from 'vitest';
-import { ApiError } from '@axiom/utils';
-import { CacheKeys } from '../infrastructure/redis/utils/keys';
 
 describe('EmailVerificationService Concurrency & Atomicity', () => {
   let ctx: TestContext;

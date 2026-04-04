@@ -13,9 +13,9 @@ import registerRoute from '@/routes/auth/register';
 import socialCallback from '@/routes/auth/social-callback';
 import socialRedirect from '@/routes/auth/social-redirect';
 import tokenRoute from '@/routes/auth/token';
+import verifyEmailRoute from '@/routes/auth/verify-email';
 import { AuthHeadersSchema } from '@/schemas/auth';
 import type { HonoContext } from '@/types';
-import verifyEmailRoute from '@/routes/auth/verify-email';
 
 const authRouter = new Hono<HonoContext>();
 

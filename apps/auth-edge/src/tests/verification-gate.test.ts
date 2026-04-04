@@ -2,7 +2,7 @@
 /** biome-ignore-all lint/security/noSecrets: Testing... */
 import { Permission, RATE_LIMIT_CONFIG } from '@axiom/config';
 import { TestContext } from '@axiom/core';
-import { insertTenant, insertUser, schema, eq } from '@axiom/database';
+import { eq, insertTenant, insertUser, schema } from '@axiom/database';
 import {
   assertApiResponse,
   getAuthHeaders,
@@ -10,16 +10,16 @@ import {
   mockExecutionContext,
 } from '@axiom/utils/testing';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { app } from '../index';
-import { clearServicesCache } from '../lib/services';
+import { ClientService } from '@/lib/client.service';
+import { CookieService } from '@/lib/cookie.service';
 import * as servicesLib from '@/lib/services';
-import { servicesMiddleware } from '@/middleware/services';
 import requireAuth from '@/middleware/auth';
 import { requirePermission } from '@/middleware/rbac';
+import { servicesMiddleware } from '@/middleware/services';
 import { validate } from '@/middleware/validation';
 import { AuthHeadersSchema } from '@/schemas/auth';
-import { CookieService } from '@/lib/cookie.service';
-import { ClientService } from '@/lib/client.service';
+import { app } from '../index';
+import { clearServicesCache } from '../lib/services';
 
 vi.mock('@axiom/utils', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@axiom/utils')>();

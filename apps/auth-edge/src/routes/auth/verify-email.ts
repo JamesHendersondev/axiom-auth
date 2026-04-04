@@ -1,11 +1,11 @@
+import { RATE_LIMIT_CONFIG } from '@axiom/config';
+import { RateLimitService } from '@axiom/core';
+import { ApiError } from '@axiom/utils';
 import { type Context, Hono } from 'hono';
+import requireAuth from '@/middleware/auth';
 import { getValidData, validate } from '@/middleware/validation';
 import { VerifyEmailSchema, type VerifyEmailType } from '@/schemas/auth';
 import type { HonoContext } from '@/types';
-import requireAuth from '@/middleware/auth';
-import { ApiError } from '@axiom/utils';
-import { RateLimitService } from '@axiom/core';
-import { RATE_LIMIT_CONFIG } from '@axiom/config';
 
 const verifyEmailRoute = new Hono<HonoContext>();
 
