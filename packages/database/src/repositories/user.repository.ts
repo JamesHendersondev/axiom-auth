@@ -108,4 +108,11 @@ export class UserRepository {
       .set({ passwordHash: newHash })
       .where(orm.and(orm.eq(identities.userId, userId), orm.eq(identities.provider, provider)));
   }
+
+  async verifyEmail(userId: string): Promise<void> {
+    await this.db
+      .update(users)
+      .set({ emailVerifiedAt: new Date() })
+      .where(orm.eq(users.id, userId));
+  }
 }

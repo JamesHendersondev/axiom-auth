@@ -69,7 +69,8 @@ _Practical details for backend developers building features._
 - **[Data Portability & Exports](./guides/12-DATA_PORTABILITY.md)**: Technical spec for the JSONL export format and password migration.
 - **[Passwordless Auth (Magic Links)](./guides/13-PASSWORDLESS_FLOW.md)**: Stateful nonce architecture and replay protection.
 - **[Observability & Tracing](./guides/14-observability-tracing.md)**: Distributed tracing waterfalls and OTel configuration.
-- **[Account Recovery & Hygiene](./guides/15-account-recovery.md)**:
+- **[Email Verification & Gated Access](./guides/16-email-verification.md)**: Stateful nonces, the `ev` claim, and 403 error handling.
+- **[Account Recovery & Hygiene](./guides/15-account-recovery.md)**: Stateful reset flows and global session invalidation.
 
 ### 📚 Reference
 

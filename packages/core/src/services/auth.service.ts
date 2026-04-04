@@ -7,6 +7,7 @@ import { CacheKeys } from '../infrastructure/redis/utils/keys';
 import { INCR_ATTEMPTS_LUA } from '../infrastructure/redis/utils/scripts';
 import type { MfaService } from '../security/mfa.service';
 import type { PasswordService } from '../security/password.service';
+import type { EmailVerificationService } from './email-verification.service';
 import type { SessionService } from './session.service';
 
 interface RegisterSchema {
@@ -51,6 +52,7 @@ export class AuthService {
     private readonly sessionService: SessionService,
     private readonly mfaService: MfaService,
     private readonly redis: RedisService,
+    private readonly verificationService: EmailVerificationService,
   ) {}
 
   async register(data: RegisterSchema): Promise<schema.User> {
@@ -70,10 +72,13 @@ export class AuthService {
         passwordHash,
       });
 
+      const verificationToken = await this.verificationService.generateToken(email, data.tenantId);
+
       scope.queueEvent(AxiomEvent.USER_REGISTERED, {
         userId: user.id,
         email: user.email,
         tenantId: data.tenantId,
+        token: verificationToken,
       });
 
       return user;
@@ -160,7 +165,11 @@ export class AuthService {
       });
 
       if (activeFactor) {
-        const mfaToken = await this.tokenService.signMfaPendingToken(user.id, user.tenantId);
+        const mfaToken = await this.tokenService.signMfaPendingToken(
+          user.id,
+          user.tenantId,
+          !!user.emailVerifiedAt,
+        );
         return { status: 'MFA_REQUIRED', mfaToken };
       }
 
@@ -294,6 +303,7 @@ export class AuthService {
       tid: user.tenantId,
       email: user.email,
       role: user.role,
+      ev: !!user.emailVerifiedAt,
     });
     return {
       status: 'SUCCESS',
@@ -327,6 +337,7 @@ export class AuthService {
       tid: session.user.tenantId,
       email: session.user.email,
       role: session.user.role,
+      ev: !!session.user.emailVerifiedAt,
     });
 
     return {
@@ -370,6 +381,7 @@ export class AuthService {
         tid: user.tenantId,
         email: user.email,
         role: user.role,
+        ev: !!user.emailVerifiedAt,
         orgId: targetOrgId,
         orgRole: membership.role.name,
         orgPermissions: permissions,
@@ -398,6 +410,46 @@ export class AuthService {
         name: credential.agent.name,
         scopes: credential.scopes,
       };
+    });
+  }
+
+  async verifyEmail(token: string): Promise<void> {
+    const payload = await this.verificationService.verifyAndConsume(token);
+
+    await this.unitOfWork.execute(async (scope: TenantScope) => {
+      const user = await scope.users.findByEmail(payload.email);
+
+      if (!user) {
+        throw new ApiError('AUTH.USER_NOT_FOUND');
+      }
+
+      await scope.users.verifyEmail(user.id);
+
+      this.redis.del(CacheKeys.auth.emailAttempts(payload.email));
+    });
+  }
+
+  async resendVerificationEmail(userId: string, tenantId: string): Promise<void> {
+    await this.unitOfWork.execute(async (scope: TenantScope) => {
+      const user = await scope.users.findById(userId);
+
+      if (!user) {
+        throw new ApiError('AUTH.USER_NOT_FOUND');
+      }
+
+      if (user.emailVerifiedAt) {
+        throw new ApiError('SYSTEM.INVALID_REQUEST_BODY', 'Email is already verified.');
+      }
+
+      const token = await this.verificationService.generateToken(user.email, tenantId);
+
+      scope.queueEvent(AxiomEvent.USER_REGISTERED, {
+        userId: user.id,
+        email: user.email,
+        tenantId: tenantId,
+        token: token,
+        isResend: true,
+      });
     });
   }
 }

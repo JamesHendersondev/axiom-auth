@@ -13,6 +13,16 @@ export const requirePermission = (permission: Permission) => {
       throw new ApiError('AUTH.INVALID_SESSION', 'User context not found.');
     }
 
+    if (!user.isAgent && user.ev !== true) {
+      logger.warn({
+        message: 'Access blocked: Email not verified',
+        userId: user.sub,
+        requiredPermission: permission,
+        traceId,
+      });
+      throw new ApiError('AUTH.VERIFICATION_REQUIRED');
+    }
+
     if (user.isAgent === true) {
       const hasScope = user.scopes?.includes(permission);
 

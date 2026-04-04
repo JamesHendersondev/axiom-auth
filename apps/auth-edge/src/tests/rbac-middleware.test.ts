@@ -41,6 +41,7 @@ describe('RBAC Middleware Integration', () => {
       email: 'test@axiom.com',
       role: 'member' as any,
       tid: ctx.tenantId,
+      ev: true,
       orgId: orgId,
       orgPermissions: permissions,
     });

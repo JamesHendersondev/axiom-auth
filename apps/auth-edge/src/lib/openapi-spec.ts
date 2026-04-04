@@ -675,4 +675,41 @@ export const openApiSpec = {
       },
     },
   },
+  '/auth/verify-email': {
+    post: {
+      summary: 'Verify email using token',
+      description: 'Consumes the verification token atomically and updates the user status.',
+      requestBody: {
+        required: true,
+        content: {
+          'application/json': {
+            schema: {
+              type: 'object',
+              required: ['token'],
+              properties: {
+                token: { type: 'string' },
+              },
+            },
+          },
+        },
+      },
+      responses: {
+        '200': { description: 'Email verified successfully' },
+        '401': { description: 'Invalid or expired token' },
+      },
+    },
+  },
+  '/auth/verify-email/resend': {
+    post: {
+      summary: 'Resend verification email',
+      security: [{ BearerAuth: [] }],
+      parameters: [
+        { in: 'header', name: 'X-Tenant-Id', required: true, schema: { type: 'string' } },
+      ],
+      responses: {
+        '200': { description: 'Verification email queued' },
+        '429': { description: 'Rate limit exceeded (wait 2 minutes)' },
+      },
+    },
+  },
 };

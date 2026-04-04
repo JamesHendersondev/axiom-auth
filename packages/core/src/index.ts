@@ -20,6 +20,7 @@ export * from './security/oauth/provider.factory';
 export * from './security/oauth-state.service';
 export * from './security/password.service';
 export * from './services/auth.service';
+export * from './services/email-verification.service.ts';
 export * from './services/entitlement.service.ts';
 export * from './services/export-stream.service.ts';
 export * from './services/magic-link.service.ts';
