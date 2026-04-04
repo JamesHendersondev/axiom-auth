@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto';
 import { ApiError } from '@axiom/utils';
 import { Hono } from 'hono';
 import requireAuth from '@/middleware/auth';
@@ -9,6 +8,14 @@ import { UpdateProfileSchema, type UpdateProfileType } from '@/schemas/user';
 import type { HonoContext } from '@/types';
 
 const userRouter = new Hono<HonoContext>();
+
+const hashTokenEdge = async (token: string): Promise<string> => {
+  const encoder = new TextEncoder();
+  const data = encoder.encode(token);
+  const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  return hashArray.map((b) => b.toString(16).padStart(2, '0')).join('');
+};
 
 userRouter.use('*', validate({ headerSchema: AuthHeadersSchema }), servicesMiddleware, requireAuth);
 
@@ -68,9 +75,7 @@ userRouter.get('/me/sessions', async (c) => {
 
   const currentRawToken = cookieService.getSessionCookie(c);
 
-  const currentHash = currentRawToken
-    ? createHash('sha256').update(currentRawToken).digest('hex')
-    : null;
+  const currentHash = currentRawToken ? await hashTokenEdge(currentRawToken) : null;
 
   const sessions = await sessionService.getSessionsByUserId(authUser.sub);
 
