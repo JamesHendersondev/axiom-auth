@@ -320,5 +320,28 @@ describe('User Self-Service - Professional Chaos Suite', () => {
       expect(check).toBeDefined();
       expect(check?.userId).toBe(victim.id);
     });
+
+    it('should return success for a non-existent session ID (Enumeration Protection)', async () => {
+      const user = await insertUser(ctx.db, tenantId);
+      const token = await ctx.tokenService.signAccessToken({
+        sub: user.id,
+        tid: tenantId,
+        email: user.email,
+        role: user.role,
+        ev: true,
+      });
+
+      const res = await app.request(
+        `/v1/user/me/sessions/${crypto.randomUUID()}`,
+        {
+          method: 'DELETE',
+          headers: getAuthHeaders(tenantId, token),
+        },
+        testEnv,
+        mockExecutionContext,
+      );
+
+      await assertApiResponse(res, 'SYSTEM.SUCCESS');
+    });
   });
 });
