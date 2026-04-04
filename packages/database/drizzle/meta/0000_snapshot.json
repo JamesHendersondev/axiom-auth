@@ -1,5 +1,5 @@
 {
-  "id": "bd29443f-e074-430b-b95c-a1b141b14b1f",
+  "id": "6c9449ad-7189-46b4-a0b0-52d0f113042d",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -1645,6 +1645,12 @@
           "primaryKey": false,
           "notNull": true,
           "default": "'member'"
+        },
+        "email_verified_at": {
+          "name": "email_verified_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
         },
         "created_at": {
           "name": "created_at",

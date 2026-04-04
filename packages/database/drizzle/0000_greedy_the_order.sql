@@ -201,6 +201,7 @@ CREATE TABLE "users" (
 	"email" text NOT NULL,
 	"name" text,
 	"role" "user_roles" DEFAULT 'member' NOT NULL,
+	"email_verified_at" timestamp,
 	"created_at" timestamp DEFAULT now() NOT NULL,
 	"updated_at" timestamp DEFAULT now() NOT NULL,
 	"lastLoginLat" double precision,
