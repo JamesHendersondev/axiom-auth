@@ -162,4 +162,40 @@ describe('Email Verification & Gated Access Suite', () => {
 
     expect(res.status).toBe(200);
   });
+
+  it('5. [Logic] should verify email and burn token atomically', async () => {
+    const user = await insertUser(ctx.db, tenantId, { emailVerifiedAt: null });
+    const token = await ctx.verificationService.generateToken(user.email, tenantId);
+
+    const res1 = await app.request(
+      '/v1/auth/verify-email',
+      {
+        method: 'POST',
+        headers: getAuthHeaders(tenantId),
+        body: JSON.stringify({ token }),
+      },
+      testEnv,
+      mockExecutionContext,
+    );
+
+    expect(res1.status).toBe(200);
+
+    const updatedUser = await ctx.db.query.users.findFirst({
+      where: eq(schema.users.id, user.id),
+    });
+    expect(updatedUser?.emailVerifiedAt).not.toBeNull();
+
+    const res2 = await app.request(
+      '/v1/auth/verify-email',
+      {
+        method: 'POST',
+        headers: getAuthHeaders(tenantId),
+        body: JSON.stringify({ token }),
+      },
+      testEnv,
+      mockExecutionContext,
+    );
+
+    await assertApiResponse(res2, 'AUTH.INVALID_SESSION');
+  });
 });
