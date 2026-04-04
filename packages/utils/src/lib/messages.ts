@@ -37,6 +37,11 @@ export const MESSAGES = {
       message: 'If an account exists with this email, a recovery link has been sent to your inbox.',
       code: 'RECOVERY_EMAIL_SENT',
     },
+    VERIFICATION_REQUIRED: {
+      status: 403,
+      message: 'Email verification is required to perform this action.',
+      code: 'VERIFICATION_REQUIRED',
+    },
     BREACHED_PASSWORD: {
       status: 400,
       message:
