@@ -778,6 +778,7 @@ export const openApiSpec = {
       },
     },
   },
+
   '/user/me/sessions/{sessionId}': {
     delete: {
       summary: 'Revoke a specific session',
@@ -793,6 +794,18 @@ export const openApiSpec = {
       ],
       responses: {
         '200': { description: 'Session revoked successfully' },
+      },
+    },
+  },
+
+  '/user/me/sessions/revoke-others': {
+    post: {
+      summary: 'Revoke all other sessions',
+      description: 'The security "Kill Switch". Revokes all sessions except the current one.',
+      security: [{ BearerAuth: [] }, { CookieAuth: [] }],
+      responses: {
+        '200': { description: 'All other sessions revoked' },
+        '401': { description: 'Current session cookie not found' },
       },
     },
   },
