@@ -149,5 +149,29 @@ describe('User Self-Service - Professional Chaos Suite', () => {
 
       await assertApiResponse(res, 'SYSTEM.INVALID_REQUEST_BODY');
     });
+
+    it('should reject a name exceeding 100 characters (Max Length Violation)', async () => {
+      const user = await insertUser(ctx.db, tenantId);
+      const token = await ctx.tokenService.signAccessToken({
+        sub: user.id,
+        tid: tenantId,
+        email: user.email,
+        role: user.role,
+        ev: true,
+      });
+
+      const res = await app.request(
+        '/v1/user/me',
+        {
+          method: 'PATCH',
+          headers: getAuthHeaders(tenantId, token),
+          body: JSON.stringify({ name: 'a'.repeat(101) }),
+        },
+        testEnv,
+        mockExecutionContext,
+      );
+
+      await assertApiResponse(res, 'SYSTEM.INVALID_REQUEST_BODY');
+    });
   });
 });
