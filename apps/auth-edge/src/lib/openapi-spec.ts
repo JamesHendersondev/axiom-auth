@@ -732,5 +732,27 @@ export const openApiSpec = {
         '401': { description: 'Unauthorized' },
       },
     },
+    patch: {
+      summary: 'Update profile',
+      description: 'Allows partial updates to the user profile (e.g., name).',
+      security: [{ BearerAuth: [] }],
+      requestBody: {
+        required: true,
+        content: {
+          'application/json': {
+            schema: {
+              type: 'object',
+              properties: {
+                name: { type: 'string', minLength: 2, maxLength: 100 },
+              },
+            },
+          },
+        },
+      },
+      responses: {
+        '200': { description: 'Profile updated successfully' },
+        '400': { description: 'Validation error' },
+      },
+    },
   },
 };
