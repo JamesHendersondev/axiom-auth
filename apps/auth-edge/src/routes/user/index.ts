@@ -6,6 +6,7 @@ import { AuthHeadersSchema } from '@/schemas/auth';
 import type { HonoContext } from '@/types';
 import { ApiError } from '@axiom/utils';
 import { UpdateProfileSchema, type UpdateProfileType } from '@/schemas/user';
+import { createHash } from 'node:crypto';
 
 const userRouter = new Hono<HonoContext>();
 
@@ -62,8 +63,14 @@ userRouter.patch('/me', validate({ bodySchema: UpdateProfileSchema }), async (c)
 });
 
 userRouter.get('/me/sessions', async (c) => {
-  const { sessionService } = c.get('services');
+  const { sessionService, cookieService } = c.get('services');
   const authUser = c.get('user');
+
+  const currentRawToken = cookieService.getSessionCookie(c);
+
+  const currentHash = currentRawToken
+    ? createHash('sha256').update(currentRawToken).digest('hex')
+    : null;
 
   const sessions = await sessionService.getSessionsByUserId(authUser.sub);
 
@@ -73,8 +80,7 @@ userRouter.get('/me/sessions', async (c) => {
     userAgent: s.userAgent,
     createdAt: s.createdAt,
     lastActiveAt: s.lastActiveAt,
-    expiresAt: s.expiresAt,
-    isCurrent: false,
+    isCurrent: s.tokenHash === currentHash,
   }));
 
   return c.get('success')(c, sessionList, 'SYSTEM.SUCCESS');
