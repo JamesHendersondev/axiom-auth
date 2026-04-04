@@ -1,0 +1,76 @@
+/** biome-ignore-all lint/style/useNamingConvention: Testing Environment */
+import { TestContext } from '@axiom/core';
+import { insertTenant, insertUser, schema, eq } from '@axiom/database';
+import {
+  assertApiResponse,
+  getAuthHeaders,
+  getTestBindings,
+  mockExecutionContext,
+} from '@axiom/utils/testing';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { app } from '../index';
+import { clearServicesCache } from '../lib/services';
+
+interface ProfileDTO {
+  id: string;
+  email: string;
+  name: string | null;
+  role: string;
+}
+
+interface SessionDTO {
+  id: string;
+  ipAddress: string | null;
+  userAgent: string | null;
+  isCurrent: boolean;
+  lastActiveAt: string | Date;
+}
+
+describe('User Self-Service - Professional Chaos Suite', () => {
+  let ctx: TestContext;
+  let testEnv: any;
+  let tenantId: string;
+
+  beforeAll(async () => {
+    ctx = await TestContext.create();
+    tenantId = ctx.tenantId;
+    testEnv = getTestBindings(ctx.redisPrefix);
+    clearServicesCache();
+    await ctx.keyService.generateKey('active');
+
+    await insertTenant(ctx.db, { id: tenantId });
+  });
+
+  afterAll(async () => {
+    await ctx.teardown();
+  });
+
+  describe('GET /v1/user/me (Identity Integrity)', () => {
+    it('should return the latest profile data and match the database exactly', async () => {
+      const user = await insertUser(ctx.db, tenantId, { name: 'Anna Architect' });
+      const token = await ctx.tokenService.signAccessToken({
+        sub: user.id,
+        tid: tenantId,
+        email: user.email,
+        role: user.role,
+        ev: true,
+      });
+
+      const res = await app.request(
+        '/v1/user/me',
+        {
+          headers: getAuthHeaders(tenantId, token),
+        },
+        testEnv,
+        mockExecutionContext,
+      );
+
+      const body = await assertApiResponse<ProfileDTO>(res, 'SYSTEM.SUCCESS');
+
+      if (body.success) {
+        expect(body.data.name).toBe('Anna Architect');
+        expect(body.data.email).toBe(user.email);
+      }
+    });
+  });
+});
