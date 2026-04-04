@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import { AUTH_CONFIG } from '@axiom/config';
-import { and, desc, eq, schema, type UnitOfWork } from '@axiom/database';
+import { and, desc, eq, not, schema, type UnitOfWork } from '@axiom/database';
 
 export type SessionType = schema.Session & {
   user: schema.User;
@@ -99,6 +99,18 @@ export class SessionService {
         where: eq(schema.sessions.userId, userId),
         orderBy: [desc(schema.sessions.lastActiveAt)],
       });
+    });
+  }
+
+  async revokeOtherSessions(userId: string, currentRefreshToken: string): Promise<void> {
+    const currentHash = this.hashToken(currentRefreshToken);
+
+    await this.unitOfWork.execute(async (scope) => {
+      await scope.db
+        .delete(schema.sessions)
+        .where(
+          and(eq(schema.sessions.userId, userId), not(eq(schema.sessions.tokenHash, currentHash))),
+        );
     });
   }
 }

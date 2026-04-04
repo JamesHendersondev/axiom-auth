@@ -90,4 +90,19 @@ userRouter.delete('/me/sessions/:sessionId', async (c) => {
   return c.get('success')(c, {}, 'SYSTEM.SUCCESS');
 });
 
+userRouter.post('/me/sessions/revoke-others', async (c) => {
+  const { sessionService, cookieService } = c.get('services');
+  const authUser = c.get('user');
+
+  const currentRefreshToken = cookieService.getSessionCookie(c);
+
+  if (!currentRefreshToken) {
+    throw new ApiError('AUTH.INVALID_SESSION');
+  }
+
+  await sessionService.revokeOtherSessions(authUser.sub, currentRefreshToken);
+
+  return c.get('success')(c, {}, 'SYSTEM.SUCCESS');
+});
+
 export default userRouter;
