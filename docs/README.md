@@ -71,6 +71,7 @@ _Practical details for backend developers building features._
 - **[Observability & Tracing](./guides/14-observability-tracing.md)**: Distributed tracing waterfalls and OTel configuration.
 - **[Email Verification & Gated Access](./guides/16-email-verification.md)**: Stateful nonces, the `ev` claim, and 403 error handling.
 - **[Account Recovery & Hygiene](./guides/15-account-recovery.md)**: Stateful reset flows and global session invalidation.
+- **[User Self-Service & Session Management](./guides/17-user-self-service.md)**: Source of Truth profile fetching and the security "Kill Switch" for sessions.
 
 ### 📚 Reference
 
