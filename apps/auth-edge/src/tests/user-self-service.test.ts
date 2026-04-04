@@ -375,5 +375,28 @@ describe('User Self-Service - Professional Chaos Suite', () => {
       expect(remaining).toHaveLength(1);
       expect(remaining[0].userAgent).toBe('Keep Me');
     });
+
+    it('should fail with 401 if the user attempts to revoke others without a valid session cookie', async () => {
+      const user = await insertUser(ctx.db, tenantId);
+      const token = await ctx.tokenService.signAccessToken({
+        sub: user.id,
+        tid: tenantId,
+        email: user.email,
+        role: user.role,
+        ev: true,
+      });
+
+      const res = await app.request(
+        '/v1/user/me/sessions/revoke-others',
+        {
+          method: 'POST',
+          headers: getAuthHeaders(tenantId, token),
+        },
+        testEnv,
+        mockExecutionContext,
+      );
+
+      await assertApiResponse(res, 'AUTH.INVALID_SESSION');
+    });
   });
 });
