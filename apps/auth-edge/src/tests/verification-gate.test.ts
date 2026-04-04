@@ -144,4 +144,22 @@ describe('Email Verification & Gated Access Suite', () => {
 
     expect(res.status).toBe(200);
   });
+
+  it('4. [Agent] should exempt agents from the verification gate', async () => {
+    const token = await ctx.tokenService.signAgentToken('agent_123', tenantId, [
+      Permission.ORG_UPDATE,
+    ]);
+
+    const res = await app.request(
+      '/v1/test/sensitive-action',
+      {
+        method: 'GET',
+        headers: getAuthHeaders(tenantId, token),
+      },
+      testEnv,
+      mockExecutionContext,
+    );
+
+    expect(res.status).toBe(200);
+  });
 });
