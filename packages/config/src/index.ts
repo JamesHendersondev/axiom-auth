@@ -100,6 +100,10 @@ export const RATE_LIMIT_CONFIG = {
     POINTS: 5,
     DURATION_SECONDS: 60,
   },
+  EMAIL_RESEND: {
+    POINTS: 1,
+    DURATION_SECONDS: 120,
+  },
 } as const;
 
 export const SESSION_CONFIG = {

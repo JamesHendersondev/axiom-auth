@@ -15,6 +15,7 @@ import socialRedirect from '@/routes/auth/social-redirect';
 import tokenRoute from '@/routes/auth/token';
 import { AuthHeadersSchema } from '@/schemas/auth';
 import type { HonoContext } from '@/types';
+import verifyEmailRoute from '@/routes/auth/verify-email';
 
 const authRouter = new Hono<HonoContext>();
 
@@ -31,5 +32,6 @@ authRouter.route('/export', exportRouter);
 authRouter.route('/token', tokenRoute);
 authRouter.route('/magic', magicRouter);
 authRouter.route('/password', passwordRouter);
+authRouter.route('/verify-email', verifyEmailRoute);
 
 export default authRouter;

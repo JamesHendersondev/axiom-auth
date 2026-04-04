@@ -421,4 +421,28 @@ export class AuthService {
       this.redis.del(CacheKeys.auth.emailAttempts(payload.email));
     });
   }
+
+  async resendVerificationEmail(userId: string, tenantId: string): Promise<void> {
+    await this.unitOfWork.execute(async (scope: TenantScope) => {
+      const user = await scope.users.findById(userId);
+
+      if (!user) {
+        throw new ApiError('AUTH.USER_NOT_FOUND');
+      }
+
+      if (user.emailVerifiedAt) {
+        throw new ApiError('SYSTEM.INVALID_REQUEST_BODY', 'Email is already verified.');
+      }
+
+      const token = await this.verificationService.generateToken(user.email, tenantId);
+
+      scope.queueEvent(AxiomEvent.USER_REGISTERED, {
+        userId: user.id,
+        email: user.email,
+        tenantId: tenantId,
+        token: token,
+        isResend: true,
+      });
+    });
+  }
 }
