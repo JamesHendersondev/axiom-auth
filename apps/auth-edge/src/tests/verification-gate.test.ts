@@ -122,4 +122,26 @@ describe('Email Verification & Gated Access Suite', () => {
 
     expect(res.status).toBe(200);
   });
+
+  it('3. [Profile] should allow unverified users to access non-permissioned routes', async () => {
+    const user = await insertUser(ctx.db, tenantId, { emailVerifiedAt: null });
+    const token = await ctx.tokenService.signAccessToken({
+      sub: user.id,
+      tid: tenantId,
+      ev: false,
+      role: user.role,
+    });
+
+    const res = await app.request(
+      '/v1/test/profile-only',
+      {
+        method: 'GET',
+        headers: getAuthHeaders(tenantId, token),
+      },
+      testEnv,
+      mockExecutionContext,
+    );
+
+    expect(res.status).toBe(200);
+  });
 });
