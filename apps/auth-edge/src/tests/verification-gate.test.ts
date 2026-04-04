@@ -97,4 +97,29 @@ describe('Email Verification & Gated Access Suite', () => {
 
     await assertApiResponse(res, 'AUTH.VERIFICATION_REQUIRED');
   });
+
+  it('2. [RBAC] should allow verified humans to access permission-guarded routes', async () => {
+    const user = await insertUser(ctx.db, tenantId, { emailVerifiedAt: new Date() });
+
+    const token = await ctx.tokenService.signAccessToken({
+      sub: user.id,
+      tid: tenantId,
+      ev: true,
+      role: user.role,
+      orgId: 'org_123',
+      orgPermissions: [Permission.ORG_UPDATE],
+    });
+
+    const res = await app.request(
+      '/v1/test/sensitive-action',
+      {
+        method: 'GET',
+        headers: getAuthHeaders(tenantId, token),
+      },
+      testEnv,
+      mockExecutionContext,
+    );
+
+    expect(res.status).toBe(200);
+  });
 });
