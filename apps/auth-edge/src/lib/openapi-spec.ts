@@ -675,4 +675,28 @@ export const openApiSpec = {
       },
     },
   },
+  '/auth/verify-email': {
+    post: {
+      summary: 'Verify email using token',
+      description: 'Consumes the verification token atomically and updates the user status.',
+      requestBody: {
+        required: true,
+        content: {
+          'application/json': {
+            schema: {
+              type: 'object',
+              required: ['token'],
+              properties: {
+                token: { type: 'string' },
+              },
+            },
+          },
+        },
+      },
+      responses: {
+        '200': { description: 'Email verified successfully' },
+        '401': { description: 'Invalid or expired token' },
+      },
+    },
+  },
 };
