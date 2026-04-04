@@ -1,10 +1,11 @@
 import { Hono } from 'hono';
 import requireAuth from '@/middleware/auth';
 import { servicesMiddleware } from '@/middleware/services';
-import { validate } from '@/middleware/validation';
+import { getValidData, validate } from '@/middleware/validation';
 import { AuthHeadersSchema } from '@/schemas/auth';
 import type { HonoContext } from '@/types';
 import { ApiError } from '@axiom/utils';
+import { UpdateProfileSchema, type UpdateProfileType } from '@/schemas/user';
 
 const userRouter = new Hono<HonoContext>();
 
@@ -34,6 +35,27 @@ userRouter.get('/me', async (c) => {
     createdAt: user.createdAt,
     updatedAt: user.updatedAt,
     lastLoginAt: user.lastLoginAt,
+  };
+
+  return c.get('success')(c, profile, 'SYSTEM.SUCCESS');
+});
+
+userRouter.patch('/me', validate({ bodySchema: UpdateProfileSchema }), async (c) => {
+  const services = c.get('services');
+  const authUser = c.get('user');
+  const body = getValidData<UpdateProfileType>(c);
+
+  const updatedUser = await services.uof.execute(async (scope) => {
+    return await scope.users.update(authUser.sub, body);
+  });
+
+  const profile = {
+    id: updatedUser.id,
+    tenantId: updatedUser.tenantId,
+    email: updatedUser.email,
+    name: updatedUser.name,
+    role: updatedUser.role,
+    updatedAt: updatedUser.updatedAt,
   };
 
   return c.get('success')(c, profile, 'SYSTEM.SUCCESS');
