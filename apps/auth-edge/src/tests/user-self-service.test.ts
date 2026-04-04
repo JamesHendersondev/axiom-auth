@@ -1,6 +1,6 @@
 /** biome-ignore-all lint/style/useNamingConvention: Testing Environment */
 import { TestContext } from '@axiom/core';
-import { insertTenant, insertUser, schema, eq } from '@axiom/database';
+import { eq, insertTenant, insertUser, schema } from '@axiom/database';
 import {
   assertApiResponse,
   getAuthHeaders,

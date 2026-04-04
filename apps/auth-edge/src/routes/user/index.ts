@@ -1,12 +1,12 @@
+import { createHash } from 'node:crypto';
+import { ApiError } from '@axiom/utils';
 import { Hono } from 'hono';
 import requireAuth from '@/middleware/auth';
 import { servicesMiddleware } from '@/middleware/services';
 import { getValidData, validate } from '@/middleware/validation';
 import { AuthHeadersSchema } from '@/schemas/auth';
-import type { HonoContext } from '@/types';
-import { ApiError } from '@axiom/utils';
 import { UpdateProfileSchema, type UpdateProfileType } from '@/schemas/user';
-import { createHash } from 'node:crypto';
+import type { HonoContext } from '@/types';
 
 const userRouter = new Hono<HonoContext>();
 
