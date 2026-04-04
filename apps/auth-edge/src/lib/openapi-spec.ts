@@ -755,4 +755,27 @@ export const openApiSpec = {
       },
     },
   },
+  '/user/me/sessions': {
+    get: {
+      summary: 'List active sessions',
+      description: 'Returns a list of all devices currently logged into this account.',
+      security: [{ BearerAuth: [] }],
+      responses: {
+        '200': {
+          description: 'List of sessions',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  success: { type: 'boolean' },
+                  data: { type: 'array', items: { $ref: '#/components/schemas/Session' } },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  },
 };
