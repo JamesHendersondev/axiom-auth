@@ -14,7 +14,7 @@ export const users = pg.pgTable(
     email: pg.text('email').notNull(),
     name: pg.text('name'),
     role: rolesEnum('role').notNull().default(UserRole.MEMBER),
-
+    avatarUrl: pg.text('avatar_url'),
     emailVerifiedAt: pg.timestamp('email_verified_at'),
     createdAt: pg.timestamp('created_at').defaultNow().notNull(),
     updatedAt: pg.timestamp('updated_at').defaultNow().notNull(),
