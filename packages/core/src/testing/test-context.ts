@@ -18,6 +18,7 @@ import { MagicLinkService } from '../services/magic-link.service';
 import { RecoveryTokenService } from '../services/recovery-token.service';
 import { SessionService } from '../services/session.service';
 import { getSharedRedis } from '../testing';
+import { EmailVerificationService } from '@/services/email-verification.service';
 
 export class TestContext {
   public db: DatabaseInstance;
@@ -33,6 +34,7 @@ export class TestContext {
   public mfaService: MfaService;
   public magicLinkService: MagicLinkService;
   public recoveryTokenService: RecoveryTokenService;
+  public verificationService: EmailVerificationService;
 
   private constructor(tenantId: string, pepper: string) {
     this.tenantId = tenantId;
@@ -52,6 +54,7 @@ export class TestContext {
       new BackupCodeRepository(this.db),
       this.passwordService,
     );
+    this.verificationService = new EmailVerificationService(this.redis);
     this.authService = new AuthService(
       this.uow,
       this.passwordService,
@@ -59,6 +62,7 @@ export class TestContext {
       this.sessionService,
       this.mfaService,
       this.redis,
+      this.verificationService,
     );
     this.magicLinkService = new MagicLinkService(this.uow, this.redis);
     this.recoveryTokenService = new RecoveryTokenService(this.redis);
