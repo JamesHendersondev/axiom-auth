@@ -13,6 +13,7 @@ export const CacheKeys = {
     emailLockout: (email: string) => `auth:lockout:${email}`,
     magicLink: (token: string) => `auth:magic:${token}`,
     recovery: (token: string) => `auth:recovery:${token}`,
+    emailVerification: (token: string) => `auth:verify:${token}`,
   },
   rateLimit: {
     ip: (ip: string) => `auth:ratelimit:${ip}`,
