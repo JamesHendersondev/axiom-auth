@@ -1,0 +1,100 @@
+/** biome-ignore-all lint/style/useNamingConvention: ENV */
+/** biome-ignore-all lint/security/noSecrets: Testing... */
+import { Permission, RATE_LIMIT_CONFIG } from '@axiom/config';
+import { TestContext } from '@axiom/core';
+import { insertTenant, insertUser, schema, eq } from '@axiom/database';
+import {
+  assertApiResponse,
+  getAuthHeaders,
+  getTestBindings,
+  mockExecutionContext,
+} from '@axiom/utils/testing';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { app } from '../index';
+import { clearServicesCache } from '../lib/services';
+import { servicesMiddleware } from '@/middleware/services';
+import requireAuth from '@/middleware/auth';
+import { requirePermission } from '@/middleware/rbac';
+import { validate } from '@/middleware/validation';
+import { AuthHeadersSchema } from '@/schemas/auth';
+
+vi.mock('@axiom/utils', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@axiom/utils')>();
+  return {
+    ...actual,
+    isPasswordPwned: vi.fn().mockResolvedValue(false),
+  };
+});
+
+describe('Email Verification & Gated Access Suite', () => {
+  let ctx: TestContext;
+  let testEnv: any;
+  let tenantId: string;
+
+  beforeAll(async () => {
+    ctx = await TestContext.create();
+
+    await insertTenant(ctx.db, { id: ctx.tenantId });
+    tenantId = ctx.tenantId;
+
+    testEnv = getTestBindings(ctx.redisPrefix);
+
+    await ctx.keyService.generateKey('active');
+
+    /**
+     * SETUP TEST-ONLY ROUTES
+     * We define these ad-hoc to guarantee a clean middleware stack:
+     * validate (Headers) -> services (Init) -> auth (User) -> rbac (Permission)
+     */
+
+    app.get(
+      '/v1/test/sensitive-action',
+      validate({ headerSchema: AuthHeadersSchema }),
+      servicesMiddleware,
+      requireAuth,
+      requirePermission(Permission.ORG_UPDATE),
+      (c) => c.json({ success: true }),
+    );
+
+    app.get(
+      '/v1/test/profile-only',
+      validate({ headerSchema: AuthHeadersSchema }),
+      servicesMiddleware,
+      requireAuth,
+      (c) => c.json({ success: true }),
+    );
+  });
+
+  beforeEach(() => {
+    clearServicesCache();
+  });
+
+  afterAll(async () => {
+    await ctx.teardown();
+  });
+
+  it('1. [RBAC] should block unverified humans from permission-guarded routes', async () => {
+    const user = await insertUser(ctx.db, tenantId, { emailVerifiedAt: null });
+
+    const token = await ctx.tokenService.signAccessToken({
+      sub: user.id,
+      tid: tenantId,
+      ev: false,
+      role: user.role,
+      orgId: 'org_123',
+      orgPermissions: [Permission.ORG_UPDATE],
+    });
+
+    const res = await app.request(
+      '/v1/test/sensitive-action',
+      {
+        method: 'GET',
+        headers: getAuthHeaders(tenantId, token),
+      },
+      testEnv,
+      mockExecutionContext,
+    );
+
+    await assertApiResponse(res, 'AUTH.VERIFICATION_REQUIRED');
+  });
+});
