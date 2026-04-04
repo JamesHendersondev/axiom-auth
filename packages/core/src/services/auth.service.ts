@@ -165,7 +165,11 @@ export class AuthService {
       });
 
       if (activeFactor) {
-        const mfaToken = await this.tokenService.signMfaPendingToken(user.id, user.tenantId);
+        const mfaToken = await this.tokenService.signMfaPendingToken(
+          user.id,
+          user.tenantId,
+          !!user.emailVerifiedAt,
+        );
         return { status: 'MFA_REQUIRED', mfaToken };
       }
 

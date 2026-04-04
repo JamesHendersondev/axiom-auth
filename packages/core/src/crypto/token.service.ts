@@ -82,7 +82,7 @@ export class TokenService {
     return payload;
   }
 
-  async signMfaPendingToken(userId: string, tenantId: string): Promise<string> {
+  async signMfaPendingToken(userId: string, tenantId: string, ev: boolean): Promise<string> {
     const { key, kid } = await this.keyService.getPrivateKey();
 
     return await V4.sign(
@@ -90,6 +90,7 @@ export class TokenService {
         sub: userId,
         tid: tenantId,
         scope: TokenScope.MFA_PENDING,
+        ev,
       },
       key as never,
       {
@@ -110,6 +111,7 @@ export class TokenService {
       isAgent: true,
       scopes,
       scope: TokenScope.ACCESS,
+      ev: true,
     };
 
     return await V4.sign(payload, key as never, {
