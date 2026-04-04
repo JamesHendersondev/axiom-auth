@@ -28,3 +28,4 @@ export * from './services/recovery-token.service';
 export * from './services/session.service.ts';
 export * from './testing';
 export * from './testing/test-context';
+export * from './services/email-verification.service.ts';

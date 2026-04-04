@@ -1,5 +1,6 @@
 import {
   AuthService,
+  EmailVerificationService,
   EntitlementService,
   KeyService,
   MagicLinkService,
@@ -72,6 +73,7 @@ export const createServices = (
   config: { tenantId: string; authPepper: string; redisPrefix?: string },
 ) => {
   const redisService = getRedisService(connections, config.redisPrefix);
+  const verificationService = new EmailVerificationService(redisService);
   const tokenService = getTokenService(redisService);
   const passwordService = getPasswordService(config.authPepper);
   const uof = new UnitOfWork(config.tenantId, getDb());
@@ -93,6 +95,7 @@ export const createServices = (
       sessionService,
       mfaService,
       redisService,
+      verificationService,
     ),
     redisService,
     tokenService,
@@ -107,5 +110,6 @@ export const createServices = (
     magicLinkService,
     recoveryTokenService,
     sessionService,
+    verificationService,
   };
 };
