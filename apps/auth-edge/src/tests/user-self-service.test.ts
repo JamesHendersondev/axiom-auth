@@ -72,5 +72,29 @@ describe('User Self-Service - Professional Chaos Suite', () => {
         expect(body.data.email).toBe(user.email);
       }
     });
+
+    it('should fail with 404 if the user record was purged but the token is still valid', async () => {
+      const user = await insertUser(ctx.db, tenantId);
+      const token = await ctx.tokenService.signAccessToken({
+        sub: user.id,
+        tid: tenantId,
+        email: user.email,
+        role: user.role,
+        ev: true,
+      });
+
+      await ctx.db.delete(schema.users).where(eq(schema.users.id, user.id));
+
+      const res = await app.request(
+        '/v1/user/me',
+        {
+          headers: getAuthHeaders(tenantId, token),
+        },
+        testEnv,
+        mockExecutionContext,
+      );
+
+      await assertApiResponse(res, 'AUTH.USER_NOT_FOUND');
+    });
   });
 });
