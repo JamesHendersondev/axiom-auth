@@ -97,4 +97,57 @@ describe('User Self-Service - Professional Chaos Suite', () => {
       await assertApiResponse(res, 'AUTH.USER_NOT_FOUND');
     });
   });
+
+  describe('PATCH /v1/user/me (Mutation Boundaries)', () => {
+    it('should successfully update the display name', async () => {
+      const user = await insertUser(ctx.db, tenantId);
+      const token = await ctx.tokenService.signAccessToken({
+        sub: user.id,
+        tid: tenantId,
+        email: user.email,
+        role: user.role,
+        ev: true,
+      });
+
+      const res = await app.request(
+        '/v1/user/me',
+        {
+          method: 'PATCH',
+          headers: getAuthHeaders(tenantId, token),
+          body: JSON.stringify({ name: 'New Identity' }),
+        },
+        testEnv,
+        mockExecutionContext,
+      );
+
+      const body = await assertApiResponse<ProfileDTO>(res, 'SYSTEM.SUCCESS');
+      if (body.success) {
+        expect(body.data.name).toBe('New Identity');
+      }
+    });
+
+    it('should reject a name that is only 1 character (Min Length Violation)', async () => {
+      const user = await insertUser(ctx.db, tenantId);
+      const token = await ctx.tokenService.signAccessToken({
+        sub: user.id,
+        tid: tenantId,
+        email: user.email,
+        role: user.role,
+        ev: true,
+      });
+
+      const res = await app.request(
+        '/v1/user/me',
+        {
+          method: 'PATCH',
+          headers: getAuthHeaders(tenantId, token),
+          body: JSON.stringify({ name: 'X' }),
+        },
+        testEnv,
+        mockExecutionContext,
+      );
+
+      await assertApiResponse(res, 'SYSTEM.INVALID_REQUEST_BODY');
+    });
+  });
 });
