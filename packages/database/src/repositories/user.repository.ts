@@ -115,4 +115,21 @@ export class UserRepository {
       .set({ emailVerifiedAt: new Date() })
       .where(orm.eq(users.id, userId));
   }
+
+  async update(userId: string, data: Partial<Pick<User, 'name'>>): Promise<User> {
+    const [updatedUser] = await this.db
+      .update(users)
+      .set({
+        ...data,
+        updatedAt: new Date(),
+      })
+      .where(orm.and(orm.eq(users.id, userId), orm.eq(users.tenantId, this.tenantId)))
+      .returning();
+
+    if (!updatedUser) {
+      throw new Error('User not found or unauthorized for update');
+    }
+
+    return updatedUser;
+  }
 }
