@@ -778,4 +778,22 @@ export const openApiSpec = {
       },
     },
   },
+  '/user/me/sessions/{sessionId}': {
+    delete: {
+      summary: 'Revoke a specific session',
+      description: 'Remotely logs out a specific device. Supports IDOR protection.',
+      security: [{ BearerAuth: [] }],
+      parameters: [
+        {
+          name: 'sessionId',
+          in: 'path',
+          required: true,
+          schema: { type: 'string', format: 'uuid' },
+        },
+      ],
+      responses: {
+        '200': { description: 'Session revoked successfully' },
+      },
+    },
+  },
 };
