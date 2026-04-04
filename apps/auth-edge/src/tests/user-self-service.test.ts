@@ -344,4 +344,36 @@ describe('User Self-Service - Professional Chaos Suite', () => {
       await assertApiResponse(res, 'SYSTEM.SUCCESS');
     });
   });
+
+  describe('POST /v1/user/me/sessions/revoke-others (The Kill Switch)', () => {
+    it('should purge all sessions except the one associated with the request cookie', async () => {
+      const user = await insertUser(ctx.db, tenantId);
+
+      const current = await ctx.authService.finalizeAuthentication(user, '1.1.1.1', 'Keep Me');
+      await ctx.sessionService.createSession(user.id, 'Delete Me 1', '2.2.2.2');
+      await ctx.sessionService.createSession(user.id, 'Delete Me 2', '3.3.3.3');
+
+      const res = await app.request(
+        '/v1/user/me/sessions/revoke-others',
+        {
+          method: 'POST',
+          headers: {
+            ...getAuthHeaders(tenantId, current.accessToken),
+            Cookie: `__Host-refresh_token=${current.refreshToken}`,
+          },
+        },
+        testEnv,
+        mockExecutionContext,
+      );
+
+      await assertApiResponse(res, 'SYSTEM.SUCCESS');
+
+      const remaining = await ctx.db.query.sessions.findMany({
+        where: eq(schema.sessions.userId, user.id),
+      });
+
+      expect(remaining).toHaveLength(1);
+      expect(remaining[0].userAgent).toBe('Keep Me');
+    });
+  });
 });
