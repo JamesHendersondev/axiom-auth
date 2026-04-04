@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import { AUTH_CONFIG } from '@axiom/config';
-import { eq, schema, type UnitOfWork } from '@axiom/database';
+import { and, desc, eq, not, schema, type UnitOfWork } from '@axiom/database';
 
 export type SessionType = schema.Session & {
   user: schema.User;
@@ -79,15 +79,38 @@ export class SessionService {
     });
   }
 
-  async revokeSession(sessionId: string): Promise<void> {
+  async revokeSession(sessionId: string, userId: string): Promise<void> {
     await this.unitOfWork.execute(async (scope) => {
-      await scope.db.delete(schema.sessions).where(eq(schema.sessions.id, sessionId));
+      await scope.db
+        .delete(schema.sessions)
+        .where(and(eq(schema.sessions.id, sessionId), eq(schema.sessions.userId, userId)));
     });
   }
 
   async revokeAllUserSessions(userId: string): Promise<void> {
     await this.unitOfWork.execute(async (scope) => {
       await scope.db.delete(schema.sessions).where(eq(schema.sessions.userId, userId));
+    });
+  }
+
+  async getSessionsByUserId(userId: string): Promise<schema.Session[]> {
+    return await this.unitOfWork.execute(async (scope) => {
+      return await scope.db.query.sessions.findMany({
+        where: eq(schema.sessions.userId, userId),
+        orderBy: [desc(schema.sessions.lastActiveAt)],
+      });
+    });
+  }
+
+  async revokeOtherSessions(userId: string, currentRefreshToken: string): Promise<void> {
+    const currentHash = this.hashToken(currentRefreshToken);
+
+    await this.unitOfWork.execute(async (scope) => {
+      await scope.db
+        .delete(schema.sessions)
+        .where(
+          and(eq(schema.sessions.userId, userId), not(eq(schema.sessions.tokenHash, currentHash))),
+        );
     });
   }
 }

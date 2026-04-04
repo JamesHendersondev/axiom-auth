@@ -86,97 +86,117 @@ export class AuthService {
   }
 
   async login(data: LoginInput): Promise<LoginResult> {
-    const authLimits = {
-      maxAttempts: 5,
-      attemptsWindow: 600,
-      lockoutDuration: 1800,
-      lockoutKey: CacheKeys.auth.emailLockout(data.email),
-      attemptsKey: CacheKeys.auth.emailAttempts(data.email),
-    };
-
-    const cache = await this.redis.get(authLimits.lockoutKey);
-    if (cache) throw new ApiError('AUTH.INVALID_CREDENTIALS');
-
     const email = data.email.toLowerCase().trim();
-    // biome-ignore lint/complexity/noExcessiveCognitiveComplexity: we can't change this. it's required to use these following if blocks.
+
+    await this.checkBruteForceLockout(email);
+
     return this.unitOfWork.execute(async (scope: TenantScope) => {
       const user = await scope.users.findByEmail(email);
-      const identityRecord = user?.identities.find(
-        (id: { provider: string }) => id.provider === EMAIL_PROVIDER,
-      );
+
+      const identityRecord = user?.identities.find((id) => id.provider === EMAIL_PROVIDER);
       const hashToVerify = identityRecord?.passwordHash || this.passwordService.dummyHash;
-      const isValid = await this.passwordService.verify(hashToVerify, data.password);
+      const isPasswordValid = await this.passwordService.verify(hashToVerify, data.password);
 
-      if (!isValid) {
-        const currentAttempts = await this.redis.client.eval(
-          INCR_ATTEMPTS_LUA,
-          [authLimits.attemptsKey],
-          [authLimits.attemptsWindow.toString()],
-        );
-
-        if (currentAttempts >= authLimits.maxAttempts) {
-          await this.redis.set(authLimits.lockoutKey, 'locked', authLimits.lockoutDuration);
-
-          scope.queueEvent(AxiomEvent.SECURITY_ALERT, {
-            userId: user ? user.id : null,
-            reason: 'ACCOUNT_LOCKOUT',
-            details: { email: data.email, attempts: currentAttempts },
-          });
-        }
+      if (!user || !identityRecord || !isPasswordValid) {
+        await this.handleFailedLoginAttempt(email, user?.id || null, scope);
+        throw new ApiError('AUTH.INVALID_CREDENTIALS');
       }
 
-      if (!user || !identityRecord || !isValid) throw new ApiError('AUTH.INVALID_CREDENTIALS');
+      await this.redis.del(CacheKeys.auth.emailAttempts(email));
 
-      await this.redis.del(authLimits.attemptsKey);
+      await this.evaluateImpossibleTravel(user, data, scope);
 
-      if (data.lat && data.long && user.lastLoginLat && user.lastLoginLong && user.lastLoginAt) {
-        const distance = calculateDistance(
-          data.lat,
-          data.long,
-          user.lastLoginLat,
-          user.lastLoginLong,
-        );
-        const hoursSinceLastLogin =
-          (Date.now() - new Date(user.lastLoginAt).getTime()) / (1000 * 60 * 60);
-        const velocity = distance / hoursSinceLastLogin;
-
-        if (hoursSinceLastLogin > 0 && velocity > 1000) {
-          scope.queueEvent(AxiomEvent.SECURITY_ALERT, {
-            userId: user.id,
-            tenantId: user.tenantId,
-            reason: 'IMPOSSIBLE_TRAVEL',
-            details: {
-              velocity: `${Math.round(velocity)} km/h`,
-              distance: `${Math.round(distance)} km`,
-              timeGap: `${hoursSinceLastLogin.toFixed(2)} hours`,
-            },
-          });
-        }
-      }
       if (data.lat && data.long) {
         await scope.users.updateLoginMetadata(user.id, data.lat, data.long);
       }
 
-      const activeFactor = await scope.db.query.mfaFactors.findFirst({
-        where: and(
-          eq(schema.mfaFactors.userId, user.id),
-          eq(schema.mfaFactors.status, MfaStatus.ACTIVE),
-        ),
-      });
-
-      if (activeFactor) {
-        const mfaToken = await this.tokenService.signMfaPendingToken(
-          user.id,
-          user.tenantId,
-          !!user.emailVerifiedAt,
-        );
-        return { status: 'MFA_REQUIRED', mfaToken };
-      }
-
       await scope.users.updateIdentitySignIn(identityRecord.id);
 
-      return this.finalizeAuthentication(user, data.ip, data.userAgent);
+      return await this.determineLoginStatus(user, data, scope);
     });
+  }
+
+  private async checkBruteForceLockout(email: string): Promise<void> {
+    const isLocked = await this.redis.get(CacheKeys.auth.emailLockout(email));
+    if (isLocked) {
+      throw new ApiError('AUTH.INVALID_CREDENTIALS');
+    }
+  }
+
+  private async handleFailedLoginAttempt(
+    email: string,
+    userId: string | null,
+    scope: TenantScope,
+  ): Promise<void> {
+    const attemptsKey = CacheKeys.auth.emailAttempts(email);
+    const windowSeconds = 600;
+    const maxAttempts = 5;
+
+    const currentAttempts = await this.redis.client.eval(
+      INCR_ATTEMPTS_LUA,
+      [attemptsKey],
+      [windowSeconds.toString()],
+    );
+
+    if (currentAttempts >= maxAttempts) {
+      await this.redis.set(CacheKeys.auth.emailLockout(email), 'locked', 1800);
+      scope.queueEvent(AxiomEvent.SECURITY_ALERT, {
+        userId,
+        reason: 'ACCOUNT_LOCKOUT',
+        details: { email, attempts: currentAttempts },
+      });
+    }
+  }
+
+  private async evaluateImpossibleTravel(
+    user: schema.User,
+    data: LoginInput,
+    scope: TenantScope,
+  ): Promise<void> {
+    if (!data.lat || !data.long || !user.lastLoginLat || !user.lastLoginLong || !user.lastLoginAt) {
+      return;
+    }
+
+    const distance = calculateDistance(data.lat, data.long, user.lastLoginLat, user.lastLoginLong);
+    const hoursSinceLastLogin =
+      (Date.now() - new Date(user.lastLoginAt).getTime()) / (1000 * 60 * 60);
+    const velocity = distance / hoursSinceLastLogin;
+
+    if (hoursSinceLastLogin > 0 && velocity > 1000) {
+      scope.queueEvent(AxiomEvent.SECURITY_ALERT, {
+        userId: user.id,
+        tenantId: user.tenantId,
+        reason: 'IMPOSSIBLE_TRAVEL',
+        details: {
+          velocity: `${Math.round(velocity)} km/h`,
+          distance: `${Math.round(distance)} km`,
+        },
+      });
+    }
+  }
+
+  private async determineLoginStatus(
+    user: schema.User,
+    data: LoginInput,
+    scope: TenantScope,
+  ): Promise<LoginResult> {
+    const activeFactor = await scope.db.query.mfaFactors.findFirst({
+      where: and(
+        eq(schema.mfaFactors.userId, user.id),
+        eq(schema.mfaFactors.status, MfaStatus.ACTIVE),
+      ),
+    });
+
+    if (activeFactor) {
+      const mfaToken = await this.tokenService.signMfaPendingToken(
+        user.id,
+        user.tenantId,
+        !!user.emailVerifiedAt,
+      );
+      return { status: 'MFA_REQUIRED', mfaToken };
+    }
+
+    return this.finalizeAuthentication(user, data.ip, data.userAgent);
   }
 
   async loginWithSocial(
@@ -320,11 +340,12 @@ export class AuthService {
 
     const currentFingerprint = generateFingerprint(ip, userAgent);
     if (session.deviceFingerprint !== currentFingerprint) {
-      await this.sessionService.revokeSession(session.id);
+      await this.sessionService.revokeSession(session.id, session.userId);
       throw new ApiError('AUTH.SESSION_HIJACKED');
     }
 
-    await this.sessionService.revokeSession(session.id);
+    await this.sessionService.revokeSession(session.id, session.userId);
+
     const newSession = await this.sessionService.createSession(
       session.userId,
       userAgent,
@@ -349,7 +370,10 @@ export class AuthService {
 
   async logout(refreshToken: string) {
     const session = await this.sessionService.validateSession(refreshToken);
-    if (session) await this.sessionService.revokeSession(session.id);
+
+    if (session) {
+      await this.sessionService.revokeSession(session.id, session.userId);
+    }
   }
 
   async switchOrganization(userId: string, targetOrgId: string): Promise<string> {

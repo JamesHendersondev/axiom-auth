@@ -48,6 +48,16 @@ export const openApiSpec = {
           traceId: { type: 'string' },
         },
       },
+      Session: {
+        type: 'object',
+        properties: {
+          id: { type: 'string', format: 'uuid' },
+          ipAddress: { type: 'string', nullable: true },
+          userAgent: { type: 'string', nullable: true },
+          isCurrent: { type: 'boolean' },
+          lastActiveAt: { type: 'string', format: 'date-time' },
+        },
+      },
     },
   },
   paths: {
@@ -709,6 +719,93 @@ export const openApiSpec = {
       responses: {
         '200': { description: 'Verification email queued' },
         '429': { description: 'Rate limit exceeded (wait 2 minutes)' },
+      },
+    },
+  },
+  '/user/me': {
+    get: {
+      summary: 'Get current user profile',
+      description: 'Returns the absolute source of truth for the authenticated user.',
+      security: [{ BearerAuth: [] }],
+      responses: {
+        '200': { description: 'Profile retrieved successfully' },
+        '401': { description: 'Unauthorized' },
+      },
+    },
+    patch: {
+      summary: 'Update profile',
+      description: 'Allows partial updates to the user profile (e.g., name).',
+      security: [{ BearerAuth: [] }],
+      requestBody: {
+        required: true,
+        content: {
+          'application/json': {
+            schema: {
+              type: 'object',
+              properties: {
+                name: { type: 'string', minLength: 2, maxLength: 100 },
+              },
+            },
+          },
+        },
+      },
+      responses: {
+        '200': { description: 'Profile updated successfully' },
+        '400': { description: 'Validation error' },
+      },
+    },
+  },
+  '/user/me/sessions': {
+    get: {
+      summary: 'List active sessions',
+      description: 'Returns a list of all devices currently logged into this account.',
+      security: [{ BearerAuth: [] }],
+      responses: {
+        '200': {
+          description: 'List of sessions',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  success: { type: 'boolean' },
+                  data: { type: 'array', items: { $ref: '#/components/schemas/Session' } },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  },
+
+  '/user/me/sessions/{sessionId}': {
+    delete: {
+      summary: 'Revoke a specific session',
+      description: 'Remotely logs out a specific device. Supports IDOR protection.',
+      security: [{ BearerAuth: [] }],
+      parameters: [
+        {
+          name: 'sessionId',
+          in: 'path',
+          required: true,
+          schema: { type: 'string', format: 'uuid' },
+        },
+      ],
+      responses: {
+        '200': { description: 'Session revoked successfully' },
+      },
+    },
+  },
+
+  '/user/me/sessions/revoke-others': {
+    post: {
+      summary: 'Revoke all other sessions',
+      description: 'The security "Kill Switch". Revokes all sessions except the current one.',
+      security: [{ BearerAuth: [] }, { CookieAuth: [] }],
+      responses: {
+        '200': { description: 'All other sessions revoked' },
+        '401': { description: 'Current session cookie not found' },
       },
     },
   },
