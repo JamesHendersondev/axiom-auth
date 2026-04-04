@@ -405,4 +405,20 @@ export class AuthService {
       };
     });
   }
+
+  async verifyEmail(token: string): Promise<void> {
+    const payload = await this.verificationService.verifyAndConsume(token);
+
+    await this.unitOfWork.execute(async (scope: TenantScope) => {
+      const user = await scope.users.findByEmail(payload.email);
+
+      if (!user) {
+        throw new ApiError('AUTH.USER_NOT_FOUND');
+      }
+
+      await scope.users.verifyEmail(user.id);
+
+      this.redis.del(CacheKeys.auth.emailAttempts(payload.email));
+    });
+  }
 }
