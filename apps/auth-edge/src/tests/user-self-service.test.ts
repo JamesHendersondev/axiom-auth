@@ -230,5 +230,32 @@ describe('User Self-Service - Professional Chaos Suite', () => {
         expect(body.data[0].isCurrent).toBe(false);
       }
     });
+
+    it('should strictly sanitize output and never leak token hashes', async () => {
+      const user = await insertUser(ctx.db, tenantId);
+      const token = await ctx.tokenService.signAccessToken({
+        sub: user.id,
+        tid: tenantId,
+        email: user.email,
+        role: user.role,
+        ev: true,
+      });
+      await ctx.sessionService.createSession(user.id, 'Test', '0.0.0.0');
+
+      const res = await app.request(
+        '/v1/user/me/sessions',
+        {
+          headers: getAuthHeaders(tenantId, token),
+        },
+        testEnv,
+        mockExecutionContext,
+      );
+
+      const rawJson = (await res.json()) as any;
+      const firstSession = rawJson.data[0];
+
+      expect(firstSession).not.toHaveProperty('tokenHash');
+      expect(firstSession).not.toHaveProperty('deviceFingerprint');
+    });
   });
 });
