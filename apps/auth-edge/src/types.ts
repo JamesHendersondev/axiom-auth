@@ -18,6 +18,12 @@ export interface AppBindings {
   STRIPE_WEBHOOK_SECRET: string;
   OTEL_EXPORTER_OTLP_ENDPOINT: string;
   OTEL_EXPORTER_OTLP_HEADERS: string;
+  S3_ACCESS_KEY_ID: string;
+  S3_SECRET_ACCESS_KEY: string;
+  S3_ENDPOINT: string;
+  S3_REGION: string;
+  S3_BUCKET_NAME: string;
+  STORAGE_PUBLIC_URL: string;
 }
 
 export interface AppVariables {

@@ -24,6 +24,8 @@ import {
 import { ClientService } from '@/lib/client.service';
 import { CookieService } from '@/lib/cookie.service';
 import type { Connections } from './infra';
+import { S3Client } from '@aws-sdk/client-s3';
+import { S3StorageService } from '@axiom/core';
 
 let redisServiceInstance: RedisService | null = null;
 let tokenServiceInstance: TokenService | null = null;
@@ -70,7 +72,18 @@ const getMfaService = (passwordService: PasswordService): MfaService => {
 
 export const createServices = (
   connections: Connections,
-  config: { tenantId: string; authPepper: string; redisPrefix?: string },
+  config: {
+    tenantId: string;
+    authPepper: string;
+    redisPrefix?: string;
+    s3Config?: {
+      accessKeyId: string;
+      secretAccessKey: string;
+      endpoint: string;
+      region: string;
+      bucketName: string;
+    };
+  },
 ) => {
   const redisService = getRedisService(connections, config.redisPrefix);
   const verificationService = new EmailVerificationService(redisService);
@@ -86,6 +99,17 @@ export const createServices = (
   const entitlementService = new EntitlementService(uof);
   const magicLinkService = new MagicLinkService(uof, redisService);
   const recoveryTokenService = new RecoveryTokenService(redisService);
+
+  const s3Client = new S3Client({
+    region: config.s3Config?.region ?? 'auto',
+    endpoint: config.s3Config?.endpoint,
+    credentials: {
+      accessKeyId: config.s3Config?.accessKeyId ?? '',
+      secretAccessKey: config.s3Config?.secretAccessKey ?? '',
+    },
+  });
+
+  const storageService = new S3StorageService(s3Client, config.s3Config?.bucketName ?? '');
 
   return {
     authService: new AuthService(
@@ -111,5 +135,6 @@ export const createServices = (
     recoveryTokenService,
     sessionService,
     verificationService,
+    storageService,
   };
 };
