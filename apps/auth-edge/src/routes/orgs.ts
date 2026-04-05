@@ -49,7 +49,24 @@ orgsRouter.get('/:id/members', requirePermission(Permission.MEMBER_READ), async 
 });
 
 orgsRouter.delete('/:id', requirePermission(Permission.ORG_DELETE), async (c) => {
-  return c.json({ success: true });
+  const orgId = c.req.param('id');
+
+  if (!orgId) {
+    throw new ApiError('SYSTEM.INVALID_REQUEST_BODY', 'Organization ID is required');
+  }
+
+  const services = c.get('services');
+
+  await services.uof.execute(async (scope) => {
+    const org = await scope.organizations.findById(orgId);
+    if (!org) {
+      throw new ApiError('ORG.NOT_FOUND');
+    }
+
+    await scope.db.delete(schema.organizations).where(eq(schema.organizations.id, orgId));
+  });
+
+  return c.get('success')(c, {}, 'SYSTEM.SUCCESS');
 });
 
 export default orgsRouter;
