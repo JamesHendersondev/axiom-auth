@@ -133,5 +133,28 @@ describe('Avatar Management Integration Suite', () => {
         expect(body.data.avatarUrl).toBe(validUrl);
       }
     });
+
+    it('should reject URLs pointing to unauthorized external domains (SSRF Protection)', async () => {
+      const user = await insertUser(ctx.db, tenantId);
+      const token = await ctx.tokenService.signAccessToken({
+        sub: user.id,
+        tid: tenantId,
+        ev: true,
+      });
+      const evilUrl = 'https://malicious-site.com/stolen-avatar.png';
+
+      const res = await app.request(
+        '/v1/user/me/avatar',
+        {
+          method: 'PATCH',
+          headers: getAuthHeaders(tenantId, token),
+          body: JSON.stringify({ publicUrl: evilUrl }),
+        },
+        testEnv,
+        mockExecutionContext,
+      );
+
+      await assertApiResponse(res, 'SYSTEM.INVALID_REQUEST_BODY');
+    });
   });
 });
