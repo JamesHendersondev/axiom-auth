@@ -5,12 +5,12 @@ import { servicesMiddleware } from '@/middleware/services';
 import { getValidData, validate } from '@/middleware/validation';
 import { AuthHeadersSchema } from '@/schemas/auth';
 import {
-  UpdateProfileSchema,
-  GetAvatarUploadUrlSchema,
   FinalizeAvatarSchema,
-  type UpdateProfileType,
-  type GetAvatarUploadUrlType,
   type FinalizeAvatarType,
+  GetAvatarUploadUrlSchema,
+  type GetAvatarUploadUrlType,
+  UpdateProfileSchema,
+  type UpdateProfileType,
 } from '@/schemas/user';
 import type { HonoContext } from '@/types';
 

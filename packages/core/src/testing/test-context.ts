@@ -1,3 +1,4 @@
+import { S3Client } from '@aws-sdk/client-s3';
 import {
   BackupCodeRepository,
   connect,
@@ -7,6 +8,7 @@ import {
   UnitOfWork,
 } from '@axiom/database';
 import { env } from '@axiom/utils/env';
+import { S3StorageService } from '../infrastructure/storage/s3-storage.service';
 import { KeyService } from '../crypto/key.service';
 import { TokenService } from '../crypto/token.service';
 import { IoRedisAdapter } from '../infrastructure/redis/adapters/ioredis.adapter';
@@ -19,8 +21,6 @@ import { MagicLinkService } from '../services/magic-link.service';
 import { RecoveryTokenService } from '../services/recovery-token.service';
 import { SessionService } from '../services/session.service';
 import { getSharedRedis } from '../testing';
-import { S3StorageService } from '@/infrastructure/storage/s3-storage.service';
-import { S3Client } from '@aws-sdk/client-s3';
 
 export class TestContext {
   public db: DatabaseInstance;

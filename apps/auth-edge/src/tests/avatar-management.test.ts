@@ -9,9 +9,9 @@ import {
 } from '@axiom/utils/testing';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { app } from '../index';
-import * as servicesLib from '../lib/services';
-import { CookieService } from '../lib/cookie.service';
 import { ClientService } from '../lib/client.service';
+import { CookieService } from '../lib/cookie.service';
+import * as servicesLib from '../lib/services';
 
 describe('Avatar Management Integration Suite', () => {
   let ctx: TestContext;

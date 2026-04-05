@@ -9,11 +9,11 @@ import {
   PasswordService,
   RecoveryTokenService,
   RedisService,
+  S3Client,S3StorageService, 
   SessionService,
   StripeService,
   TokenService,
-  UpstashAdapter,
-  S3Client,
+  UpstashAdapter
 } from '@axiom/core';
 import {
   BackupCodeRepository,
@@ -25,7 +25,6 @@ import {
 import { ClientService } from '@/lib/client.service';
 import { CookieService } from '@/lib/cookie.service';
 import type { Connections } from './infra';
-import { S3StorageService } from '@axiom/core';
 
 let redisServiceInstance: RedisService | null = null;
 let tokenServiceInstance: TokenService | null = null;
