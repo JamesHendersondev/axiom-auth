@@ -4,7 +4,11 @@ import requireAuth from '@/middleware/auth';
 import { servicesMiddleware } from '@/middleware/services';
 import { getValidData, validate } from '@/middleware/validation';
 import { AuthHeadersSchema } from '@/schemas/auth';
-import { UpdateProfileSchema, type UpdateProfileType } from '@/schemas/user';
+import {
+  UpdateProfileSchema,
+  GetAvatarUploadUrlSchema,
+  type UpdateProfileType,
+} from '@/schemas/user';
 import type { HonoContext } from '@/types';
 
 const userRouter = new Hono<HonoContext>();
@@ -115,5 +119,26 @@ userRouter.post('/me/sessions/revoke-others', async (c) => {
 
   return c.get('success')(c, {}, 'SYSTEM.SUCCESS');
 });
+
+userRouter.post(
+  '/me/avatar/upload-url',
+  validate({ bodySchema: GetAvatarUploadUrlSchema }),
+  async (c) => {
+    const { contentType } = getValidData<GetAvatarUploadUrlType>(c);
+    const { storageService } = c.get('services');
+    const user = c.get('user');
+    const tenantId = c.get('tenantId');
+
+    const extension = contentType.split('/')[1] ?? 'png';
+    const fileId = crypto.randomUUID();
+    const storageKey = `avatars/${tenantId}/${user.sub}-${fileId}.${extension}`;
+
+    const uploadUrl = await storageService.getPresignedUploadUrl(storageKey, contentType, 300);
+
+    const publicUrl = `${c.env.STORAGE_PUBLIC_URL}/${storageKey}`;
+
+    return c.get('success')(c, { uploadUrl, publicUrl }, 'SYSTEM.SUCCESS');
+  },
+);
 
 export default userRouter;
