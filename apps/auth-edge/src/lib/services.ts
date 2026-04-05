@@ -13,6 +13,7 @@ import {
   StripeService,
   TokenService,
   UpstashAdapter,
+  S3Client,
 } from '@axiom/core';
 import {
   BackupCodeRepository,
@@ -24,7 +25,6 @@ import {
 import { ClientService } from '@/lib/client.service';
 import { CookieService } from '@/lib/cookie.service';
 import type { Connections } from './infra';
-import { S3Client } from '@aws-sdk/client-s3';
 import { S3StorageService } from '@axiom/core';
 
 let redisServiceInstance: RedisService | null = null;

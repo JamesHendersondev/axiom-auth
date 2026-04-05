@@ -19,6 +19,8 @@ import { MagicLinkService } from '../services/magic-link.service';
 import { RecoveryTokenService } from '../services/recovery-token.service';
 import { SessionService } from '../services/session.service';
 import { getSharedRedis } from '../testing';
+import { S3StorageService } from '@/infrastructure/storage/s3-storage.service';
+import { S3Client } from '@aws-sdk/client-s3';
 
 export class TestContext {
   public db: DatabaseInstance;
@@ -35,6 +37,7 @@ export class TestContext {
   public magicLinkService: MagicLinkService;
   public recoveryTokenService: RecoveryTokenService;
   public verificationService: EmailVerificationService;
+  public storageService: S3StorageService;
 
   private constructor(tenantId: string, pepper: string) {
     this.tenantId = tenantId;
@@ -66,6 +69,17 @@ export class TestContext {
     );
     this.magicLinkService = new MagicLinkService(this.uow, this.redis);
     this.recoveryTokenService = new RecoveryTokenService(this.redis);
+
+    this.storageService = new S3StorageService(
+      new S3Client({
+        region: 'us-east-1',
+        credentials: {
+          accessKeyId: 'test-key',
+          secretAccessKey: 'test-secret',
+        },
+      }),
+      'test-bucket',
+    );
   }
 
   static async create(tenantId = crypto.randomUUID(), pepper = 'test-pepper-secret-value-123456') {
