@@ -873,4 +873,60 @@ export const openApiSpec = {
       },
     },
   },
+  '/user/me/avatar': {
+    patch: {
+      summary: 'Finalize avatar update',
+      description:
+        'Updates the user record with the new avatar URL after a successful cloud upload.',
+      security: [{ BearerAuth: [] }],
+      parameters: [
+        {
+          in: 'header',
+          name: 'X-Tenant-Id',
+          required: true,
+          schema: { type: 'string', format: 'uuid' },
+        },
+      ],
+      requestBody: {
+        required: true,
+        content: {
+          'application/json': {
+            schema: {
+              type: 'object',
+              required: ['publicUrl'],
+              properties: {
+                publicUrl: {
+                  type: 'string',
+                  format: 'url',
+                  description: 'The authorized public URL of the uploaded asset.',
+                },
+              },
+            },
+          },
+        },
+      },
+      responses: {
+        '200': {
+          description: 'Profile updated successfully',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  success: { type: 'boolean', example: true },
+                  data: {
+                    type: 'object',
+                    properties: {
+                      avatarUrl: { type: 'string' },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+        '400': { description: 'Domain mismatch or invalid URL' },
+      },
+    },
+  },
 };
