@@ -22,3 +22,9 @@ export const GetAvatarUploadUrlSchema = v.object({
 });
 
 export type GetAvatarUploadUrlType = v.InferInput<typeof GetAvatarUploadUrlSchema>;
+
+export const FinalizeAvatarSchema = v.object({
+  publicUrl: v.pipe(v.string(), v.url('The provided string must be a valid URL format.')),
+});
+
+export type FinalizeAvatarType = v.InferInput<typeof FinalizeAvatarSchema>;
