@@ -1,5 +1,5 @@
 {
-  "id": "6c9449ad-7189-46b4-a0b0-52d0f113042d",
+  "id": "2b3bbe9b-9980-4806-a9c3-685598f34655",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -1645,6 +1645,12 @@
           "primaryKey": false,
           "notNull": true,
           "default": "'member'"
+        },
+        "avatar_url": {
+          "name": "avatar_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
         },
         "email_verified_at": {
           "name": "email_verified_at",

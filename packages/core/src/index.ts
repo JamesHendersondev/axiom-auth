@@ -1,3 +1,4 @@
+export { S3Client } from '@aws-sdk/client-s3';
 export { Redis } from 'ioredis';
 export * from './constants';
 export * from './crypto/key.service';

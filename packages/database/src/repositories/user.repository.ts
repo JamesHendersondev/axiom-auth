@@ -116,7 +116,7 @@ export class UserRepository {
       .where(orm.eq(users.id, userId));
   }
 
-  async update(userId: string, data: Partial<Pick<User, 'name'>>): Promise<User> {
+  async update(userId: string, data: Partial<Pick<User, 'name' | 'avatarUrl'>>): Promise<User> {
     const [updatedUser] = await this.db
       .update(users)
       .set({

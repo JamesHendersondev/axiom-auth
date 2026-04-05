@@ -1,3 +1,4 @@
+import { S3Client } from '@aws-sdk/client-s3';
 import {
   BackupCodeRepository,
   connect,
@@ -11,6 +12,7 @@ import { KeyService } from '../crypto/key.service';
 import { TokenService } from '../crypto/token.service';
 import { IoRedisAdapter } from '../infrastructure/redis/adapters/ioredis.adapter';
 import { RedisService } from '../infrastructure/redis/services/redis.service';
+import { S3StorageService } from '../infrastructure/storage/s3-storage.service';
 import { MfaService } from '../security/mfa.service';
 import { PasswordService } from '../security/password.service';
 import { AuthService } from '../services/auth.service';
@@ -35,6 +37,7 @@ export class TestContext {
   public magicLinkService: MagicLinkService;
   public recoveryTokenService: RecoveryTokenService;
   public verificationService: EmailVerificationService;
+  public storageService: S3StorageService;
 
   private constructor(tenantId: string, pepper: string) {
     this.tenantId = tenantId;
@@ -66,6 +69,17 @@ export class TestContext {
     );
     this.magicLinkService = new MagicLinkService(this.uow, this.redis);
     this.recoveryTokenService = new RecoveryTokenService(this.redis);
+
+    this.storageService = new S3StorageService(
+      new S3Client({
+        region: 'us-east-1',
+        credentials: {
+          accessKeyId: 'test-key',
+          secretAccessKey: 'test-secret',
+        },
+      }),
+      'test-bucket',
+    );
   }
 
   static async create(tenantId = crypto.randomUUID(), pepper = 'test-pepper-secret-value-123456') {

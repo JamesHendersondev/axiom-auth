@@ -4,7 +4,14 @@ import requireAuth from '@/middleware/auth';
 import { servicesMiddleware } from '@/middleware/services';
 import { getValidData, validate } from '@/middleware/validation';
 import { AuthHeadersSchema } from '@/schemas/auth';
-import { UpdateProfileSchema, type UpdateProfileType } from '@/schemas/user';
+import {
+  FinalizeAvatarSchema,
+  type FinalizeAvatarType,
+  GetAvatarUploadUrlSchema,
+  type GetAvatarUploadUrlType,
+  UpdateProfileSchema,
+  type UpdateProfileType,
+} from '@/schemas/user';
 import type { HonoContext } from '@/types';
 
 const userRouter = new Hono<HonoContext>();
@@ -114,6 +121,53 @@ userRouter.post('/me/sessions/revoke-others', async (c) => {
   await sessionService.revokeOtherSessions(authUser.sub, currentRefreshToken);
 
   return c.get('success')(c, {}, 'SYSTEM.SUCCESS');
+});
+
+userRouter.post(
+  '/me/avatar/upload-url',
+  validate({ bodySchema: GetAvatarUploadUrlSchema }),
+  async (c) => {
+    const { contentType } = getValidData<GetAvatarUploadUrlType>(c);
+    const { storageService } = c.get('services');
+    const user = c.get('user');
+    const tenantId = c.get('tenantId');
+
+    const extension = contentType.split('/')[1] ?? 'png';
+    const fileId = crypto.randomUUID();
+    const storageKey = `avatars/${tenantId}/${user.sub}-${fileId}.${extension}`;
+
+    const uploadUrl = await storageService.getPresignedUploadUrl(storageKey, contentType, 300);
+
+    const publicUrl = `${c.env.STORAGE_PUBLIC_URL}/${storageKey}`;
+
+    return c.get('success')(c, { uploadUrl, publicUrl }, 'SYSTEM.SUCCESS');
+  },
+);
+
+userRouter.patch('/me/avatar', validate({ bodySchema: FinalizeAvatarSchema }), async (c) => {
+  const { publicUrl } = getValidData<FinalizeAvatarType>(c);
+  const { uof } = c.get('services');
+  const user = c.get('user');
+  const logger = c.get('logger');
+
+  if (!publicUrl.startsWith(c.env.STORAGE_PUBLIC_URL)) {
+    logger.warn(
+      { userId: user.sub, attemptedUrl: publicUrl },
+      'Rejected avatar update: URL domain mismatch.',
+    );
+    throw new ApiError(
+      'SYSTEM.INVALID_REQUEST_BODY',
+      'The provided URL does not belong to the authorized storage domain.',
+    );
+  }
+
+  const updatedProfile = await uof.execute(async (scope) => {
+    return await scope.users.update(user.sub, {
+      avatarUrl: publicUrl,
+    });
+  });
+
+  return c.get('success')(c, { avatarUrl: updatedProfile.avatarUrl }, 'SYSTEM.SUCCESS');
 });
 
 export default userRouter;
