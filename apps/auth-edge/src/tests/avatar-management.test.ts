@@ -83,5 +83,27 @@ describe('Avatar Management Integration Suite', () => {
         expect(body.data.publicUrl).toContain(user.id);
       }
     });
+
+    it('should reject non-image content types', async () => {
+      const user = await insertUser(ctx.db, tenantId);
+      const token = await ctx.tokenService.signAccessToken({
+        sub: user.id,
+        tid: tenantId,
+        ev: true,
+      });
+
+      const res = await app.request(
+        '/v1/user/me/avatar/upload-url',
+        {
+          method: 'POST',
+          headers: getAuthHeaders(tenantId, token),
+          body: JSON.stringify({ contentType: 'application/pdf' }),
+        },
+        testEnv,
+        mockExecutionContext,
+      );
+
+      await assertApiResponse(res, 'SYSTEM.INVALID_REQUEST_BODY');
+    });
   });
 });
