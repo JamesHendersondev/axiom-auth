@@ -8,11 +8,11 @@ import {
   UnitOfWork,
 } from '@axiom/database';
 import { env } from '@axiom/utils/env';
-import { S3StorageService } from '../infrastructure/storage/s3-storage.service';
 import { KeyService } from '../crypto/key.service';
 import { TokenService } from '../crypto/token.service';
 import { IoRedisAdapter } from '../infrastructure/redis/adapters/ioredis.adapter';
 import { RedisService } from '../infrastructure/redis/services/redis.service';
+import { S3StorageService } from '../infrastructure/storage/s3-storage.service';
 import { MfaService } from '../security/mfa.service';
 import { PasswordService } from '../security/password.service';
 import { AuthService } from '../services/auth.service';

@@ -1,3 +1,5 @@
+/** biome-ignore-all lint/style/useNamingConvention: Centralized environment bindings for integration tests. */
+
 import { env } from '../config/env';
 
 export const getTestBindings = (prefix?: string) => ({

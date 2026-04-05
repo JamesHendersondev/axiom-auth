@@ -9,11 +9,12 @@ import {
   PasswordService,
   RecoveryTokenService,
   RedisService,
-  S3Client,S3StorageService, 
+  S3Client,
+  S3StorageService,
   SessionService,
   StripeService,
   TokenService,
-  UpstashAdapter
+  UpstashAdapter,
 } from '@axiom/core';
 import {
   BackupCodeRepository,
