@@ -7,7 +7,10 @@ import { AuthHeadersSchema } from '@/schemas/auth';
 import {
   UpdateProfileSchema,
   GetAvatarUploadUrlSchema,
+  FinalizeAvatarSchema,
   type UpdateProfileType,
+  type GetAvatarUploadUrlType,
+  type FinalizeAvatarType,
 } from '@/schemas/user';
 import type { HonoContext } from '@/types';
 
@@ -140,5 +143,31 @@ userRouter.post(
     return c.get('success')(c, { uploadUrl, publicUrl }, 'SYSTEM.SUCCESS');
   },
 );
+
+userRouter.patch('/me/avatar', validate({ bodySchema: FinalizeAvatarSchema }), async (c) => {
+  const { publicUrl } = getValidData<FinalizeAvatarType>(c);
+  const { uof } = c.get('services');
+  const user = c.get('user');
+  const logger = c.get('logger');
+
+  if (!publicUrl.startsWith(c.env.STORAGE_PUBLIC_URL)) {
+    logger.warn(
+      { userId: user.sub, attemptedUrl: publicUrl },
+      'Rejected avatar update: URL domain mismatch.',
+    );
+    throw new ApiError(
+      'SYSTEM.INVALID_REQUEST_BODY',
+      'The provided URL does not belong to the authorized storage domain.',
+    );
+  }
+
+  const updatedProfile = await uof.execute(async (scope) => {
+    return await scope.users.update(user.sub, {
+      avatarUrl: publicUrl,
+    });
+  });
+
+  return c.get('success')(c, { avatarUrl: updatedProfile.avatarUrl }, 'SYSTEM.SUCCESS');
+});
 
 export default userRouter;
