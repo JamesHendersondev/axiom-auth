@@ -106,4 +106,32 @@ describe('Avatar Management Integration Suite', () => {
       await assertApiResponse(res, 'SYSTEM.INVALID_REQUEST_BODY');
     });
   });
+
+  describe('PATCH /v1/user/me/avatar', () => {
+    it('should update the database when a valid internal storage URL is provided', async () => {
+      const user = await insertUser(ctx.db, tenantId);
+      const token = await ctx.tokenService.signAccessToken({
+        sub: user.id,
+        tid: tenantId,
+        ev: true,
+      });
+      const validUrl = `${testEnv.STORAGE_PUBLIC_URL}/avatars/${tenantId}/${user.id}-photo.png`;
+
+      const res = await app.request(
+        '/v1/user/me/avatar',
+        {
+          method: 'PATCH',
+          headers: getAuthHeaders(tenantId, token),
+          body: JSON.stringify({ publicUrl: validUrl }),
+        },
+        testEnv,
+        mockExecutionContext,
+      );
+
+      const body = await assertApiResponse<{ avatarUrl: string }>(res, 'SYSTEM.SUCCESS');
+      if (body.success) {
+        expect(body.data.avatarUrl).toBe(validUrl);
+      }
+    });
+  });
 });
