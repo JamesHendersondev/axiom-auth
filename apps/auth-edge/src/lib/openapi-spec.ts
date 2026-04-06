@@ -999,4 +999,38 @@ export const openApiSpec = {
       },
     },
   },
+  '/management/users/{id}/status': {
+    patch: {
+      summary: 'Update User Administrative Status',
+      tags: ['Management'],
+      security: [{ ManagementAuth: [] }],
+      parameters: [
+        {
+          in: 'header',
+          name: 'X-Tenant-Id',
+          required: true,
+          schema: { type: 'string', format: 'uuid' },
+        },
+        { in: 'path', name: 'id', required: true, schema: { type: 'string', format: 'uuid' } },
+      ],
+      requestBody: {
+        required: true,
+        content: {
+          'application/json': {
+            schema: {
+              type: 'object',
+              required: ['status'],
+              properties: {
+                status: { $ref: '#/components/schemas/UserStatus' },
+              },
+            },
+          },
+        },
+      },
+      responses: {
+        '200': { description: 'Status updated and sessions revoked if banned' },
+        '404': { description: 'User not found' },
+      },
+    },
+  },
 };
