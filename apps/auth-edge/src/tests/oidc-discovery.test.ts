@@ -47,4 +47,19 @@ describe('OIDC Discovery Compliance (Valibot)', () => {
 
     expect(result.success).toBe(true);
   });
+
+  it('should serve identical metadata on the OAuth 2.0 Authorization Server path', async () => {
+    const res = await app.request(
+      '/.well-known/oauth-authorization-server',
+      { method: 'GET' },
+      testEnv,
+      mockExecutionContext,
+    );
+
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    const result = v.safeParse(OidcDiscoverySchema, body);
+
+    expect(result.success).toBe(true);
+  });
 });
