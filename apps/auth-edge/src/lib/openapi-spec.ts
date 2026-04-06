@@ -24,6 +24,12 @@ export const openApiSpec = {
         in: 'cookie',
         name: '__Host-refresh_token',
       },
+      ManagementAuth: {
+        type: 'apiKey',
+        in: 'header',
+        name: 'X-Axiom-API-Key',
+        description: 'High-privilege key for server-to-server administrative actions.',
+      },
     },
     schemas: {
       User: {
@@ -57,6 +63,22 @@ export const openApiSpec = {
           isCurrent: { type: 'boolean' },
           lastActiveAt: { type: 'string', format: 'date-time' },
         },
+      },
+    },
+    UserStatus: {
+      type: 'string',
+      enum: ['active', 'banned', 'suspended'],
+      description: 'The administrative state of the user account.',
+    },
+    ManagementUser: {
+      type: 'object',
+      properties: {
+        id: { type: 'string', format: 'uuid' },
+        email: { type: 'string', format: 'email' },
+        name: { type: 'string', nullable: true },
+        role: { type: 'string' },
+        status: { $ref: '#/components/schemas/UserStatus' },
+        lastLoginAt: { type: 'string', format: 'date-time', nullable: true },
       },
     },
   },
