@@ -1,5 +1,5 @@
 {
-  "id": "2b3bbe9b-9980-4806-a9c3-685598f34655",
+  "id": "2a0aef75-97d4-4167-ba3f-c4bc1dd79404",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -1646,6 +1646,14 @@
           "notNull": true,
           "default": "'member'"
         },
+        "status": {
+          "name": "status",
+          "type": "user_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'active'"
+        },
         "avatar_url": {
           "name": "avatar_url",
           "type": "text",
@@ -1824,6 +1832,11 @@
       "name": "subscription_status",
       "schema": "public",
       "values": ["trialing", "active", "past_due", "canceled", "unpaid"]
+    },
+    "public.user_status": {
+      "name": "user_status",
+      "schema": "public",
+      "values": ["active", "banned", "suspended"]
     }
   },
   "schemas": {},

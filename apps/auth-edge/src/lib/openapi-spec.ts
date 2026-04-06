@@ -24,6 +24,12 @@ export const openApiSpec = {
         in: 'cookie',
         name: '__Host-refresh_token',
       },
+      ManagementAuth: {
+        type: 'apiKey',
+        in: 'header',
+        name: 'X-Axiom-API-Key',
+        description: 'High-privilege key for server-to-server administrative actions.',
+      },
     },
     schemas: {
       User: {
@@ -57,6 +63,22 @@ export const openApiSpec = {
           isCurrent: { type: 'boolean' },
           lastActiveAt: { type: 'string', format: 'date-time' },
         },
+      },
+    },
+    UserStatus: {
+      type: 'string',
+      enum: ['active', 'banned', 'suspended'],
+      description: 'The administrative state of the user account.',
+    },
+    ManagementUser: {
+      type: 'object',
+      properties: {
+        id: { type: 'string', format: 'uuid' },
+        email: { type: 'string', format: 'email' },
+        name: { type: 'string', nullable: true },
+        role: { type: 'string' },
+        status: { $ref: '#/components/schemas/UserStatus' },
+        lastLoginAt: { type: 'string', format: 'date-time', nullable: true },
       },
     },
   },
@@ -926,6 +948,88 @@ export const openApiSpec = {
           },
         },
         '400': { description: 'Domain mismatch or invalid URL' },
+      },
+    },
+  },
+  '/management/users': {
+    get: {
+      summary: 'Search and List Users (Admin Only)',
+      tags: ['Management'],
+      security: [{ ManagementAuth: [] }],
+      parameters: [
+        {
+          in: 'header',
+          name: 'X-Tenant-Id',
+          required: true,
+          schema: { type: 'string', format: 'uuid' },
+        },
+        {
+          in: 'query',
+          name: 'query',
+          schema: { type: 'string' },
+          description: 'Partial email search',
+        },
+        { in: 'query', name: 'limit', schema: { type: 'integer', default: 20 } },
+        { in: 'query', name: 'offset', schema: { type: 'integer', default: 0 } },
+      ],
+      responses: {
+        '200': {
+          description: 'Paginated list of users',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  success: { type: 'boolean', example: true },
+                  data: {
+                    type: 'object',
+                    properties: {
+                      users: {
+                        type: 'array',
+                        items: { $ref: '#/components/schemas/ManagementUser' },
+                      },
+                      total_count: { type: 'integer' },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  },
+  '/management/users/{id}/status': {
+    patch: {
+      summary: 'Update User Administrative Status',
+      tags: ['Management'],
+      security: [{ ManagementAuth: [] }],
+      parameters: [
+        {
+          in: 'header',
+          name: 'X-Tenant-Id',
+          required: true,
+          schema: { type: 'string', format: 'uuid' },
+        },
+        { in: 'path', name: 'id', required: true, schema: { type: 'string', format: 'uuid' } },
+      ],
+      requestBody: {
+        required: true,
+        content: {
+          'application/json': {
+            schema: {
+              type: 'object',
+              required: ['status'],
+              properties: {
+                status: { $ref: '#/components/schemas/UserStatus' },
+              },
+            },
+          },
+        },
+      },
+      responses: {
+        '200': { description: 'Status updated and sessions revoked if banned' },
+        '404': { description: 'User not found' },
       },
     },
   },

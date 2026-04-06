@@ -15,6 +15,8 @@ import { InitiateExportCommand } from '@/application/commands/initiate-export.co
 import { InitiateExportHandler } from '@/application/commands/initiate-export.handler';
 import { InviteUserCommand } from '@/application/commands/invite-user.command';
 import { InviteUserHandler } from '@/application/commands/invite-user.handler';
+import { UpdateUserStatusCommand } from '@/application/commands/update-user-status.command';
+import { UpdateUserStatusHandler } from '@/application/commands/update-user-status.handler';
 import { GetUserHandler } from '@/application/queries/get-user.handler';
 import { GetUserQuery } from '@/application/queries/get-user.query';
 import { CommandBus } from '@/infrastructure/bus/command-bus';
@@ -96,6 +98,7 @@ const bootstrap = async () => {
   container.resolve(CommandBus).register(InviteUserCommand, InviteUserHandler);
   container.resolve(CommandBus).register(InitiateExportCommand, InitiateExportHandler);
   container.resolve(QueryBus).register(GetUserQuery, GetUserHandler);
+  container.resolve(CommandBus).register(UpdateUserStatusCommand, UpdateUserStatusHandler);
   container.resolve(GrpcServer).start(50051);
   container.resolve(RedisService);
   container.resolve(ExportJobHandler);

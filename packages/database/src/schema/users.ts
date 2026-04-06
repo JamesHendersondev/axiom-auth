@@ -1,7 +1,13 @@
-import { UserRole } from '@axiom/config';
+import { UserRole, UserStatus } from '@axiom/config';
 import * as pg from 'drizzle-orm/pg-core';
 import { rolesEnum } from './enums';
 import { tenants } from './tenants';
+
+export const userStatusEnum = pg.pgEnum('user_status', [
+  UserStatus.ACTIVE,
+  UserStatus.BANNED,
+  UserStatus.SUSPENDED,
+]);
 
 export const users = pg.pgTable(
   'users',
@@ -14,6 +20,7 @@ export const users = pg.pgTable(
     email: pg.text('email').notNull(),
     name: pg.text('name'),
     role: rolesEnum('role').notNull().default(UserRole.MEMBER),
+    status: userStatusEnum('status').notNull().default(UserStatus.ACTIVE),
     avatarUrl: pg.text('avatar_url'),
     emailVerifiedAt: pg.timestamp('email_verified_at'),
     createdAt: pg.timestamp('created_at').defaultNow().notNull(),

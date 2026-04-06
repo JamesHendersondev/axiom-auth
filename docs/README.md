@@ -73,6 +73,7 @@ _Practical details for backend developers building features._
 - **[Account Recovery & Hygiene](./guides/15-account-recovery.md)**: Stateful reset flows and global session invalidation.
 - **[User Self-Service & Session Management](./guides/17-user-self-service.md)**: Source of Truth profile fetching and the security "Kill Switch" for sessions.
 - **[Avatar Management & CORS](./guides/18-STORAGE_CORS_SETUP.md)**: Technical spec for direct-to-S3 uploads and CORS configuration.
+- **[Administrative CRUD & User Status](./guides/19-management-api-security.md)**: How to manage user states, perform searches, and execute global revocations.
 
 ### 📚 Reference
 
