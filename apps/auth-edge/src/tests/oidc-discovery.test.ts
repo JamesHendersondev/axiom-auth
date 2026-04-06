@@ -1,9 +1,9 @@
 /** biome-ignore-all lint/style/useNamingConvention: Oidc */
 
-import * as v from 'valibot';
-import { describe, it, expect } from 'vitest';
-import { app } from '../index';
 import { getTestBindings, mockExecutionContext } from '@axiom/utils/testing';
+import * as v from 'valibot';
+import { describe, expect, it } from 'vitest';
+import { app } from '../index';
 
 const OidcDiscoverySchema = v.object({
   issuer: v.pipe(v.string(), v.url()),
