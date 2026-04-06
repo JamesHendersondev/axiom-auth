@@ -22,6 +22,8 @@ import { QueryBus } from '@/infrastructure/bus/query-bus';
 import { GrpcServer } from '@/infrastructure/grpc/grpc-server';
 import { ExportJobHandler } from '@/infrastructure/redis/handlers/export-job.handler';
 import { prometheusExporter } from '@/otel';
+import { UpdateUserStatusCommand } from '@/application/commands/update-user-status.command';
+import { UpdateUserStatusHandler } from '@/application/commands/update-user-status.handler';
 
 class HttpServer {
   constructor(private app: FastifyInstance = fastify()) {
@@ -96,6 +98,7 @@ const bootstrap = async () => {
   container.resolve(CommandBus).register(InviteUserCommand, InviteUserHandler);
   container.resolve(CommandBus).register(InitiateExportCommand, InitiateExportHandler);
   container.resolve(QueryBus).register(GetUserQuery, GetUserHandler);
+  container.resolve(CommandBus).register(UpdateUserStatusCommand, UpdateUserStatusHandler);
   container.resolve(GrpcServer).start(50051);
   container.resolve(RedisService);
   container.resolve(ExportJobHandler);
