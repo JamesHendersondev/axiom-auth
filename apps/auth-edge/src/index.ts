@@ -9,6 +9,8 @@ import { loggerMiddleware } from '@/middleware/logger';
 import { outboxProcessor } from '@/middleware/outbox-processor';
 import { rateLimiter } from '@/middleware/rate-limiter';
 import jwks from '@/routes/.well-known/jwks.json';
+import oauthConfig from '@/routes/.well-known/oauth-authorization-server';
+import openidConfig from '@/routes/.well-known/openid-configuration';
 import authRouter from '@/routes/auth';
 import docs from '@/routes/docs';
 import mfa from '@/routes/mfa';
@@ -23,6 +25,15 @@ export const app = new Hono<HonoContext>();
 app.use('*', requestId());
 app.use('*', initMiddleware);
 app.use('*', outboxProcessor);
+
+app.use(
+  '/.well-known/*',
+  cors({
+    origin: '*',
+    allowMethods: ['GET', 'OPTIONS'],
+    maxAge: 86400,
+  }),
+);
 
 app.use(
   '*',
@@ -67,6 +78,8 @@ app.onError(globalErrorHandler);
 
 app.route('/v1/docs', docs);
 app.route('/.well-known/jwks.json', jwks);
+app.route('/.well-known/openid-configuration', openidConfig);
+app.route('/.well-known/oauth-authorization-server', oauthConfig);
 app.route('/v1/auth', authRouter);
 app.route('/v1/user', userRouter);
 app.route('/v1/mfa', mfa);

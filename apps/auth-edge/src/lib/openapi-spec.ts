@@ -1033,4 +1033,65 @@ export const openApiSpec = {
       },
     },
   },
+  '/.well-known/openid-configuration': {
+    get: {
+      summary: 'OpenID Connect Discovery',
+      description:
+        'Returns the OIDC provider metadata. This endpoint allows OIDC-compliant libraries to auto-configure themselves.',
+      tags: ['Discovery'],
+      responses: {
+        '200': {
+          description: 'The OIDC Discovery Document',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  issuer: { type: 'string', format: 'url' },
+                  authorization_endpoint: { type: 'string', format: 'url' },
+                  token_endpoint: { type: 'string', format: 'url' },
+                  jwks_uri: { type: 'string', format: 'url' },
+                  userinfo_endpoint: { type: 'string', format: 'url' },
+                  response_types_supported: { type: 'array', items: { type: 'string' } },
+                  subject_types_supported: { type: 'array', items: { type: 'string' } },
+                  id_token_signing_alg_values_supported: {
+                    type: 'array',
+                    items: { type: 'string' },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  },
+
+  '/.well-known/oauth-authorization-server': {
+    get: {
+      summary: 'OAuth 2.0 Authorization Server Metadata',
+      description:
+        'Returns metadata about the authorization server configuration as defined in RFC 8414.',
+      tags: ['Discovery'],
+      responses: {
+        '200': {
+          description: 'The OAuth 2.0 Metadata Document',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                // Note: We serve the same schema as OIDC for consistency
+                properties: {
+                  issuer: { type: 'string', format: 'url' },
+                  authorization_endpoint: { type: 'string', format: 'url' },
+                  token_endpoint: { type: 'string', format: 'url' },
+                  jwks_uri: { type: 'string', format: 'url' },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  },
 };
