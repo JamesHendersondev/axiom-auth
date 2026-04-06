@@ -15,6 +15,7 @@
     "src",
     "src/routes/.well-known/jwks.json.ts",
     "src/routes/.well-known/openid-configuration.ts",
+    "src/routes/.well-known/oauth-authorization-server.ts",
     "../../packages/utils/src/lib/messages.ts"
   ]
 }
