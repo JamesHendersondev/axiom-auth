@@ -14,6 +14,7 @@
   "include": [
     "src",
     "src/routes/.well-known/jwks.json.ts",
+    "src/routes/.well-known/openid-configuration.ts",
     "../../packages/utils/src/lib/messages.ts"
   ]
 }
