@@ -951,4 +951,52 @@ export const openApiSpec = {
       },
     },
   },
+  '/management/users': {
+    get: {
+      summary: 'Search and List Users (Admin Only)',
+      tags: ['Management'],
+      security: [{ ManagementAuth: [] }],
+      parameters: [
+        {
+          in: 'header',
+          name: 'X-Tenant-Id',
+          required: true,
+          schema: { type: 'string', format: 'uuid' },
+        },
+        {
+          in: 'query',
+          name: 'query',
+          schema: { type: 'string' },
+          description: 'Partial email search',
+        },
+        { in: 'query', name: 'limit', schema: { type: 'integer', default: 20 } },
+        { in: 'query', name: 'offset', schema: { type: 'integer', default: 0 } },
+      ],
+      responses: {
+        '200': {
+          description: 'Paginated list of users',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  success: { type: 'boolean', example: true },
+                  data: {
+                    type: 'object',
+                    properties: {
+                      users: {
+                        type: 'array',
+                        items: { $ref: '#/components/schemas/ManagementUser' },
+                      },
+                      total_count: { type: 'integer' },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  },
 };
