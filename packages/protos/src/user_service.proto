@@ -6,6 +6,12 @@ message GetUserRequest {
   string id = 1;
 }
 
+message ListUsersRequest {
+  optional string query = 1;
+  int32 limit = 2;
+  int32 offset = 3;
+}
+
 message UserResponse {
   string id = 1;
   string email = 2;
@@ -14,6 +20,12 @@ message UserResponse {
   string tenant_id = 5;
 }
 
+message ListUsersResponse {
+  repeated UserResponse users = 1;
+  int32 total_count = 2;
+}
+
 service UserService {
   rpc GetUser (GetUserRequest) returns (UserResponse);
+  rpc ListUsers (ListUsersRequest) returns (ListUsersResponse);
 }
