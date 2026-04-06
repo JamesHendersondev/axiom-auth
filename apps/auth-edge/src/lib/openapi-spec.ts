@@ -1066,4 +1066,32 @@ export const openApiSpec = {
       },
     },
   },
+
+  '/.well-known/oauth-authorization-server': {
+    get: {
+      summary: 'OAuth 2.0 Authorization Server Metadata',
+      description:
+        'Returns metadata about the authorization server configuration as defined in RFC 8414.',
+      tags: ['Discovery'],
+      responses: {
+        '200': {
+          description: 'The OAuth 2.0 Metadata Document',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                // Note: We serve the same schema as OIDC for consistency
+                properties: {
+                  issuer: { type: 'string', format: 'url' },
+                  authorization_endpoint: { type: 'string', format: 'url' },
+                  token_endpoint: { type: 'string', format: 'url' },
+                  jwks_uri: { type: 'string', format: 'url' },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  },
 };
