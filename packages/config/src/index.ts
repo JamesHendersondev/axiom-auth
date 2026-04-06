@@ -80,6 +80,12 @@ export enum AxiomEvent {
   PASSWORD_RECOVERY_REQUESTED = 'AUTH.PASSWORD_RECOVERY_REQUESTED',
 }
 
+export enum UserStatus {
+  ACTIVE = 'active',
+  BANNED = 'banned',
+  SUSPENDED = 'suspended',
+}
+
 export const KMS_CONFIG = {
   ROTATION_INTERVAL_DAYS: 30,
   GRACE_PERIOD_DAYS: 7,
