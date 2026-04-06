@@ -1033,4 +1033,37 @@ export const openApiSpec = {
       },
     },
   },
+  '/.well-known/openid-configuration': {
+    get: {
+      summary: 'OpenID Connect Discovery',
+      description:
+        'Returns the OIDC provider metadata. This endpoint allows OIDC-compliant libraries to auto-configure themselves.',
+      tags: ['Discovery'],
+      responses: {
+        '200': {
+          description: 'The OIDC Discovery Document',
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  issuer: { type: 'string', format: 'url' },
+                  authorization_endpoint: { type: 'string', format: 'url' },
+                  token_endpoint: { type: 'string', format: 'url' },
+                  jwks_uri: { type: 'string', format: 'url' },
+                  userinfo_endpoint: { type: 'string', format: 'url' },
+                  response_types_supported: { type: 'array', items: { type: 'string' } },
+                  subject_types_supported: { type: 'array', items: { type: 'string' } },
+                  id_token_signing_alg_values_supported: {
+                    type: 'array',
+                    items: { type: 'string' },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  },
 };
