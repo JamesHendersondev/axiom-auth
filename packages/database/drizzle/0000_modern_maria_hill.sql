@@ -4,6 +4,7 @@ CREATE TYPE "public"."mfa_type" AS ENUM('totp');--> statement-breakpoint
 CREATE TYPE "public"."outbox_status" AS ENUM('PENDING', 'PROCESSED');--> statement-breakpoint
 CREATE TYPE "public"."user_roles" AS ENUM('admin', 'member', 'moderator');--> statement-breakpoint
 CREATE TYPE "public"."subscription_status" AS ENUM('trialing', 'active', 'past_due', 'canceled', 'unpaid');--> statement-breakpoint
+CREATE TYPE "public"."user_status" AS ENUM('active', 'banned', 'suspended');--> statement-breakpoint
 CREATE TABLE "agent_keys" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"agent_id" uuid NOT NULL,
@@ -201,6 +202,7 @@ CREATE TABLE "users" (
 	"email" text NOT NULL,
 	"name" text,
 	"role" "user_roles" DEFAULT 'member' NOT NULL,
+	"status" "user_status" DEFAULT 'active' NOT NULL,
 	"avatar_url" text,
 	"email_verified_at" timestamp,
 	"created_at" timestamp DEFAULT now() NOT NULL,
