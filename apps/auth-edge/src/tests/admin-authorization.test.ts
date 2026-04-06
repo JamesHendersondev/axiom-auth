@@ -1,4 +1,3 @@
-/** biome-ignore-all lint/style/useNamingConvention: Testing environment */
 import { Permission, UserRole } from '@axiom/config';
 import { TestContext } from '@axiom/core';
 import { insertTenant, insertUser, schema } from '@axiom/database';

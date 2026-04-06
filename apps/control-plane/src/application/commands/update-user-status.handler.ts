@@ -1,6 +1,6 @@
 import { AxiomEvent, UserStatus } from '@axiom/config';
-import { eq, schema, type TenantScope } from '@axiom/database';
 import { SessionService } from '@axiom/core'; // NEW: Import SessionService
+import { eq, schema, type TenantScope } from '@axiom/database';
 import { ApiError } from '@axiom/utils';
 import { inject, singleton } from 'tsyringe';
 import type { CommandHandler } from '@/application/core/command-handler';

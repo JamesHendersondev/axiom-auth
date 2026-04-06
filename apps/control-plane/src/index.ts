@@ -15,6 +15,8 @@ import { InitiateExportCommand } from '@/application/commands/initiate-export.co
 import { InitiateExportHandler } from '@/application/commands/initiate-export.handler';
 import { InviteUserCommand } from '@/application/commands/invite-user.command';
 import { InviteUserHandler } from '@/application/commands/invite-user.handler';
+import { UpdateUserStatusCommand } from '@/application/commands/update-user-status.command';
+import { UpdateUserStatusHandler } from '@/application/commands/update-user-status.handler';
 import { GetUserHandler } from '@/application/queries/get-user.handler';
 import { GetUserQuery } from '@/application/queries/get-user.query';
 import { CommandBus } from '@/infrastructure/bus/command-bus';
@@ -22,8 +24,6 @@ import { QueryBus } from '@/infrastructure/bus/query-bus';
 import { GrpcServer } from '@/infrastructure/grpc/grpc-server';
 import { ExportJobHandler } from '@/infrastructure/redis/handlers/export-job.handler';
 import { prometheusExporter } from '@/otel';
-import { UpdateUserStatusCommand } from '@/application/commands/update-user-status.command';
-import { UpdateUserStatusHandler } from '@/application/commands/update-user-status.handler';
 
 class HttpServer {
   constructor(private app: FastifyInstance = fastify()) {
