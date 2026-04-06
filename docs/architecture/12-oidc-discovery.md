@@ -15,3 +15,15 @@ Axiom implements the **OpenID Connect Discovery 1.0** and **OAuth 2.0 Authorizat
 1. **Request**: A client (e.g., an SPA or a backend library) sends a `GET` request to `/.well-known/openid-configuration`.
 2. **CORS Handling**: The Edge worker identifies the `.well-known` path and applies a permissive CORS policy (`Access-Control-Allow-Origin: *`).
 3. **Response**: The worker returns the `OIDC_METADATA` object with a `Content-Type: application/json` and long-lived cache headers.
+
+## 4. Implementation Details
+
+- **RFC Compliance**: We strictly adhere to the snake_case naming conventions required by the OIDC and OAuth 2.0 specifications.
+- **Protocol Consistency**: Both the OIDC and OAuth 2.0 metadata endpoints serve the same configuration object to ensure Axiom behaves consistently regardless of the client's preferred protocol.
+- **Modern Crypto**: We explicitly advertise support for `EdDSA` (Ed25519) in the `id_token_signing_alg_values_supported` field, signaling our use of modern elliptic curve cryptography.
+
+## 5. Security Considerations
+
+- **Public Availability**: Discovery documents contain no secrets; they are intended to be public.
+- **CORS Strategy**: While our API routes (`/v1/*`) are strictly locked to tenant domains, the discovery routes are globally accessible to allow browser-based OIDC clients (like `oidc-client-ts`) to auto-configure without proxying.
+- **Caching**: We utilize `stale-while-revalidate` cache headers to ensure the discovery document is served with sub-millisecond latency from the global Cloudflare CDN.
