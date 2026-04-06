@@ -92,4 +92,19 @@ describe('Administrative Authorization Integration', () => {
     await assertApiResponse(res, 'AUTH.SESSION_HIJACKED');
     expect(res.status).toBe(403);
   });
+
+  it('should block unauthenticated requests to organization routes', async () => {
+    const res = await app.request(
+      `/v1/orgs/${orgId}/members`,
+      {
+        method: 'GET',
+        headers: { 'X-Tenant-Id': tenantId },
+      },
+      testEnv,
+      mockExecutionContext,
+    );
+
+    await assertApiResponse(res, 'AUTH.AUTH_HEADER_MISSING');
+    expect(res.status).toBe(401);
+  });
 });
