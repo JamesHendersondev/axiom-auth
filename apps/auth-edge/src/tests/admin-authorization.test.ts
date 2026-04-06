@@ -66,4 +66,30 @@ describe('Administrative Authorization Integration', () => {
     expect(body.success).toBe(true);
     expect(body.data.members).toBeDefined();
   });
+
+  it('should block a Member without permissions from viewing the member list', async () => {
+    const member = await insertUser(ctx.db, tenantId, { role: UserRole.MEMBER });
+    const token = await ctx.tokenService.signAccessToken({
+      sub: member.id,
+      tid: tenantId,
+      email: member.email,
+      role: UserRole.MEMBER,
+      ev: true,
+      orgId: orgId,
+      orgPermissions: [],
+    });
+
+    const res = await app.request(
+      `/v1/orgs/${orgId}/members`,
+      {
+        method: 'GET',
+        headers: getAuthHeaders(tenantId, token),
+      },
+      testEnv,
+      mockExecutionContext,
+    );
+
+    await assertApiResponse(res, 'AUTH.SESSION_HIJACKED');
+    expect(res.status).toBe(403);
+  });
 });
