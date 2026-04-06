@@ -1,4 +1,4 @@
-import { AxiomEvent, MfaStatus, TokenScope } from '@axiom/config';
+import { AxiomEvent, MfaStatus, TokenScope, UserStatus } from '@axiom/config';
 import { and, eq, schema, type TenantScope, type UnitOfWork } from '@axiom/database';
 import { ApiError, calculateDistance, generateFingerprint, isPasswordPwned } from '@axiom/utils';
 import type { TokenService } from '../crypto/token.service';
@@ -99,6 +99,10 @@ export class AuthService {
 
       if (!user || !identityRecord || !isPasswordValid) {
         await this.handleFailedLoginAttempt(email, user?.id || null, scope);
+        throw new ApiError('AUTH.INVALID_CREDENTIALS');
+      }
+
+      if (user.status === UserStatus.BANNED) {
         throw new ApiError('AUTH.INVALID_CREDENTIALS');
       }
 
