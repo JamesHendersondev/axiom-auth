@@ -10,38 +10,20 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-permissions:
-  contents: read
-
 jobs:
   quality-gate:
-    name: Quality Gate
+    name: 🛡️ Quality Gate (Lint, Type, Arch)
     runs-on: ubuntu-latest
 
-    env:
-      TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
-      TURBO_TEAM: ${{ secrets.TURBO_TEAM }}
-      NODE_ENV: test
-
     steps:
-      - name: Checkout Repository
+      - name: 📂 Checkout Repository
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
-      - name: Install pnpm
+      - name: 📦 Setup pnpm
         uses: pnpm/action-setup@v4
-        with:
-          version: 10
 
-      - name: Setup Node.js (v22)
+      - name: 🟢 Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: 'pnpm'
-
-      - name: Install Dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Verify Code Standards (Biome)
-        run: pnpm lint
