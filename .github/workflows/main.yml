@@ -27,3 +27,9 @@ jobs:
         with:
           node-version: 22
           cache: 'pnpm'
+
+      - name: 📥 Install Dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: 🧹 Lint & Format (Biome)
+        run: pnpm lint
