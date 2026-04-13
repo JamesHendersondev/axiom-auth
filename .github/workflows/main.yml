@@ -33,3 +33,6 @@ jobs:
 
       - name: 🧹 Lint & Format (Biome)
         run: pnpm lint
+
+      - name: ⌨️ Type Check
+        run: pnpm typecheck
