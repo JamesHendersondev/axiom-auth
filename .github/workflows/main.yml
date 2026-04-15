@@ -36,3 +36,6 @@ jobs:
 
       - name: ⌨️ Type Check
         run: pnpm typecheck
+
+      - name: 🏗️ Architecture Check
+        run: pnpm dep:check
