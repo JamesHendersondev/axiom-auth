@@ -39,3 +39,6 @@ jobs:
 
       - name: 🏗️ Architecture Check
         run: pnpm dep:check
+
+      - name: 💀 Dead Code Check
+        run: pnpm knip
