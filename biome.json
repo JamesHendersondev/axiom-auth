@@ -7,11 +7,20 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["**/*.js", "**/*.jsx", "**/*.ts", "**/*.tsx", "**/*.json"],
+    "includes": [
+      "**/*.js",
+      "**/*.jsx",
+      "**/*.ts",
+      "**/*.tsx",
+      "**/*.json"
+    ],
     "maxSize": 1048576
   },
   "formatter": {
-    "enabled": false
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 100
   },
   "linter": {
     "enabled": true,
@@ -67,7 +76,10 @@
           "options": {
             "patterns": [
               {
-                "group": ["lodash/*", "!lodash/get"],
+                "group": [
+                  "lodash/*",
+                  "!lodash/get"
+                ],
                 "message": "Prefer native methods or specific lodash utilities."
               }
             ]
@@ -122,7 +134,11 @@
   },
   "overrides": [
     {
-      "includes": ["**/*.test.ts", "**/*.test.tsx", "**/__tests__/**"],
+      "includes": [
+        "**/*.test.ts",
+        "**/*.test.tsx",
+        "**/__tests__/**"
+      ],
       "linter": {
         "rules": {
           "suspicious": {
@@ -138,7 +154,11 @@
       }
     },
     {
-      "includes": ["**/*.svelte", "**/*.astro", "**/*.vue"],
+      "includes": [
+        "**/*.svelte",
+        "**/*.astro",
+        "**/*.vue"
+      ],
       "linter": {
         "rules": {
           "style": {
@@ -150,6 +170,19 @@
             "noUnusedImports": "off"
           }
         }
+      }
+    },
+    {
+      "includes": [
+        "packages/protos/src/generated/**",
+        "**/drizzle/**",
+        "**/dist/**"
+      ],
+      "linter": {
+        "enabled": false
+      },
+      "formatter": {
+        "enabled": false
       }
     }
   ]
