@@ -1,36 +1,45 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Axiom Console
 
-## Getting Started
+The administrative "Command Center" for the Axiom IDaaS platform. This is a Next.js application built with the App Router, optimized for high-performance multi-tenant management.
 
-First, run the development server:
+## 🏗️ Architecture
+
+- **Framework**: Next.js 15 (App Router)
+- **Styling**: Tailwind CSS 4
+- **Output**: Standalone Mode (Docker Optimized)
+- **Workspace Dependencies**:
+  - `@axiom/utils`: Shared logic and error handling.
+  - `@axiom/config`: System constants and enums.
+
+## 🚀 Getting Started
+
+To run the console in development mode, execute the following command from the **root** of the monorepo:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm dev --filter @axiom/console
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The app will be available at `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 📦 Production Build
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+This application is configured for **Standalone Output**. When you run the build command, Next.js traces all internal dependencies (including workspace packages) and bundles them into a minimal server.
 
-## Learn More
+**Build Command:**
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+pnpm build --filter @axiom/console
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+**Verify Standalone Build:**
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+cd .next/standalone
+node apps/axiom-console/server.js
+```
 
-## Deploy on Vercel
+## 🚦 Standards
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Linting**: Managed by Biome at the root and ESLint locally.
+- **Types**: Custom asset declarations are located in `src/types/assets.d.ts`.
+- **Imports**: Use the `@/` alias for internal paths and `@axiom/*` for workspace packages.
