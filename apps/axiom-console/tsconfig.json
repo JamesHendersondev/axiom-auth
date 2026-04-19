@@ -2,7 +2,11 @@
   "extends": "../../tsconfig.json",
   "compilerOptions": {
     "target": "ES2017",
-    "lib": ["dom", "dom.iterable", "esnext"],
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
     "allowJs": true,
     "skipLibCheck": true,
     "strict": true,
@@ -12,7 +16,7 @@
     "moduleResolution": "bundler",
     "resolveJsonModule": true,
     "isolatedModules": true,
-    "jsx": "react-jsx",
+    "jsx": "preserve",
     "incremental": true,
     "plugins": [
       {
@@ -21,9 +25,15 @@
     ],
     "baseUrl": ".",
     "paths": {
-      "@/*": ["./src/*"],
-      "@axiom/utils": ["../../packages/utils/src/index.ts"],
-      "@axiom/config": ["../../packages/config/src/index.ts"]
+      "@/*": [
+        "./src/*"
+      ],
+      "@axiom/utils": [
+        "../../packages/utils/src/index.ts"
+      ],
+      "@axiom/config": [
+        "../../packages/config/src/index.ts"
+      ]
     }
   },
   "include": [
@@ -33,5 +43,7 @@
     ".next/types/**/*.ts",
     "../../packages/utils/src/lib/messages.ts"
   ],
-  "exclude": ["node_modules"]
+  "exclude": [
+    "node_modules"
+  ]
 }
