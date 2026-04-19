@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 @layer base {
   :root {
@@ -28,14 +28,14 @@
   .dark {
     /* Axiom Foundation | Dark (Direct from Design) */
     --background: 240 10% 4%; /* #09090B */
-    --foreground: 0 0% 98%;    /* #FAFAFA */
-    --card: 240 10% 6%;       /* #121214 */
+    --foreground: 0 0% 98%; /* #FAFAFA */
+    --card: 240 10% 6%; /* #121214 */
     --card-foreground: 0 0% 98%;
     --popover: 240 10% 4%;
     --popover-foreground: 0 0% 98%;
 
     /* Axiom Primary Ramp */
-    --primary: 239 84% 67%;   /* #6366F1 - Primary 500 */
+    --primary: 239 84% 67%; /* #6366F1 - Primary 500 */
     --primary-foreground: 0 0% 100%;
 
     --secondary: 240 3.7% 15.9%;
