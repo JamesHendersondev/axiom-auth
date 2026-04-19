@@ -24,6 +24,7 @@ const Home = () => {
           <p className="text-foreground-muted font-mono text-sm">Theme: {theme}</p>
         </div>
         <button
+          type="button"
           onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
           className="px-4 py-2 bg-primary-500 text-white rounded-md hover:bg-primary-600 transition-colors font-medium"
         >
