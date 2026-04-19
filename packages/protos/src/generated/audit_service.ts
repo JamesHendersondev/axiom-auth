@@ -5,9 +5,9 @@
 // source: audit_service.proto
 
 /* eslint-disable */
-import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
+import { BinaryReader, BinaryWriter } from '@bufbuild/protobuf/wire';
 
-export const protobufPackage = "axiom.audit.v1";
+export const protobufPackage = 'axiom.audit.v1';
 
 export interface CreateAuditLogRequest {
   tenantId?: string | undefined;
@@ -22,24 +22,24 @@ export interface AuditLogResponse {
 }
 
 function createBaseCreateAuditLogRequest(): CreateAuditLogRequest {
-  return { tenantId: "", actorId: "", event: "", ipAddress: "", metadataJson: "" };
+  return { tenantId: '', actorId: '', event: '', ipAddress: '', metadataJson: '' };
 }
 
 export const CreateAuditLogRequest: MessageFns<CreateAuditLogRequest> = {
   encode(message: CreateAuditLogRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.tenantId !== undefined && message.tenantId !== "") {
+    if (message.tenantId !== undefined && message.tenantId !== '') {
       writer.uint32(10).string(message.tenantId);
     }
-    if (message.actorId !== undefined && message.actorId !== "") {
+    if (message.actorId !== undefined && message.actorId !== '') {
       writer.uint32(18).string(message.actorId);
     }
-    if (message.event !== undefined && message.event !== "") {
+    if (message.event !== undefined && message.event !== '') {
       writer.uint32(26).string(message.event);
     }
-    if (message.ipAddress !== undefined && message.ipAddress !== "") {
+    if (message.ipAddress !== undefined && message.ipAddress !== '') {
       writer.uint32(34).string(message.ipAddress);
     }
-    if (message.metadataJson !== undefined && message.metadataJson !== "") {
+    if (message.metadataJson !== undefined && message.metadataJson !== '') {
       writer.uint32(42).string(message.metadataJson);
     }
     return writer;
@@ -106,42 +106,42 @@ export const CreateAuditLogRequest: MessageFns<CreateAuditLogRequest> = {
       tenantId: isSet(object.tenantId)
         ? globalThis.String(object.tenantId)
         : isSet(object.tenant_id)
-        ? globalThis.String(object.tenant_id)
-        : "",
+          ? globalThis.String(object.tenant_id)
+          : '',
       actorId: isSet(object.actorId)
         ? globalThis.String(object.actorId)
         : isSet(object.actor_id)
-        ? globalThis.String(object.actor_id)
-        : "",
-      event: isSet(object.event) ? globalThis.String(object.event) : "",
+          ? globalThis.String(object.actor_id)
+          : '',
+      event: isSet(object.event) ? globalThis.String(object.event) : '',
       ipAddress: isSet(object.ipAddress)
         ? globalThis.String(object.ipAddress)
         : isSet(object.ip_address)
-        ? globalThis.String(object.ip_address)
-        : "",
+          ? globalThis.String(object.ip_address)
+          : '',
       metadataJson: isSet(object.metadataJson)
         ? globalThis.String(object.metadataJson)
         : isSet(object.metadata_json)
-        ? globalThis.String(object.metadata_json)
-        : "",
+          ? globalThis.String(object.metadata_json)
+          : '',
     };
   },
 
   toJSON(message: CreateAuditLogRequest): unknown {
     const obj: any = {};
-    if (message.tenantId !== undefined && message.tenantId !== "") {
+    if (message.tenantId !== undefined && message.tenantId !== '') {
       obj.tenantId = message.tenantId;
     }
-    if (message.actorId !== undefined && message.actorId !== "") {
+    if (message.actorId !== undefined && message.actorId !== '') {
       obj.actorId = message.actorId;
     }
-    if (message.event !== undefined && message.event !== "") {
+    if (message.event !== undefined && message.event !== '') {
       obj.event = message.event;
     }
-    if (message.ipAddress !== undefined && message.ipAddress !== "") {
+    if (message.ipAddress !== undefined && message.ipAddress !== '') {
       obj.ipAddress = message.ipAddress;
     }
-    if (message.metadataJson !== undefined && message.metadataJson !== "") {
+    if (message.metadataJson !== undefined && message.metadataJson !== '') {
       obj.metadataJson = message.metadataJson;
     }
     return obj;
@@ -150,13 +150,15 @@ export const CreateAuditLogRequest: MessageFns<CreateAuditLogRequest> = {
   create<I extends Exact<DeepPartial<CreateAuditLogRequest>, I>>(base?: I): CreateAuditLogRequest {
     return CreateAuditLogRequest.fromPartial(base ?? ({} as any));
   },
-  fromPartial<I extends Exact<DeepPartial<CreateAuditLogRequest>, I>>(object: I): CreateAuditLogRequest {
+  fromPartial<I extends Exact<DeepPartial<CreateAuditLogRequest>, I>>(
+    object: I,
+  ): CreateAuditLogRequest {
     const message = createBaseCreateAuditLogRequest();
-    message.tenantId = object.tenantId ?? "";
-    message.actorId = object.actorId ?? "";
-    message.event = object.event ?? "";
-    message.ipAddress = object.ipAddress ?? "";
-    message.metadataJson = object.metadataJson ?? "";
+    message.tenantId = object.tenantId ?? '';
+    message.actorId = object.actorId ?? '';
+    message.event = object.event ?? '';
+    message.ipAddress = object.ipAddress ?? '';
+    message.metadataJson = object.metadataJson ?? '';
     return message;
   },
 };
@@ -221,11 +223,11 @@ export const AuditLogResponse: MessageFns<AuditLogResponse> = {
 
 export type AuditServiceDefinition = typeof AuditServiceDefinition;
 export const AuditServiceDefinition = {
-  name: "AuditService",
-  fullName: "axiom.audit.v1.AuditService",
+  name: 'AuditService',
+  fullName: 'axiom.audit.v1.AuditService',
   methods: {
     recordEvent: {
-      name: "RecordEvent",
+      name: 'RecordEvent',
       requestType: CreateAuditLogRequest as typeof CreateAuditLogRequest,
       requestStream: false,
       responseType: AuditLogResponse as typeof AuditLogResponse,
@@ -237,14 +239,19 @@ export const AuditServiceDefinition = {
 
 type Builtin = Date | Function | Uint8Array | string | number | boolean | undefined;
 
-export type DeepPartial<T> = T extends Builtin ? T
-  : T extends globalThis.Array<infer U> ? globalThis.Array<DeepPartial<U>>
-  : T extends ReadonlyArray<infer U> ? ReadonlyArray<DeepPartial<U>>
-  : T extends {} ? { [K in keyof T]?: DeepPartial<T[K]> }
-  : Partial<T>;
+export type DeepPartial<T> = T extends Builtin
+  ? T
+  : T extends globalThis.Array<infer U>
+    ? globalThis.Array<DeepPartial<U>>
+    : T extends ReadonlyArray<infer U>
+      ? ReadonlyArray<DeepPartial<U>>
+      : T extends {}
+        ? { [K in keyof T]?: DeepPartial<T[K]> }
+        : Partial<T>;
 
 type KeysOfUnion<T> = T extends T ? keyof T : never;
-export type Exact<P, I extends P> = P extends Builtin ? P
+export type Exact<P, I extends P> = P extends Builtin
+  ? P
   : P & { [K in keyof P]: Exact<P[K], I[K]> } & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
 
 function isSet(value: any): boolean {

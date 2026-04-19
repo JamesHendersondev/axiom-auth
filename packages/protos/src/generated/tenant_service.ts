@@ -5,9 +5,9 @@
 // source: tenant_service.proto
 
 /* eslint-disable */
-import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
+import { BinaryReader, BinaryWriter } from '@bufbuild/protobuf/wire';
 
-export const protobufPackage = "axiom.tenant.v1";
+export const protobufPackage = 'axiom.tenant.v1';
 
 export interface GetTenantRequest {
   id?: string | undefined;
@@ -22,12 +22,12 @@ export interface TenantResponse {
 }
 
 function createBaseGetTenantRequest(): GetTenantRequest {
-  return { id: "" };
+  return { id: '' };
 }
 
 export const GetTenantRequest: MessageFns<GetTenantRequest> = {
   encode(message: GetTenantRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== undefined && message.id !== "") {
+    if (message.id !== undefined && message.id !== '') {
       writer.uint32(10).string(message.id);
     }
     return writer;
@@ -58,12 +58,12 @@ export const GetTenantRequest: MessageFns<GetTenantRequest> = {
   },
 
   fromJSON(object: any): GetTenantRequest {
-    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+    return { id: isSet(object.id) ? globalThis.String(object.id) : '' };
   },
 
   toJSON(message: GetTenantRequest): unknown {
     const obj: any = {};
-    if (message.id !== undefined && message.id !== "") {
+    if (message.id !== undefined && message.id !== '') {
       obj.id = message.id;
     }
     return obj;
@@ -74,24 +74,24 @@ export const GetTenantRequest: MessageFns<GetTenantRequest> = {
   },
   fromPartial<I extends Exact<DeepPartial<GetTenantRequest>, I>>(object: I): GetTenantRequest {
     const message = createBaseGetTenantRequest();
-    message.id = object.id ?? "";
+    message.id = object.id ?? '';
     return message;
   },
 };
 
 function createBaseTenantResponse(): TenantResponse {
-  return { id: "", name: "", slug: "", primaryColor: undefined, logoUrl: undefined };
+  return { id: '', name: '', slug: '', primaryColor: undefined, logoUrl: undefined };
 }
 
 export const TenantResponse: MessageFns<TenantResponse> = {
   encode(message: TenantResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== undefined && message.id !== "") {
+    if (message.id !== undefined && message.id !== '') {
       writer.uint32(10).string(message.id);
     }
-    if (message.name !== undefined && message.name !== "") {
+    if (message.name !== undefined && message.name !== '') {
       writer.uint32(18).string(message.name);
     }
-    if (message.slug !== undefined && message.slug !== "") {
+    if (message.slug !== undefined && message.slug !== '') {
       writer.uint32(26).string(message.slug);
     }
     if (message.primaryColor !== undefined) {
@@ -161,31 +161,31 @@ export const TenantResponse: MessageFns<TenantResponse> = {
 
   fromJSON(object: any): TenantResponse {
     return {
-      id: isSet(object.id) ? globalThis.String(object.id) : "",
-      name: isSet(object.name) ? globalThis.String(object.name) : "",
-      slug: isSet(object.slug) ? globalThis.String(object.slug) : "",
+      id: isSet(object.id) ? globalThis.String(object.id) : '',
+      name: isSet(object.name) ? globalThis.String(object.name) : '',
+      slug: isSet(object.slug) ? globalThis.String(object.slug) : '',
       primaryColor: isSet(object.primaryColor)
         ? globalThis.String(object.primaryColor)
         : isSet(object.primary_color)
-        ? globalThis.String(object.primary_color)
-        : undefined,
+          ? globalThis.String(object.primary_color)
+          : undefined,
       logoUrl: isSet(object.logoUrl)
         ? globalThis.String(object.logoUrl)
         : isSet(object.logo_url)
-        ? globalThis.String(object.logo_url)
-        : undefined,
+          ? globalThis.String(object.logo_url)
+          : undefined,
     };
   },
 
   toJSON(message: TenantResponse): unknown {
     const obj: any = {};
-    if (message.id !== undefined && message.id !== "") {
+    if (message.id !== undefined && message.id !== '') {
       obj.id = message.id;
     }
-    if (message.name !== undefined && message.name !== "") {
+    if (message.name !== undefined && message.name !== '') {
       obj.name = message.name;
     }
-    if (message.slug !== undefined && message.slug !== "") {
+    if (message.slug !== undefined && message.slug !== '') {
       obj.slug = message.slug;
     }
     if (message.primaryColor !== undefined) {
@@ -202,9 +202,9 @@ export const TenantResponse: MessageFns<TenantResponse> = {
   },
   fromPartial<I extends Exact<DeepPartial<TenantResponse>, I>>(object: I): TenantResponse {
     const message = createBaseTenantResponse();
-    message.id = object.id ?? "";
-    message.name = object.name ?? "";
-    message.slug = object.slug ?? "";
+    message.id = object.id ?? '';
+    message.name = object.name ?? '';
+    message.slug = object.slug ?? '';
     message.primaryColor = object.primaryColor ?? undefined;
     message.logoUrl = object.logoUrl ?? undefined;
     return message;
@@ -213,11 +213,11 @@ export const TenantResponse: MessageFns<TenantResponse> = {
 
 export type TenantServiceDefinition = typeof TenantServiceDefinition;
 export const TenantServiceDefinition = {
-  name: "TenantService",
-  fullName: "axiom.tenant.v1.TenantService",
+  name: 'TenantService',
+  fullName: 'axiom.tenant.v1.TenantService',
   methods: {
     getTenantConfig: {
-      name: "GetTenantConfig",
+      name: 'GetTenantConfig',
       requestType: GetTenantRequest as typeof GetTenantRequest,
       requestStream: false,
       responseType: TenantResponse as typeof TenantResponse,
@@ -229,14 +229,19 @@ export const TenantServiceDefinition = {
 
 type Builtin = Date | Function | Uint8Array | string | number | boolean | undefined;
 
-export type DeepPartial<T> = T extends Builtin ? T
-  : T extends globalThis.Array<infer U> ? globalThis.Array<DeepPartial<U>>
-  : T extends ReadonlyArray<infer U> ? ReadonlyArray<DeepPartial<U>>
-  : T extends {} ? { [K in keyof T]?: DeepPartial<T[K]> }
-  : Partial<T>;
+export type DeepPartial<T> = T extends Builtin
+  ? T
+  : T extends globalThis.Array<infer U>
+    ? globalThis.Array<DeepPartial<U>>
+    : T extends ReadonlyArray<infer U>
+      ? ReadonlyArray<DeepPartial<U>>
+      : T extends {}
+        ? { [K in keyof T]?: DeepPartial<T[K]> }
+        : Partial<T>;
 
 type KeysOfUnion<T> = T extends T ? keyof T : never;
-export type Exact<P, I extends P> = P extends Builtin ? P
+export type Exact<P, I extends P> = P extends Builtin
+  ? P
   : P & { [K in keyof P]: Exact<P[K], I[K]> } & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
 
 function isSet(value: any): boolean {

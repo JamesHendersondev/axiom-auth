@@ -5,9 +5,9 @@
 // source: user_service.proto
 
 /* eslint-disable */
-import { BinaryReader, BinaryWriter } from "@bufbuild/protobuf/wire";
+import { BinaryReader, BinaryWriter } from '@bufbuild/protobuf/wire';
 
-export const protobufPackage = "axiom.user.v1";
+export const protobufPackage = 'axiom.user.v1';
 
 export interface GetUserRequest {
   id?: string | undefined;
@@ -33,12 +33,12 @@ export interface ListUsersResponse {
 }
 
 function createBaseGetUserRequest(): GetUserRequest {
-  return { id: "" };
+  return { id: '' };
 }
 
 export const GetUserRequest: MessageFns<GetUserRequest> = {
   encode(message: GetUserRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== undefined && message.id !== "") {
+    if (message.id !== undefined && message.id !== '') {
       writer.uint32(10).string(message.id);
     }
     return writer;
@@ -69,12 +69,12 @@ export const GetUserRequest: MessageFns<GetUserRequest> = {
   },
 
   fromJSON(object: any): GetUserRequest {
-    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+    return { id: isSet(object.id) ? globalThis.String(object.id) : '' };
   },
 
   toJSON(message: GetUserRequest): unknown {
     const obj: any = {};
-    if (message.id !== undefined && message.id !== "") {
+    if (message.id !== undefined && message.id !== '') {
       obj.id = message.id;
     }
     return obj;
@@ -85,7 +85,7 @@ export const GetUserRequest: MessageFns<GetUserRequest> = {
   },
   fromPartial<I extends Exact<DeepPartial<GetUserRequest>, I>>(object: I): GetUserRequest {
     const message = createBaseGetUserRequest();
-    message.id = object.id ?? "";
+    message.id = object.id ?? '';
     return message;
   },
 };
@@ -183,24 +183,24 @@ export const ListUsersRequest: MessageFns<ListUsersRequest> = {
 };
 
 function createBaseUserResponse(): UserResponse {
-  return { id: "", email: "", name: undefined, role: "", tenantId: "" };
+  return { id: '', email: '', name: undefined, role: '', tenantId: '' };
 }
 
 export const UserResponse: MessageFns<UserResponse> = {
   encode(message: UserResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
-    if (message.id !== undefined && message.id !== "") {
+    if (message.id !== undefined && message.id !== '') {
       writer.uint32(10).string(message.id);
     }
-    if (message.email !== undefined && message.email !== "") {
+    if (message.email !== undefined && message.email !== '') {
       writer.uint32(18).string(message.email);
     }
     if (message.name !== undefined) {
       writer.uint32(26).string(message.name);
     }
-    if (message.role !== undefined && message.role !== "") {
+    if (message.role !== undefined && message.role !== '') {
       writer.uint32(34).string(message.role);
     }
-    if (message.tenantId !== undefined && message.tenantId !== "") {
+    if (message.tenantId !== undefined && message.tenantId !== '') {
       writer.uint32(42).string(message.tenantId);
     }
     return writer;
@@ -264,33 +264,33 @@ export const UserResponse: MessageFns<UserResponse> = {
 
   fromJSON(object: any): UserResponse {
     return {
-      id: isSet(object.id) ? globalThis.String(object.id) : "",
-      email: isSet(object.email) ? globalThis.String(object.email) : "",
+      id: isSet(object.id) ? globalThis.String(object.id) : '',
+      email: isSet(object.email) ? globalThis.String(object.email) : '',
       name: isSet(object.name) ? globalThis.String(object.name) : undefined,
-      role: isSet(object.role) ? globalThis.String(object.role) : "",
+      role: isSet(object.role) ? globalThis.String(object.role) : '',
       tenantId: isSet(object.tenantId)
         ? globalThis.String(object.tenantId)
         : isSet(object.tenant_id)
-        ? globalThis.String(object.tenant_id)
-        : "",
+          ? globalThis.String(object.tenant_id)
+          : '',
     };
   },
 
   toJSON(message: UserResponse): unknown {
     const obj: any = {};
-    if (message.id !== undefined && message.id !== "") {
+    if (message.id !== undefined && message.id !== '') {
       obj.id = message.id;
     }
-    if (message.email !== undefined && message.email !== "") {
+    if (message.email !== undefined && message.email !== '') {
       obj.email = message.email;
     }
     if (message.name !== undefined) {
       obj.name = message.name;
     }
-    if (message.role !== undefined && message.role !== "") {
+    if (message.role !== undefined && message.role !== '') {
       obj.role = message.role;
     }
-    if (message.tenantId !== undefined && message.tenantId !== "") {
+    if (message.tenantId !== undefined && message.tenantId !== '') {
       obj.tenantId = message.tenantId;
     }
     return obj;
@@ -301,11 +301,11 @@ export const UserResponse: MessageFns<UserResponse> = {
   },
   fromPartial<I extends Exact<DeepPartial<UserResponse>, I>>(object: I): UserResponse {
     const message = createBaseUserResponse();
-    message.id = object.id ?? "";
-    message.email = object.email ?? "";
+    message.id = object.id ?? '';
+    message.email = object.email ?? '';
     message.name = object.name ?? undefined;
-    message.role = object.role ?? "";
-    message.tenantId = object.tenantId ?? "";
+    message.role = object.role ?? '';
+    message.tenantId = object.tenantId ?? '';
     return message;
   },
 };
@@ -364,12 +364,14 @@ export const ListUsersResponse: MessageFns<ListUsersResponse> = {
 
   fromJSON(object: any): ListUsersResponse {
     return {
-      users: globalThis.Array.isArray(object?.users) ? object.users.map((e: any) => UserResponse.fromJSON(e)) : [],
+      users: globalThis.Array.isArray(object?.users)
+        ? object.users.map((e: any) => UserResponse.fromJSON(e))
+        : [],
       totalCount: isSet(object.totalCount)
         ? globalThis.Number(object.totalCount)
         : isSet(object.total_count)
-        ? globalThis.Number(object.total_count)
-        : 0,
+          ? globalThis.Number(object.total_count)
+          : 0,
     };
   },
 
@@ -397,11 +399,11 @@ export const ListUsersResponse: MessageFns<ListUsersResponse> = {
 
 export type UserServiceDefinition = typeof UserServiceDefinition;
 export const UserServiceDefinition = {
-  name: "UserService",
-  fullName: "axiom.user.v1.UserService",
+  name: 'UserService',
+  fullName: 'axiom.user.v1.UserService',
   methods: {
     getUser: {
-      name: "GetUser",
+      name: 'GetUser',
       requestType: GetUserRequest as typeof GetUserRequest,
       requestStream: false,
       responseType: UserResponse as typeof UserResponse,
@@ -409,7 +411,7 @@ export const UserServiceDefinition = {
       options: {},
     },
     listUsers: {
-      name: "ListUsers",
+      name: 'ListUsers',
       requestType: ListUsersRequest as typeof ListUsersRequest,
       requestStream: false,
       responseType: ListUsersResponse as typeof ListUsersResponse,
@@ -421,14 +423,19 @@ export const UserServiceDefinition = {
 
 type Builtin = Date | Function | Uint8Array | string | number | boolean | undefined;
 
-export type DeepPartial<T> = T extends Builtin ? T
-  : T extends globalThis.Array<infer U> ? globalThis.Array<DeepPartial<U>>
-  : T extends ReadonlyArray<infer U> ? ReadonlyArray<DeepPartial<U>>
-  : T extends {} ? { [K in keyof T]?: DeepPartial<T[K]> }
-  : Partial<T>;
+export type DeepPartial<T> = T extends Builtin
+  ? T
+  : T extends globalThis.Array<infer U>
+    ? globalThis.Array<DeepPartial<U>>
+    : T extends ReadonlyArray<infer U>
+      ? ReadonlyArray<DeepPartial<U>>
+      : T extends {}
+        ? { [K in keyof T]?: DeepPartial<T[K]> }
+        : Partial<T>;
 
 type KeysOfUnion<T> = T extends T ? keyof T : never;
-export type Exact<P, I extends P> = P extends Builtin ? P
+export type Exact<P, I extends P> = P extends Builtin
+  ? P
   : P & { [K in keyof P]: Exact<P[K], I[K]> } & { [K in Exclude<keyof I, KeysOfUnion<P>>]: never };
 
 function isSet(value: any): boolean {
