@@ -15,6 +15,9 @@ out/
 .turbo/
 *.tsbuildinfo
 
+# Next.js Specific
+next-env.d.ts
+
 # Testing
 coverage/
 *.lcov
