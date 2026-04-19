@@ -1,4 +1,5 @@
 {
+  "extends": "../../tsconfig.json",
   "compilerOptions": {
     "target": "ES2017",
     "lib": ["dom", "dom.iterable", "esnext"],
@@ -18,8 +19,11 @@
         "name": "next"
       }
     ],
+    "baseUrl": ".",
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@axiom/utils": ["../../packages/utils/src/index.ts"],
+      "@axiom/config": ["../../packages/config/src/index.ts"]
     }
   },
   "include": [
@@ -27,8 +31,7 @@
     "**/*.ts",
     "**/*.tsx",
     ".next/types/**/*.ts",
-    ".next/dev/types/**/*.ts",
-    "**/*.mts"
+    "../../packages/utils/src/lib/messages.ts"
   ],
   "exclude": ["node_modules"]
 }
