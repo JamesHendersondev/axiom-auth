@@ -11,7 +11,10 @@
     "maxSize": 1048576
   },
   "formatter": {
-    "enabled": false
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 100
   },
   "linter": {
     "enabled": true,
@@ -150,6 +153,15 @@
             "noUnusedImports": "off"
           }
         }
+      }
+    },
+    {
+      "includes": ["packages/protos/src/generated/**", "**/drizzle/**", "**/dist/**"],
+      "linter": {
+        "enabled": false
+      },
+      "formatter": {
+        "enabled": false
       }
     }
   ]

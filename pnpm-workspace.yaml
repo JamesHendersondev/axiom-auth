@@ -9,4 +9,5 @@ onlyBuiltDependencies:
   - protobufjs
   - sharp
   - ssh2
+  - unrs-resolver
   - workerd
