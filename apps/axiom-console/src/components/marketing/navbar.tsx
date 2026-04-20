@@ -1,11 +1,10 @@
 'use client';
 
+import clsx from 'clsx';
 import { ChevronDown, Menu } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import type * as React from 'react';
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -15,7 +14,6 @@ import {
   NavigationMenuTrigger,
   navigationMenuTriggerStyle,
 } from '@/components/ui/navigation-menu';
-import { cn } from '@/lib/utils';
 import { developers, features, ListItem } from './navbar.util';
 
 const NavbarDesktopTablet = () => {
@@ -73,30 +71,117 @@ const NavbarDesktopTablet = () => {
 };
 
 const NavbarMobile = ({ isOpen }: { isOpen: boolean }) => {
+  const [dropDownOpen, setDropDownOpen] = useState<{
+    feature: boolean;
+    developers: boolean;
+  }>({
+    feature: false,
+    developers: false,
+  });
+
   if (!isOpen) return null;
 
   return (
-    <div className="rounded-2xl border border-white/10 bg-white/5 flex items-center justify-center px-8 py-8 shadow-lg backdrop-blur-xl absolute top-10 right-0">
-      <div className="flex gap-10 flex-col">
-        <div className="flex">
-          Features <ChevronDown />
+    <div
+      className={clsx(
+        'rounded-2xl border border-white/10 bg-white/5 flex items-start justify-center px-8 py-12 shadow-lg backdrop-blur-xl absolute top-10 right-0',
+        dropDownOpen.developers || dropDownOpen.feature
+          ? 'w-[calc(100vw-5rem)] h-[calc(100vh-8rem)]'
+          : '',
+      )}
+    >
+      {dropDownOpen.feature ? (
+        <div className="flex h-full min-h-0 flex-col gap-10">
+          <button
+            type="button"
+            className="flex items-center text-3xl font-bold cursor-pointer"
+            onClick={() =>
+              setDropDownOpen({
+                feature: false,
+                developers: false,
+              })
+            }
+          >
+            Feature <ChevronDown className="ml-2 h-8 w-8 rotate-180" />
+          </button>
+
+          <div className="flex-1 min-h-0 overflow-y-scroll [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+            <div className="flex flex-col gap-10">
+              {features.map((feature) => (
+                <Link key={feature.href} className="flex flex-col" href={feature.href}>
+                  <span className="font-bold">{feature.title}</span>
+                  <span className="text-foreground-muted">{feature.description}</span>
+                </Link>
+              ))}
+            </div>
+          </div>
         </div>
+      ) : dropDownOpen.developers ? (
+        <div className="flex h-full min-h-0 flex-col gap-10">
+          <button
+            type="button"
+            className="flex items-center text-3xl font-bold cursor-pointer"
+            onClick={() =>
+              setDropDownOpen({
+                feature: false,
+                developers: false,
+              })
+            }
+          >
+            Developer <ChevronDown className="ml-2 h-8 w-8 rotate-180" />
+          </button>
 
-        <Link href="/pricing">Pricing</Link>
-
-        <div className="flex">
-          Developers <ChevronDown />
+          <div className="flex-1 min-h-0 overflow-y-scroll [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+            <div className="flex flex-col gap-10">
+              {developers.map((developer) => (
+                <Link key={developer.href} className="flex flex-col" href={developer.href}>
+                  <span className="font-bold">{developer.title}</span>
+                  <span className="text-foreground-muted">{developer.description}</span>
+                </Link>
+              ))}
+            </div>
+          </div>
         </div>
+      ) : (
+        <div className="flex flex-col gap-10">
+          <button
+            type="button"
+            className="flex items-center cursor-pointer"
+            onClick={() =>
+              setDropDownOpen({
+                feature: true,
+                developers: false,
+              })
+            }
+          >
+            Features <ChevronDown />
+          </button>
 
-        <Link href="/about">About</Link>
-        <Link href="/contact">Contact</Link>
-      </div>
+          <Link href="/pricing">Pricing</Link>
+
+          <button
+            type="button"
+            className="flex items-center cursor-pointer"
+            onClick={() =>
+              setDropDownOpen({
+                feature: false,
+                developers: true,
+              })
+            }
+          >
+            Developers <ChevronDown />
+          </button>
+
+          <Link href="/about">About</Link>
+          <Link href="/contact">Contact</Link>
+        </div>
+      )}
     </div>
   );
 };
 
 export const Navbar = () => {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState<boolean>(false);
 
   return (
     <header className="fixed top-0 z-50 w-full px-8 py-4 md:py-6">
@@ -114,7 +199,9 @@ export const Navbar = () => {
 
         {/* Center Nav Links */}
         {/* desktop And Tablet */}
-        <div className="justify-center flex-1 hidden md:flex"></div>
+        <div className="justify-center flex-1 hidden md:flex">
+          <NavbarDesktopTablet />
+        </div>
 
         <div className="block md:hidden" />
 
