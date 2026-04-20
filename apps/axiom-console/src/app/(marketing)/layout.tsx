@@ -9,7 +9,7 @@ export default function MarketingLayout({ children }: MarketingLayoutProps) {
   return (
     <div className="relative flex min-h-screen flex-col bg-background">
       <Navbar />
-      {/*   <div className="flex-1">{children}</div> */}
+      {/*  <div className="flex-1">{children}</div>*/}
     </div>
   );
 }
