@@ -4,6 +4,7 @@ import { ChevronDown, Menu } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import type * as React from 'react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   NavigationMenu,
@@ -15,67 +16,7 @@ import {
   navigationMenuTriggerStyle,
 } from '@/components/ui/navigation-menu';
 import { cn } from '@/lib/utils';
-
-const features: { title: string; href: string; description: string }[] = [
-  {
-    title: 'Edge Authentication',
-    href: '/features/edge-authentication',
-    description: 'Zero-latency login powered by Cloudflare Workers.',
-  },
-  {
-    title: 'Multi-Factor Auth (MFA)',
-    href: '/features/multi-factor-auth',
-    description: 'Secure TOTP and backup code protection.',
-  },
-  {
-    title: 'B2B Multi-tenancy',
-    href: '/features/b2b-multi-tenancy',
-    description: 'Manage complex organization hierarchies.',
-  },
-  {
-    title: 'Machine-to-Machine',
-    href: '/features/machine-to-machine',
-    description: 'Dedicated auth flows for AI agents.',
-  },
-  {
-    title: 'Audit & Compliance',
-    href: '/features/audit-compliance',
-    description: 'High-velocity event logging via ClickHouse.',
-  },
-  {
-    title: 'Radical Portability',
-    href: '/features/radical-portability',
-    description: 'Zero vendor lock-in with JSONL exports.',
-  },
-];
-
-const developers: { title: string; href: string; description: string }[] = [
-  {
-    title: 'Documentation',
-    href: '/developers/documentation',
-    description: 'The complete guide to integrating Axiom.',
-  },
-  {
-    title: 'API Reference',
-    href: '/developers/api-reference',
-    description: 'Explore our REST and gRPC endpoints.',
-  },
-  {
-    title: 'Node.js SDK',
-    href: '/developers/nodejs-sdk',
-    description: 'Official library for Express, Fastify, and NestJS.',
-  },
-  {
-    title: 'System Status',
-    href: '/developers/system-status',
-    description: 'Real-time monitoring of our global Edge.',
-  },
-  {
-    title: 'Open Source',
-    href: '/developers/open-source',
-    description: 'Check out our core packages on GitHub.',
-  },
-];
+import { developers, features, ListItem } from './navbar.util';
 
 const NavbarDesktopTablet = () => {
   return (
@@ -131,10 +72,32 @@ const NavbarDesktopTablet = () => {
   );
 };
 
+const NavbarMobile = ({ isOpen }: { isOpen: boolean }) => {
+  if (!isOpen) return null;
+
+  return (
+    <div className="rounded-2xl border border-white/10 bg-white/5 flex items-center justify-center px-8 py-8 shadow-lg backdrop-blur-xl absolute top-10 right-0">
+      <div className="flex gap-10 flex-col">
+        <div className="flex">
+          Features <ChevronDown />
+        </div>
+
+        <Link href="/pricing">Pricing</Link>
+
+        <div className="flex">
+          Developers <ChevronDown />
+        </div>
+
+        <Link href="/about">About</Link>
+        <Link href="/contact">Contact</Link>
+      </div>
+    </div>
+  );
+};
+
 export const Navbar = () => {
-  function handleClick() {
-    alert('Button clicked');
-  }
+  const [open, setOpen] = useState(false);
+
   return (
     <header className="fixed top-0 z-50 w-full px-8 py-4 md:py-6">
       <div className="grid grid-cols-3 items-center">
@@ -151,47 +114,22 @@ export const Navbar = () => {
 
         {/* Center Nav Links */}
         {/* desktop And Tablet */}
-        <div className="justify-center flex-1 hidden md:flex">
-          <NavbarDesktopTablet />
-          {/* Right Spacer */}
-        </div>
+        <div className="justify-center flex-1 hidden md:flex"></div>
 
         <div className="block md:hidden" />
 
         {/* Mobile */}
-        <div className="flex justify-end flex-1 md:hidden">
-          <Menu onClick={handleClick} className="cursor-pointer" />
+        <div className="relative flex justify-end flex-1 md:hidden">
+          <Menu
+            onClick={() => {
+              setOpen(!open);
+            }}
+            className="cursor-pointer"
+          />
+          <NavbarMobile isOpen={open} />
         </div>
         <div className="hidden md:block" />
       </div>
     </header>
   );
 };
-
-function ListItem({
-  title,
-  children,
-  href,
-  ...props
-}: React.ComponentPropsWithoutRef<'li'> & { href: string }) {
-  return (
-    <li {...props}>
-      <NavigationMenuLink asChild>
-        <Link
-          href={href}
-          className="
-            block select-none rounded-xl p-3 no-underline outline-none
-            transition-colors
-            hover:bg-background-secondary
-            focus:bg-background
-          "
-        >
-          <div className="flex flex-col gap-1 text-sm">
-            <div className="leading-none font-medium">{title}</div>
-            <div className="line-clamp-2 text-muted-foreground">{children}</div>
-          </div>
-        </Link>
-      </NavigationMenuLink>
-    </li>
-  );
-}
