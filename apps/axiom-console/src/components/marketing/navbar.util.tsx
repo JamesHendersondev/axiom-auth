@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { NavigationMenuLink } from '../ui/navigation-menu';
 
-const features: { title: string; href: string; description: string }[] = [
+const features = [
   {
     title: 'Edge Authentication',
     href: '/features/edge-authentication',
@@ -34,7 +34,7 @@ const features: { title: string; href: string; description: string }[] = [
   },
 ];
 
-const developers: { title: string; href: string; description: string }[] = [
+const developers = [
   {
     title: 'Documentation',
     href: '/developers/documentation',
@@ -62,31 +62,27 @@ const developers: { title: string; href: string; description: string }[] = [
   },
 ];
 
-const ListItem = ({
-  title,
-  children,
-  href,
-  ...props
-}: React.ComponentPropsWithoutRef<'li'> & { href: string }) => {
+interface ListItemProps {
+  title: string;
+  href: string;
+  description: string;
+  onClick?: () => void;
+}
+
+const ListItem = ({ title, href, description, onClick }: ListItemProps) => {
   return (
-    <li {...props}>
-      <NavigationMenuLink asChild>
-        <Link
-          href={href}
-          className="
-            block select-none rounded-xl p-3 no-underline outline-none
-            transition-colors
-            hover:bg-background-secondary
-            focus:bg-background
-          "
-        >
-          <div className="flex flex-col gap-1 text-sm">
-            <div className="leading-none font-medium">{title}</div>
-            <div className="line-clamp-2 text-muted-foreground">{children}</div>
-          </div>
-        </Link>
-      </NavigationMenuLink>
-    </li>
+    <Link
+      href={href}
+      onClick={onClick}
+      className="block select-none rounded-lg p-3 no-underline outline-none transition-colors hover:bg-white/10 focus:bg-white/10 group"
+    >
+      <div className="flex flex-col gap-1">
+        <div className="text-sm font-semibold text-white group-hover:text-white/90">{title}</div>
+        <div className="text-xs text-white/60 line-clamp-2 group-hover:text-white/70">
+          {description}
+        </div>
+      </div>
+    </Link>
   );
 };
 
