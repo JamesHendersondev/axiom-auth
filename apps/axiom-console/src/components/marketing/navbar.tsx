@@ -173,7 +173,7 @@ const NavbarMobile = ({ isOpen, closeMenu }: { isOpen: boolean; closeMenu: () =>
                   initial={{ opacity: 0, x: 10 }}
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, x: -10 }}
-                  className="flex flex-col w-full"
+                  className="flex flex-col w-full h-[80vh]"
                 >
                   <button
                     type="button"
@@ -197,7 +197,7 @@ const NavbarMobile = ({ isOpen, closeMenu }: { isOpen: boolean; closeMenu: () =>
                   initial={{ opacity: 0, x: 10 }}
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, x: -10 }}
-                  className="flex flex-col w-full"
+                  className="flex flex-col w-full h-[80vh]"
                 >
                   <button
                     type="button"
