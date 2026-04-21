@@ -57,6 +57,40 @@ const DesktopDropdown = ({ label, items }: { label: string; items: typeof featur
   );
 };
 
+const NavbarDesktopTablet = () => {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: -10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5, delay: 0.2, ease: easeOut }}
+      className="rounded-full border border-white/10 bg-[#0a0a0a] flex items-center justify-center px-8 py-2 shadow-lg"
+    >
+      <nav className="flex items-center gap-1">
+        <DesktopDropdown label="Features" items={features} />
+        <Link
+          href="/pricing"
+          className="px-3 py-2 rounded-lg text-sm font-medium text-white hover:bg-white/10 transition-colors duration-200"
+        >
+          Pricing
+        </Link>
+        <DesktopDropdown label="Developers" items={developers} />
+        <Link
+          href="/about"
+          className="px-3 py-2 rounded-lg text-sm font-medium text-white hover:bg-white/10 transition-colors duration-200"
+        >
+          About
+        </Link>
+        <Link
+          href="/contact"
+          className="px-3 py-2 rounded-lg text-sm font-medium text-white hover:bg-white/10 transition-colors duration-200"
+        >
+          Contact
+        </Link>
+      </nav>
+    </motion.div>
+  );
+};
+
 const NavbarMobile = ({ isOpen }: { isOpen: boolean }) => {
   const [dropDownOpen, setDropDownOpen] = useState<{
     feature: boolean;
