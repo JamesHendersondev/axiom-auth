@@ -1,8 +1,7 @@
 'use client';
 
-import clsx from 'clsx';
 import { AnimatePresence, easeOut, motion } from 'framer-motion';
-import { ChevronDown, Menu } from 'lucide-react';
+import { ChevronDown, Menu, X } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -222,39 +221,71 @@ const NavbarMobile = ({ isOpen, closeMenu }: { isOpen: boolean; closeMenu: () =>
     </AnimatePresence>
   );
 };
+
 export const Navbar = () => {
   const [open, setOpen] = useState<boolean>(false);
 
   return (
-    <header className="fixed top-0 z-50 w-full px-8 py-4 md:py-6">
-      <div className="grid grid-cols-3 items-center">
-        {/* Left Logo */}
-        <div className="flex">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-0.5 transition-opacity hover:opacity-90"
+    <header className="fixed top-0 z-50 w-full px-4 md:px-8 py-4 md:py-6">
+      <div className="relative max-w-7xl mx-auto">
+        <div className="flex items-center justify-between md:grid md:grid-cols-3">
+          <motion.div
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.5, ease: easeOut }}
+            className="flex"
           >
-            <Image src="/marketing/logo.svg" alt="Axiom Logo" width={32} height={32} priority />
-            <span className="font-bold text-primary-400">XIOM</span>
-          </Link>
+            <Link
+              href="/"
+              className="inline-flex items-center gap-0.5 transition-opacity hover:opacity-90"
+            >
+              <Image src="/marketing/logo.svg" alt="Axiom Logo" width={32} height={32} priority />
+              <span className="font-bold text-white text-xl tracking-wide">XIOM</span>
+            </Link>
+          </motion.div>
+
+          <div className="justify-center flex-1 hidden md:flex">
+            <NavbarDesktopTablet />
+          </div>
+
+          <div className="flex justify-end flex-1 md:hidden relative">
+            <motion.button
+              type="button"
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              onClick={() => setOpen(!open)}
+              className="cursor-pointer p-2 rounded-lg hover:bg-white/10 transition-colors text-white"
+              aria-label="Toggle navigation menu"
+            >
+              <AnimatePresence mode="wait">
+                {open ? (
+                  <motion.div
+                    key="close"
+                    initial={{ rotate: -90, opacity: 0 }}
+                    animate={{ rotate: 0, opacity: 1 }}
+                    exit={{ rotate: 90, opacity: 0 }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    <X className="h-6 w-6" />
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="menu"
+                    initial={{ rotate: 90, opacity: 0 }}
+                    animate={{ rotate: 0, opacity: 1 }}
+                    exit={{ rotate: -90, opacity: 0 }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    <Menu className="h-6 w-6" />
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </motion.button>
+            <NavbarMobile isOpen={open} closeMenu={() => setOpen(false)} />
+          </div>
+
+          <div className="hidden md:block" />
         </div>
-
-        {/* Center Nav Links */}
-        {/* desktop And Tablet */}
-        <div className="justify-center flex-1 hidden md:flex"></div>
-
-        <div className="block md:hidden" />
-
-        {/* Mobile */}
-        <div className="relative flex justify-end flex-1 md:hidden">
-          <Menu
-            onClick={() => {
-              setOpen(!open);
-            }}
-            className="cursor-pointer"
-          />
-        </div>
-        <div className="hidden md:block" />
       </div>
     </header>
   );
