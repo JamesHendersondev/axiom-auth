@@ -5,7 +5,7 @@ import { AnimatePresence, easeOut, motion } from 'framer-motion';
 import { ChevronDown, Menu } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { developers, features, ListItem } from './navbar.util';
 
 const DesktopDropdown = ({ label, items }: { label: string; items: typeof features }) => {
@@ -91,116 +91,137 @@ const NavbarDesktopTablet = () => {
   );
 };
 
-const NavbarMobile = ({ isOpen }: { isOpen: boolean }) => {
-  const [dropDownOpen, setDropDownOpen] = useState<{
-    feature: boolean;
-    developers: boolean;
-  }>({
-    feature: false,
-    developers: false,
-  });
+const NavbarMobile = ({ isOpen, closeMenu }: { isOpen: boolean; closeMenu: () => void }) => {
+  const [view, setView] = useState<'main' | 'features' | 'developers'>('main');
 
-  if (!isOpen) return null;
+  useEffect(() => {
+    if (!isOpen) {
+      const timer = setTimeout(() => setView('main'), 300);
+      return () => clearTimeout(timer);
+    }
+  }, [isOpen]);
+
+  const isExpanded = view !== 'main';
 
   return (
-    <div
-      className={clsx(
-        'rounded-2xl border border-white/10 bg-white/5 flex items-start justify-center px-8 py-12 shadow-lg backdrop-blur-xl absolute top-10 right-0',
-        dropDownOpen.developers || dropDownOpen.feature
-          ? 'w-[calc(100vw-5rem)] h-[calc(100vh-8rem)]'
-          : '',
-      )}
-    >
-      {dropDownOpen.feature ? (
-        <div className="flex h-full min-h-0 flex-col gap-10">
-          <button
-            type="button"
-            className="flex items-center text-3xl font-bold cursor-pointer"
-            onClick={() =>
-              setDropDownOpen({
-                feature: false,
-                developers: false,
-              })
-            }
-          >
-            Feature <ChevronDown className="ml-2 h-8 w-8 rotate-180" />
-          </button>
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          initial={{ opacity: 0, y: -10, scale: 0.95 }}
+          animate={{
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            width: isExpanded ? 'calc(100vw - 32px)' : '220px',
+          }}
+          exit={{ opacity: 0, y: -10, scale: 0.95 }}
+          transition={{ duration: 0.3, ease: easeOut }}
+          className="absolute top-full mt-2 rounded-2xl border border-white/10 bg-[#0a0a0a] shadow-xl overflow-hidden z-50 origin-top-right right-0"
+        >
+          <div className="p-4">
+            <AnimatePresence mode="popLayout" initial={false}>
+              {view === 'main' && (
+                <motion.nav
+                  key="main"
+                  initial={{ opacity: 0, x: -10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: 10 }}
+                  className="flex flex-col gap-1 w-full"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setView('features')}
+                    className="flex items-center justify-between w-full p-3 text-white hover:bg-white/5 rounded-lg transition-colors text-sm font-medium"
+                  >
+                    <span>Features</span>
+                    <ChevronDown className="h-4 w-4 -rotate-90 text-white/40" />
+                  </button>
+                  <Link
+                    href="/pricing"
+                    onClick={closeMenu}
+                    className="w-full p-3 text-white hover:bg-white/5 rounded-lg transition-colors text-sm font-medium"
+                  >
+                    Pricing
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => setView('developers')}
+                    className="flex items-center justify-between w-full p-3 text-white hover:bg-white/5 rounded-lg transition-colors text-sm font-medium"
+                  >
+                    <span>Developers</span>
+                    <ChevronDown className="h-4 w-4 -rotate-90 text-white/40" />
+                  </button>
+                  <Link
+                    href="/about"
+                    onClick={closeMenu}
+                    className="w-full p-3 text-white hover:bg-white/5 rounded-lg transition-colors text-sm font-medium"
+                  >
+                    About
+                  </Link>
+                  <Link
+                    href="/contact"
+                    onClick={closeMenu}
+                    className="w-full p-3 text-white hover:bg-white/5 rounded-lg transition-colors text-sm font-medium"
+                  >
+                    Contact
+                  </Link>
+                </motion.nav>
+              )}
 
-          <div className="flex-1 min-h-0 overflow-y-scroll [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-            <div className="flex flex-col gap-10">
-              {features.map((feature) => (
-                <Link key={feature.href} className="flex flex-col" href={feature.href}>
-                  <span className="font-bold">{feature.title}</span>
-                  <span className="text-foreground-muted">{feature.description}</span>
-                </Link>
-              ))}
-            </div>
+              {view === 'features' && (
+                <motion.div
+                  key="features"
+                  initial={{ opacity: 0, x: 10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -10 }}
+                  className="flex flex-col w-full"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setView('main')}
+                    className="flex items-center justify-center gap-2 p-3 mb-4 text-white font-bold text-lg border-b border-white/10 w-full"
+                  >
+                    <ChevronDown className="h-5 w-5 rotate-90" />
+                    <span>Features</span>
+                  </button>
+                  <div className="grid grid-cols-1 gap-1 max-h-[60vh] overflow-y-auto">
+                    {features.map((item) => (
+                      <ListItem key={item.href} {...item} onClick={closeMenu} />
+                    ))}
+                  </div>
+                </motion.div>
+              )}
+
+              {view === 'developers' && (
+                <motion.div
+                  key="developers"
+                  initial={{ opacity: 0, x: 10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -10 }}
+                  className="flex flex-col w-full"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setView('main')}
+                    className="flex items-center justify-center gap-2 p-3 mb-4 text-white font-bold text-lg border-b border-white/10 w-full"
+                  >
+                    <ChevronDown className="h-5 w-5 rotate-90" />
+                    <span>Developers</span>
+                  </button>
+                  <div className="grid grid-cols-1 gap-1 max-h-[60vh] overflow-y-auto">
+                    {developers.map((item) => (
+                      <ListItem key={item.href} {...item} onClick={closeMenu} />
+                    ))}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
-        </div>
-      ) : dropDownOpen.developers ? (
-        <div className="flex h-full min-h-0 flex-col gap-10">
-          <button
-            type="button"
-            className="flex items-center text-3xl font-bold cursor-pointer"
-            onClick={() =>
-              setDropDownOpen({
-                feature: false,
-                developers: false,
-              })
-            }
-          >
-            Developer <ChevronDown className="ml-2 h-8 w-8 rotate-180" />
-          </button>
-
-          <div className="flex-1 min-h-0 overflow-y-scroll [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-            <div className="flex flex-col gap-10">
-              {developers.map((developer) => (
-                <Link key={developer.href} className="flex flex-col" href={developer.href}>
-                  <span className="font-bold">{developer.title}</span>
-                  <span className="text-foreground-muted">{developer.description}</span>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </div>
-      ) : (
-        <div className="flex flex-col gap-10">
-          <button
-            type="button"
-            className="flex items-center cursor-pointer"
-            onClick={() =>
-              setDropDownOpen({
-                feature: true,
-                developers: false,
-              })
-            }
-          >
-            Features <ChevronDown />
-          </button>
-
-          <Link href="/pricing">Pricing</Link>
-
-          <button
-            type="button"
-            className="flex items-center cursor-pointer"
-            onClick={() =>
-              setDropDownOpen({
-                feature: false,
-                developers: true,
-              })
-            }
-          >
-            Developers <ChevronDown />
-          </button>
-
-          <Link href="/about">About</Link>
-          <Link href="/contact">Contact</Link>
-        </div>
+        </motion.div>
       )}
-    </div>
+    </AnimatePresence>
   );
 };
-
 export const Navbar = () => {
   const [open, setOpen] = useState<boolean>(false);
 
@@ -232,7 +253,6 @@ export const Navbar = () => {
             }}
             className="cursor-pointer"
           />
-          <NavbarMobile isOpen={open} />
         </div>
         <div className="hidden md:block" />
       </div>
