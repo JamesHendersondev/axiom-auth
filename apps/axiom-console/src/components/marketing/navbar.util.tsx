@@ -73,7 +73,7 @@ const ListItem = ({ title, href, description, onClick }: ListItemProps) => {
     <Link
       href={href}
       onClick={onClick}
-      className="block select-none rounded-lg p-3 no-underline outline-none transition-colors hover:bg-white/10 focus:bg-white/10 group"
+      className="block select-none rounded-lg p-3 no-underline outline-none transition-colors hover:bg-white/10 focus:bg-white/10 group h-full"
     >
       <div className="flex flex-col gap-1">
         <div className="text-sm font-semibold text-white group-hover:text-white/90">{title}</div>

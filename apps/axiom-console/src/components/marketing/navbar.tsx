@@ -35,9 +35,9 @@ const DesktopDropdown = ({ label, items }: { label: string; items: typeof featur
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -10, scale: 0.95 }}
             transition={{ duration: 0.2, ease: easeOut }}
-            className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-160 bg-[#0a0a0a] border border-white/10 rounded-xl shadow-lg overflow-hidden z-50"
+            className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-120 bg-background border border-white/10 rounded-xl shadow-lg overflow-hidden z-50"
           >
-            <div className="p-4 grid grid-cols-3 gap-2">
+            <div className="p-4 grid grid-cols-2 gap-2">
               {items.map((item, idx) => (
                 <motion.div
                   key={item.href}
