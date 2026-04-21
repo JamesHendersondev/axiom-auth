@@ -1,72 +1,59 @@
 'use client';
 
 import clsx from 'clsx';
+import { AnimatePresence, easeOut, motion } from 'framer-motion';
 import { ChevronDown, Menu } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
-import {
-  NavigationMenu,
-  NavigationMenuContent,
-  NavigationMenuItem,
-  NavigationMenuLink,
-  NavigationMenuList,
-  NavigationMenuTrigger,
-  navigationMenuTriggerStyle,
-} from '@/components/ui/navigation-menu';
 import { developers, features, ListItem } from './navbar.util';
 
-const NavbarDesktopTablet = () => {
+const DesktopDropdown = ({ label, items }: { label: string; items: typeof features }) => {
+  const [isOpen, setIsOpen] = useState(false);
+
   return (
-    <div className="rounded-full border border-white/10 bg-white/5 flex items-center justify-center px-8 py-2 shadow-lg backdrop-blur-xl">
-      <NavigationMenu>
-        <NavigationMenuList>
-          <NavigationMenuItem className="hidden md:flex">
-            <NavigationMenuTrigger>Features</NavigationMenuTrigger>
-            <NavigationMenuContent>
-              <ul className="grid w-100 gap-2 md:w-125 md:grid-cols-2 lg:w-150 px-4 py-4">
-                {features.map((component) => (
-                  <ListItem key={component.title} title={component.title} href={component.href}>
-                    {component.description}
-                  </ListItem>
-                ))}
-              </ul>
-            </NavigationMenuContent>
-          </NavigationMenuItem>
+    <nav
+      className="relative"
+      onMouseEnter={() => setIsOpen(true)}
+      onMouseLeave={() => setIsOpen(false)}
+      onFocus={() => setIsOpen(true)}
+      onBlur={() => setIsOpen(false)}
+    >
+      <button
+        type="button"
+        className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium text-white hover:bg-white/10 transition-colors duration-200"
+      >
+        {label}
+        <motion.div animate={{ rotate: isOpen ? 180 : 0 }} transition={{ duration: 0.2 }}>
+          <ChevronDown className="h-4 w-4" />
+        </motion.div>
+      </button>
 
-          <NavigationMenuItem>
-            <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
-              <Link href="/pricing">Pricing</Link>
-            </NavigationMenuLink>
-          </NavigationMenuItem>
-
-          <NavigationMenuItem className="hidden md:flex">
-            <NavigationMenuTrigger>Developers</NavigationMenuTrigger>
-            <NavigationMenuContent>
-              <ul className="grid w-100 gap-2 md:w-125 md:grid-cols-2 lg:w-150 px-4 py-4">
-                {developers.map((component) => (
-                  <ListItem key={component.title} title={component.title} href={component.href}>
-                    {component.description}
-                  </ListItem>
-                ))}
-              </ul>
-            </NavigationMenuContent>
-          </NavigationMenuItem>
-
-          <NavigationMenuItem>
-            <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
-              <Link href="/about">About</Link>
-            </NavigationMenuLink>
-          </NavigationMenuItem>
-
-          <NavigationMenuItem>
-            <NavigationMenuLink asChild className={navigationMenuTriggerStyle()}>
-              <Link href="/contact">Contact</Link>
-            </NavigationMenuLink>
-          </NavigationMenuItem>
-        </NavigationMenuList>
-      </NavigationMenu>
-    </div>
+      <AnimatePresence mode="wait">
+        {isOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: -10, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -10, scale: 0.95 }}
+            transition={{ duration: 0.2, ease: easeOut }}
+            className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-160 bg-[#0a0a0a] border border-white/10 rounded-xl shadow-lg overflow-hidden z-50"
+          >
+            <div className="p-4 grid grid-cols-3 gap-2">
+              {items.map((item, idx) => (
+                <motion.div
+                  key={item.href}
+                  initial={{ opacity: 0, x: -10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: idx * 0.05, duration: 0.2, ease: easeOut }}
+                >
+                  <ListItem {...item} onClick={() => setIsOpen(false)} />
+                </motion.div>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </nav>
   );
 };
 
@@ -199,9 +186,7 @@ export const Navbar = () => {
 
         {/* Center Nav Links */}
         {/* desktop And Tablet */}
-        <div className="justify-center flex-1 hidden md:flex">
-          <NavbarDesktopTablet />
-        </div>
+        <div className="justify-center flex-1 hidden md:flex"></div>
 
         <div className="block md:hidden" />
 

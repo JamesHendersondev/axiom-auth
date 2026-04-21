@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { NavigationMenuLink } from '../ui/navigation-menu';
 
 const features = [
   {
