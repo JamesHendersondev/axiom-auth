@@ -15,10 +15,10 @@ export const Hero = () => {
   return (
     <LazyMotion features={domAnimation}>
       <section className="  relative min-h-[calc(100vh-80px)] w-full flex flex-col justify-center">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-150 h-150 bg-primary-500/10 rounded-full blur-[120px] pointer-events-none z-0" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-150 h-150 bg-primary-500/10 rounded-full blur-[120px] pointer-events-none z-0 " />
 
-        <div className="  px-4 md:px-8 w-full relative z-10 flex justify-end ">
-          <div className="w-full relative flex justify-center lg:justify-end mt-8 lg:mt-0 ">
+        <div className="px-4 md:px-12 w-full relative z-10 flex justify-end ">
+          <div className="w-full relative flex justify-center md:justify-end mt-8 lg:mt-0 ">
             <m.div
               initial={{ opacity: 0, scale: 0.9, filter: 'blur(10px)' }}
               animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
@@ -26,19 +26,20 @@ export const Hero = () => {
               className="relative flex flex-col items-end"
             >
               <div className="relative w-fit mr-10 z-10">
-                <Image
-                  src="/marketing/Hero-sphere.png"
-                  width={460}
-                  height={460}
-                  alt="Axiom Edge Sphere"
-                  className="drop-shadow-[0_0_60px_rgba(99,102,241,0.2)]"
-                />
+                <div className="relative w-70 h-70 md:w-105 md:h-105 lg:w-125 lg:h-125">
+                  <Image
+                    src="/marketing/Hero-sphere.png"
+                    alt="Axiom Edge Sphere"
+                    fill
+                    className="drop-shadow-[0_0_60px_rgba(99,102,241,0.2)]"
+                  />
+                </div>
 
                 <m.div
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 1.2, duration: 0.4 }}
-                  className=" absolute bottom-8 right-0 lg:bottom-24 lg:right-4 flex items-center gap-3 px-5 py-2.5 rounded-full bg-[#121214]/80 backdrop-blur-md border border-white/10 shadow-xl"
+                  className=" absolute bottom-8 right-0 md:bottom-24 md:right-4 flex items-center gap-3 px-5 py-2.5 rounded-full bg-[#121214]/80 backdrop-blur-md border border-white/10 shadow-xl"
                 >
                   <div className="relative flex h-3 w-3">
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-75" />
@@ -51,11 +52,11 @@ export const Hero = () => {
               </div>
               <div className="relative -mt-20 z-20">
                 <div className="inline-block">
-                  <h1 className="text-[120px] font-bebas tracking-[-0.04em] leading-[0.9]">
+                  <h1 className="text-[60px] lg:text-[120px] md:text-[80px] font-bebas tracking-[-0.04em] leading-[0.9]">
                     ENGINEER THE UNSEEN
                   </h1>
 
-                  <p className="w-180  font-jetbrains-mono">
+                  <p className="w-180 lg:w-180 md:w-120 font-jetbrains-mono text-[14px] lg:text-[20px] md:text-[16px]">
                     The next era of digital infrastructure isn't just fast it's{' '}
                     <span className="text-primary-400 font-bold drop-shadow-[0_0_8px_rgba(99,102,241,0.5)]">
                       autonomous
