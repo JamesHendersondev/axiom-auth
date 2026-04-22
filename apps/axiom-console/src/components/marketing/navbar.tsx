@@ -246,7 +246,14 @@ export const Navbar = () => {
                 href="/"
                 className="inline-flex items-center gap-0.5 transition-opacity hover:opacity-90"
               >
-                <Image src="/marketing/logo.png" alt="Axiom Logo" width={32} height={32} priority />
+                <Image
+                  src="/marketing/logo.png"
+                  alt="Axiom Logo"
+                  width={32}
+                  height={32}
+                  className="h-auto w-8"
+                  style={{ height: 'auto' }}
+                />
                 <span className="font-bold text-white text-xl tracking-wide">XIOM</span>
               </Link>
             </m.div>
