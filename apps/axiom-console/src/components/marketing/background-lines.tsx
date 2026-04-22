@@ -14,7 +14,7 @@ export const BackgroundLines = () => {
       <div className="absolute top-0 bottom-0 w-px bg-foreground opacity-[0.04] dark:opacity-[0.08] left-[55%] md:left-[33%]" />
 
       {/* Line 5 (Medium Gap) */}
-      <div className="absolute top-0 bottom-0 w-px bg-foreground opacity-[0.04] dark:opacity-[0.08] left-[80%] md:left-[42%]" />
+      <div className="absolute top-0 bottom-0 w-px bg-primary opacity-[0.5] dark:opacity-[0.5] left-[80%] md:left-[42%]" />
     </div>
   );
 };

@@ -31,7 +31,14 @@ export const Hero = () => {
                     src="/marketing/Hero-sphere.png"
                     alt="Axiom Edge Sphere"
                     fill
-                    className="drop-shadow-[0_0_60px_rgba(99,102,241,0.2)]"
+                    className="
+    drop-shadow-[0_0_60px_rgba(99,102,241,0.2)]
+    shadow-[0px_7px_15px_0px_rgba(0,0,0,0.34),
+            0px_27px_27px_0px_rgba(0,0,0,0.30),
+            0px_60px_36px_0px_rgba(0,0,0,0.18),
+            0px_106px_42px_0px_rgba(0,0,0,0.05),
+            0px_166px_46px_0px_rgba(0,0,0,0.01)]
+  "
                   />
                 </div>
 
