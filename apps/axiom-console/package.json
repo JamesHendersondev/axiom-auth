@@ -48,5 +48,12 @@
     "tailwindcss": "^4.0.0",
     "typescript": "^6.0.2",
     "vitest": "^4.1.4"
-  }
+  },
+  "browserslist": [
+    "defaults",
+    "not IE 11",
+    "not IE_Mob 11",
+    "not dead",
+    "last 2 versions"
+  ]
 }

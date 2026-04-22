@@ -1,6 +1,6 @@
 'use client';
 
-import { AnimatePresence, easeOut, motion } from 'framer-motion';
+import { AnimatePresence, easeOut, m, LazyMotion, domAnimation } from 'framer-motion';
 import { ChevronDown, Menu, X } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -23,14 +23,14 @@ const DesktopDropdown = ({ label, items }: { label: string; items: typeof featur
         className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium text-white hover:bg-white/10 transition-colors duration-200"
       >
         {label}
-        <motion.div animate={{ rotate: isOpen ? 180 : 0 }} transition={{ duration: 0.2 }}>
+        <m.div animate={{ rotate: isOpen ? 180 : 0 }} transition={{ duration: 0.2 }}>
           <ChevronDown className="h-4 w-4" />
-        </motion.div>
+        </m.div>
       </button>
 
       <AnimatePresence mode="wait">
         {isOpen && (
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: -10, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -10, scale: 0.95 }}
@@ -39,17 +39,17 @@ const DesktopDropdown = ({ label, items }: { label: string; items: typeof featur
           >
             <div className="p-4 grid grid-cols-2 gap-2">
               {items.map((item, idx) => (
-                <motion.div
+                <m.div
                   key={item.href}
                   initial={{ opacity: 0, x: -10 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: idx * 0.05, duration: 0.2, ease: easeOut }}
                 >
                   <ListItem {...item} onClick={() => setIsOpen(false)} />
-                </motion.div>
+                </m.div>
               ))}
             </div>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </nav>
@@ -58,7 +58,7 @@ const DesktopDropdown = ({ label, items }: { label: string; items: typeof featur
 
 const NavbarDesktopTablet = () => {
   return (
-    <motion.div
+    <m.div
       initial={{ opacity: 0, y: -10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay: 0.2, ease: easeOut }}
@@ -68,6 +68,7 @@ const NavbarDesktopTablet = () => {
         <DesktopDropdown label="Features" items={features} />
         <Link
           href="/pricing"
+          prefetch={false}
           className="px-3 py-2 rounded-lg text-sm font-medium text-white hover:bg-white/10 transition-colors duration-200"
         >
           Pricing
@@ -75,18 +76,20 @@ const NavbarDesktopTablet = () => {
         <DesktopDropdown label="Developers" items={developers} />
         <Link
           href="/about"
+          prefetch={false}
           className="px-3 py-2 rounded-lg text-sm font-medium text-white hover:bg-white/10 transition-colors duration-200"
         >
           About
         </Link>
         <Link
           href="/contact"
+          prefetch={false}
           className="px-3 py-2 rounded-lg text-sm font-medium text-white hover:bg-white/10 transition-colors duration-200"
         >
           Contact
         </Link>
       </nav>
-    </motion.div>
+    </m.div>
   );
 };
 
@@ -105,7 +108,7 @@ const NavbarMobile = ({ isOpen, closeMenu }: { isOpen: boolean; closeMenu: () =>
   return (
     <AnimatePresence>
       {isOpen && (
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: -10, scale: 0.95 }}
           animate={{
             opacity: 1,
@@ -120,7 +123,7 @@ const NavbarMobile = ({ isOpen, closeMenu }: { isOpen: boolean; closeMenu: () =>
           <div className="p-4">
             <AnimatePresence mode="popLayout" initial={false}>
               {view === 'main' && (
-                <motion.nav
+                <m.nav
                   key="main"
                   initial={{ opacity: 0, x: -10 }}
                   animate={{ opacity: 1, x: 0 }}
@@ -137,6 +140,7 @@ const NavbarMobile = ({ isOpen, closeMenu }: { isOpen: boolean; closeMenu: () =>
                   </button>
                   <Link
                     href="/pricing"
+                    prefetch={false}
                     onClick={closeMenu}
                     className="w-full p-3 text-white hover:bg-white/5 rounded-lg transition-colors text-sm font-medium"
                   >
@@ -152,6 +156,7 @@ const NavbarMobile = ({ isOpen, closeMenu }: { isOpen: boolean; closeMenu: () =>
                   </button>
                   <Link
                     href="/about"
+                    prefetch={false}
                     onClick={closeMenu}
                     className="w-full p-3 text-white hover:bg-white/5 rounded-lg transition-colors text-sm font-medium"
                   >
@@ -159,16 +164,17 @@ const NavbarMobile = ({ isOpen, closeMenu }: { isOpen: boolean; closeMenu: () =>
                   </Link>
                   <Link
                     href="/contact"
+                    prefetch={false}
                     onClick={closeMenu}
                     className="w-full p-3 text-white hover:bg-white/5 rounded-lg transition-colors text-sm font-medium"
                   >
                     Contact
                   </Link>
-                </motion.nav>
+                </m.nav>
               )}
 
               {view === 'features' && (
-                <motion.div
+                <m.div
                   key="features"
                   initial={{ opacity: 0, x: 10 }}
                   animate={{ opacity: 1, x: 0 }}
@@ -188,11 +194,11 @@ const NavbarMobile = ({ isOpen, closeMenu }: { isOpen: boolean; closeMenu: () =>
                       <ListItem key={item.href} {...item} onClick={closeMenu} />
                     ))}
                   </div>
-                </motion.div>
+                </m.div>
               )}
 
               {view === 'developers' && (
-                <motion.div
+                <m.div
                   key="developers"
                   initial={{ opacity: 0, x: 10 }}
                   animate={{ opacity: 1, x: 0 }}
@@ -212,11 +218,11 @@ const NavbarMobile = ({ isOpen, closeMenu }: { isOpen: boolean; closeMenu: () =>
                       <ListItem key={item.href} {...item} onClick={closeMenu} />
                     ))}
                   </div>
-                </motion.div>
+                </m.div>
               )}
             </AnimatePresence>
           </div>
-        </motion.div>
+        </m.div>
       )}
     </AnimatePresence>
   );
@@ -226,67 +232,69 @@ export const Navbar = () => {
   const [open, setOpen] = useState<boolean>(false);
 
   return (
-    <header className="sticky top-0 z-50 w-full px-4 md:px-8 py-4 md:py-6">
-      <div className="relative max-w-7xl mx-auto">
-        <div className="flex items-center justify-between md:grid md:grid-cols-3">
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.5, ease: easeOut }}
-            className="flex"
-          >
-            <Link
-              href="/"
-              className="inline-flex items-center gap-0.5 transition-opacity hover:opacity-90"
+    <LazyMotion features={domAnimation}>
+      <header className="sticky top-0 z-50 w-full px-4 md:px-8 py-4 md:py-6">
+        <div className="relative max-w-7xl mx-auto">
+          <div className="flex items-center justify-between md:grid md:grid-cols-3">
+            <m.div
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.5, ease: easeOut }}
+              className="flex"
             >
-              <Image src="/marketing/logo.svg" alt="Axiom Logo" width={32} height={32} priority />
-              <span className="font-bold text-white text-xl tracking-wide">XIOM</span>
-            </Link>
-          </motion.div>
+              <Link
+                href="/"
+                className="inline-flex items-center gap-0.5 transition-opacity hover:opacity-90"
+              >
+                <Image src="/marketing/logo.png" alt="Axiom Logo" width={32} height={32} priority />
+                <span className="font-bold text-white text-xl tracking-wide">XIOM</span>
+              </Link>
+            </m.div>
 
-          <div className="justify-center flex-1 hidden md:flex">
-            <NavbarDesktopTablet />
+            <div className="justify-center flex-1 hidden md:flex">
+              <NavbarDesktopTablet />
+            </div>
+
+            <div className="flex justify-end flex-1 md:hidden relative">
+              <m.button
+                type="button"
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                onClick={() => setOpen(!open)}
+                className="cursor-pointer p-2 rounded-lg hover:bg-white/10 transition-colors text-white"
+                aria-label="Toggle navigation menu"
+              >
+                <AnimatePresence mode="wait">
+                  {open ? (
+                    <m.div
+                      key="close"
+                      initial={{ rotate: -90, opacity: 0 }}
+                      animate={{ rotate: 0, opacity: 1 }}
+                      exit={{ rotate: 90, opacity: 0 }}
+                      transition={{ duration: 0.2 }}
+                    >
+                      <X className="h-6 w-6" />
+                    </m.div>
+                  ) : (
+                    <m.div
+                      key="menu"
+                      initial={{ rotate: 90, opacity: 0 }}
+                      animate={{ rotate: 0, opacity: 1 }}
+                      exit={{ rotate: -90, opacity: 0 }}
+                      transition={{ duration: 0.2 }}
+                    >
+                      <Menu className="h-6 w-6" />
+                    </m.div>
+                  )}
+                </AnimatePresence>
+              </m.button>
+              <NavbarMobile isOpen={open} closeMenu={() => setOpen(false)} />
+            </div>
+
+            <div className="hidden md:block" />
           </div>
-
-          <div className="flex justify-end flex-1 md:hidden relative">
-            <motion.button
-              type="button"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={() => setOpen(!open)}
-              className="cursor-pointer p-2 rounded-lg hover:bg-white/10 transition-colors text-white"
-              aria-label="Toggle navigation menu"
-            >
-              <AnimatePresence mode="wait">
-                {open ? (
-                  <motion.div
-                    key="close"
-                    initial={{ rotate: -90, opacity: 0 }}
-                    animate={{ rotate: 0, opacity: 1 }}
-                    exit={{ rotate: 90, opacity: 0 }}
-                    transition={{ duration: 0.2 }}
-                  >
-                    <X className="h-6 w-6" />
-                  </motion.div>
-                ) : (
-                  <motion.div
-                    key="menu"
-                    initial={{ rotate: 90, opacity: 0 }}
-                    animate={{ rotate: 0, opacity: 1 }}
-                    exit={{ rotate: -90, opacity: 0 }}
-                    transition={{ duration: 0.2 }}
-                  >
-                    <Menu className="h-6 w-6" />
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </motion.button>
-            <NavbarMobile isOpen={open} closeMenu={() => setOpen(false)} />
-          </div>
-
-          <div className="hidden md:block" />
         </div>
-      </div>
-    </header>
+      </header>
+    </LazyMotion>
   );
 };
