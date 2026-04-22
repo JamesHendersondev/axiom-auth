@@ -1,4 +1,3 @@
-// src/components/marketing/terminal-box.tsx
 'use client';
 
 import { m } from 'framer-motion';
@@ -18,8 +17,7 @@ interface TerminalBoxProps {
 export const TerminalBox = ({ lines, delayOffset = 0 }: TerminalBoxProps) => {
   return (
     <div className="relative w-full max-w-lg group">
-      {/* Subtle Glow Border Effect */}
-      <div className="absolute -inset-[1px] bg-gradient-to-b from-white/10 to-transparent rounded-xl blur-[2px] opacity-50 pointer-events-none" />
+      <div className="absolute -inset-px bg-linear-to-b from-white/10 to-transparent rounded-xl blur-[2px] opacity-50 pointer-events-none" />
 
       <div className="relative bg-[#121214]/60 backdrop-blur-xl border border-white/10 rounded-xl p-5 shadow-2xl">
         <div className="flex flex-col gap-4">
