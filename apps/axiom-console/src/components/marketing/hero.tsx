@@ -14,7 +14,7 @@ const heroLogs = [
 export const Hero = () => {
   return (
     <LazyMotion features={domAnimation}>
-      <section className="  relative min-h-[calc(100vh-80px)] w-full flex flex-col justify-center">
+      <section className="  relative min-h-[calc(100vh-80px)] w-full flex flex-col justify-center overflow-x-hidden">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-150 h-150 bg-primary-500/10 rounded-full blur-[120px] pointer-events-none z-0 " />
 
         <div className="px-4 md:px-12 w-full relative z-10 flex justify-end ">
@@ -39,7 +39,7 @@ export const Hero = () => {
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 1.2, duration: 0.4 }}
-                  className=" absolute bottom-8 right-0 md:bottom-24 md:right-4 flex items-center gap-3 px-5 py-2.5 rounded-full bg-[#121214]/80 backdrop-blur-md border border-white/10 shadow-xl"
+                  className=" absolute bottom-16 -right-3 md:bottom-24 md:right-4 flex items-center gap-3 px-5 py-2.5 rounded-full bg-[#121214]/80 backdrop-blur-md border border-white/10 shadow-xl"
                 >
                   <div className="relative flex h-3 w-3">
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-75" />
@@ -50,13 +50,13 @@ export const Hero = () => {
                   </span>
                 </m.div>
               </div>
-              <div className="relative -mt-20 z-20">
+              <div className="relative -mt-10 md:-mt-20 z-20">
                 <div className="inline-block">
-                  <h1 className="text-[60px] lg:text-[120px] md:text-[80px] font-bebas tracking-[-0.04em] leading-[0.9]">
+                  <h1 className="text-[60px] text-center lg:text-[120px] md:text-[80px] font-bebas tracking-[-0.04em] leading-[0.9]">
                     ENGINEER THE UNSEEN
                   </h1>
 
-                  <p className="w-180 lg:w-180 md:w-120 font-jetbrains-mono text-[14px] lg:text-[20px] md:text-[16px]">
+                  <p className="w-80 lg:w-180 md:w-120 font-jetbrains-mono text-[14px] lg:text-[20px] md:text-[16px]">
                     The next era of digital infrastructure isn't just fast it's{' '}
                     <span className="text-primary-400 font-bold drop-shadow-[0_0_8px_rgba(99,102,241,0.5)]">
                       autonomous

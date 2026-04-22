@@ -1,8 +1,9 @@
 // src/app/(marketing)/layout.tsx
+
+import { Bebas_Neue, JetBrains_Mono } from 'next/font/google';
 import type React from 'react';
 import { BackgroundLines } from '@/components/marketing/background-lines';
 import { Navbar } from '@/components/marketing/navbar';
-import { Bebas_Neue, JetBrains_Mono } from 'next/font/google';
 
 interface MarketingLayoutProps {
   children: React.ReactNode;

@@ -1,6 +1,6 @@
 export const BackgroundLines = () => {
   return (
-    <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden max-w-360 mx-auto">
+    <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden max-w-360 mx-auto ">
       {/* Line 1 */}
       <div className="absolute top-0 bottom-0 w-px bg-foreground opacity-[0.04] dark:opacity-[0.08] left-[10%] md:left-[13%]" />
 
