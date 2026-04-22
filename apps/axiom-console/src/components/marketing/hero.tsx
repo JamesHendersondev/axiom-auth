@@ -56,7 +56,7 @@ export const Hero = () => {
                     ENGINEER THE UNSEEN
                   </h1>
 
-                  <p className="w-80 lg:w-150 md:w-120 font-jetbrains-mono text-[12px] lg:text-[16px] md:text-[14px]">
+                  <p className="w-80 lg:w-150 md:w-120 font-jetbrains-mono text-[12px] lg:text-[16px] md:text-[14px] text-foreground-muted">
                     The next era of digital infrastructure isn't just fast it's{' '}
                     <span className="text-primary-400 font-bold drop-shadow-[0_0_8px_rgba(99,102,241,0.5)]">
                       autonomous
