@@ -14,7 +14,7 @@ const heroLogs = [
 export const Hero = () => {
   return (
     <LazyMotion features={domAnimation}>
-      <section className="  relative min-h-[calc(100vh-80px)] w-full flex flex-col justify-center overflow-x-hidden">
+      <section className="  relative min-h-[calc(100vh-80px)] w-full flex flex-col justify-center overflow-x-scroll">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-150 h-150 bg-primary-500/10 rounded-full blur-[120px] pointer-events-none z-0 " />
 
         <div className="px-4 md:px-12 w-full relative z-10 flex justify-end ">
@@ -26,7 +26,7 @@ export const Hero = () => {
               className="relative flex flex-col items-end"
             >
               <div className="relative w-fit mr-10 z-10">
-                <div className="relative w-70 h-70 md:w-105 md:h-105 lg:w-125 lg:h-125">
+                <div className="relative w-70 h-70 md:w-80 md:h-80 lg:w-100 lg:h-100">
                   <Image
                     src="/marketing/Hero-sphere.png"
                     alt="Axiom Edge Sphere"
@@ -52,11 +52,11 @@ export const Hero = () => {
               </div>
               <div className="relative -mt-10 md:-mt-20 z-20">
                 <div className="inline-block">
-                  <h1 className="text-[60px] text-center lg:text-[120px] md:text-[80px] font-bebas tracking-[-0.04em] leading-[0.9]">
+                  <h1 className="text-[60px] text-center lg:text-[100px] md:text-[80px] font-bebas tracking-[-0.04em] leading-[0.9]">
                     ENGINEER THE UNSEEN
                   </h1>
 
-                  <p className="w-80 lg:w-180 md:w-120 font-jetbrains-mono text-[14px] lg:text-[20px] md:text-[16px]">
+                  <p className="w-80 lg:w-150 md:w-120 font-jetbrains-mono text-[12px] lg:text-[16px] md:text-[14px]">
                     The next era of digital infrastructure isn't just fast it's{' '}
                     <span className="text-primary-400 font-bold drop-shadow-[0_0_8px_rgba(99,102,241,0.5)]">
                       autonomous
