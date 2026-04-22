@@ -226,7 +226,7 @@ export const Navbar = () => {
   const [open, setOpen] = useState<boolean>(false);
 
   return (
-    <header className="fixed top-0 z-50 w-full px-4 md:px-8 py-4 md:py-6">
+    <header className="sticky top-0 z-50 w-full px-4 md:px-8 py-4 md:py-6">
       <div className="relative max-w-7xl mx-auto">
         <div className="flex items-center justify-between md:grid md:grid-cols-3">
           <motion.div

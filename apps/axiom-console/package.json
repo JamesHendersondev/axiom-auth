@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "next lint",
     "test": "vitest",
-    "localStart": "node scripts/build-standalone.mjs"
+    "build:local": "node scripts/build-standalone.mjs",
+    "start:local": "node scripts/start-standalone.mjs"
   },
   "dependencies": {
     "@axiom/config": "workspace:*",
