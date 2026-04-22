@@ -11,6 +11,8 @@ const nextConfig: NextConfig = {
 
   transpilePackages: ['@axiom/utils', '@axiom/config'],
 
+  productionBrowserSourceMaps: true,
+
   eslint: {
     ignoreDuringBuilds: true,
   },
