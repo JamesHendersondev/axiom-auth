@@ -2,17 +2,31 @@
 import type React from 'react';
 import { BackgroundLines } from '@/components/marketing/background-lines';
 import { Navbar } from '@/components/marketing/navbar';
+import { Bebas_Neue, JetBrains_Mono } from 'next/font/google';
 
 interface MarketingLayoutProps {
   children: React.ReactNode;
 }
 
+const bebas = Bebas_Neue({
+  weight: '400',
+  subsets: ['latin'],
+  variable: '--font-bebas',
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ['latin'],
+  variable: '--font-jetbrains-mono',
+});
+
 export default function MarketingLayout({ children }: MarketingLayoutProps) {
   return (
-    <div className="relative flex min-h-screen flex-col bg-background">
+    <div
+      className={`${bebas.variable} ${jetbrainsMono.variable} relative flex min-h-screen flex-col bg-background`}
+    >
       <BackgroundLines />
       <Navbar />
-      <div className="flex-1 relative z-10">{children}</div>
+      <main className="relative z-10 flex-1">{children}</main>
     </div>
   );
 }
