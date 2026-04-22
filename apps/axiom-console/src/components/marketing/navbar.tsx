@@ -1,6 +1,6 @@
 'use client';
 
-import { AnimatePresence, easeOut, m, LazyMotion, domAnimation } from 'framer-motion';
+import { AnimatePresence, domAnimation, easeOut, LazyMotion, m } from 'framer-motion';
 import { ChevronDown, Menu, X } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
