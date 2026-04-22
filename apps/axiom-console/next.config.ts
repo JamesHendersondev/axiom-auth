@@ -20,6 +20,10 @@ const nextConfig: NextConfig = {
   experimental: {
     externalDir: true,
   },
+
+  images: {
+    unoptimized: process.env.NODE_ENV === 'development',
+  },
 } as NextConfig;
 
 export default nextConfig;
