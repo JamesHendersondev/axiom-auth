@@ -12,7 +12,12 @@ try {
 
   execSync(`node ${serverPath}`, {
     stdio: 'inherit',
-    env: { ...process.env, NODE_ENV: 'production', PORT: '3000' },
+    env: {
+      ...process.env,
+      NODE_ENV: 'production',
+      PORT: '3000',
+      NEXT_PREFLIGHT_CHECK: 'true',
+    },
   });
 } catch (error) {
   console.error('❌ Error during start:', error.message);

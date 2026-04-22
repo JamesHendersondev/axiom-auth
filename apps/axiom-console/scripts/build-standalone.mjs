@@ -18,7 +18,11 @@ try {
   execSync('pnpm build', {
     cwd: appDir,
     stdio: 'inherit',
-    env: { ...process.env, NEXT_PRIVATE_LOCAL_SKIP_CHECK: '1' },
+    env: {
+      ...process.env,
+      NODE_ENV: 'production',
+      NEXT_PRIVATE_LOCAL_SKIP_CHECK: '1',
+    },
   });
 
   console.log('📂 Copying static assets...');
@@ -38,6 +42,12 @@ try {
 
   execSync(`node ${serverPath}`, {
     stdio: 'inherit',
+    env: {
+      ...process.env,
+      NODE_ENV: 'production',
+      PORT: '3000',
+      NEXT_PREFLIGHT_CHECK: 'true',
+    },
   });
 } catch (error) {
   console.error('❌ Error during localStart:', error.message);
