@@ -14,7 +14,7 @@ type GlassBoxProps = {
   data: GlassBoxItem[];
 };
 
-const cardsData = [
+const cardsData: GlassBoxItem[] = [
   {
     cardName: 'Edge-Native Resolution',
     cardTitle: '01 / ARCHITECTURE',
@@ -32,6 +32,24 @@ const cardsData = [
     terminalFileName: 'agent_protocol.ts',
     terminalCode:
       '\nconst accessToken = await services\n  .tokenService.signAgentToken(agentId, tenantId, scopes);\n',
+  },
+  {
+    cardName: 'Columnar Auditing',
+    cardTitle: '03 / COMPLIANCE',
+    cardDescription:
+      'Every event is immutable. Utilizing ClickHouse for high-velocity ingestion, Axiom provides real-time analytical visibility into every authentication flow across your entire distributed monorepo.',
+    terminalFileName: 'audit_schema.sql',
+    terminalCode:
+      "\nCREATE TABLE IF NOT EXISTS audit_logs (\n  id UUID,\n  event String,\n  timestamp DateTime64(3, 'UTC')\n) ENGINE = MergeTree()\n",
+  },
+  {
+    cardName: 'Radical Data Portability',
+    cardTitle: '04 / SOVEREIGNTY',
+    cardDescription:
+      'Zero vendor lock-in by design. Execute full-tenant data exports including Argon2id password hashes via streaming JSONL. Your identity data remains yours, even if you leave.',
+    terminalFileName: 'export_pipeline.ts',
+    terminalCode:
+      '\nasync exportTenantData(tenantId, destination) {\n  await pipeline(\n    Readable.from(this.getUsers(tenantId)),\n    this.createJsonTransformer(),\n    destination\n  );\n}\n',
   },
 ];
 
@@ -76,14 +94,11 @@ const GlassBox = ({ data, span }: GlassBoxProps) => {
   );
 };
 
-const cardRowOne = cardsData.slice(0, 2);
-const cardRowtwo = cardsData.slice(2, 3);
-
 export const Features = () => {
   return (
     <div className="px-10 flex flex-col gap-4 relative min-h-screen w-full">
-      <GlassBox data={cardRowOne} span="left" />
-      <GlassBox data={cardRowtwo} span="left" />
+      <GlassBox data={cardsData.slice(0, 2)} span="left" />
+      <GlassBox data={cardsData.slice(2, 4)} span="right" />
     </div>
   );
 };
