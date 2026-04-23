@@ -54,7 +54,7 @@ export const Hero = () => {
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-75" />
                     <span className="relative inline-flex rounded-full h-3 w-3 bg-success shadow-[0_0_12px_rgba(34,197,94,0.9)]" />
                   </div>
-                  <span className="font-bold text-sm text-foreground tracking-wide">
+                  <span className="font-bold text-sm text-white tracking-wide">
                     Edge Node: Active
                   </span>
                 </m.div>
