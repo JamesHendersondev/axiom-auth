@@ -1,5 +1,3 @@
-// src/app/(marketing)/layout.tsx
-
 import { Bebas_Neue, JetBrains_Mono } from 'next/font/google';
 import type React from 'react';
 import { BackgroundLines } from '@/components/marketing/background-lines';
