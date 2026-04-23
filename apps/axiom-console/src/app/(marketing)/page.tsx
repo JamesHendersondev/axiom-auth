@@ -1,14 +1,16 @@
 import { BackgroundLines } from '@/components/marketing/background-lines';
 import { Features } from '@/components/marketing/features';
-// import { Hero } from '@/components/marketing/hero';
+import { Hero } from '@/components/marketing/hero';
 
 export default function Home() {
   return (
     <main className="flex flex-col w-full">
       <div className="relative">
         <BackgroundLines />
-        {/* <Hero /> */}
-        <Features />
+        <div className="flex flex-col gap-20 md:gap-28 lg:gap-40">
+          <Hero />
+          <Features />
+        </div>
       </div>
     </main>
   );
