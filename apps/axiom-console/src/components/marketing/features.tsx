@@ -53,59 +53,57 @@ const cardsData = [
   },
 ];
 
+const cardRowOne = cardsData.slice(0, 2);
+const cardRowtwo = cardsData.slice(2, 3);
+
 const GlassBox = ({ data, span }: GlassBoxProps) => {
-  return data.map((item) => {
-    return (
-      <div key={item.terminalFileName}>
-        <div
-          className="
-            w-fit
-            h-fit
-            rounded-3xl
-            border-white/0
-            backdrop-blur-sm
-            shadow-[inset_1px_1px_0px_0px_rgba(255,255,255,0.16),inset_1px_-1px_0px_0px_rgba(255,255,255,0.32)]
-            p-8
-            flex
-            flex-col
-            items-start
-            gap-5
-          "
-        >
-          <span className="text-primary font-jetbrains-mono text-[12px]">{item.cardName}</span>
+  return (
+    <div className="grid grid-cols-8 gap-4">
+      {data.map((item, index) => {
+        const spanning = (index === 0) === (span === 'left') ? 'col-span-5' : 'col-span-3';
 
-          <h1 className="font-bold text-foreground text-[32px] tracking-[-0.04em]">
-            {item.cardTitle}
-          </h1>
+        return (
+          <div
+            key={item.terminalFileName}
+            className={`
+              rounded-3xl
+              border-white/0
+              backdrop-blur-sm
+              shadow-[inset_1px_1px_0px_0px_rgba(255,255,255,0.16),inset_1px_-1px_0px_0px_rgba(255,255,255,0.32)]
+              p-8
+              flex
+              flex-col
+              items-start
+              gap-5
+              ${spanning}
+            `}
+          >
+            <span className="text-primary font-jetbrains-mono text-[12px]">{item.cardName}</span>
 
-          <p className="w-80 lg:w-150 md:w-120 font-jetbrains-mono text-[12px] md:text-[14px] text-foreground-muted">
-            {item.cardDescription}
-          </p>
+            <h1 className="font-bold text-foreground text-[32px] tracking-[-0.04em]">
+              {item.cardTitle}
+            </h1>
 
-          <CodeWindow code={item.terminalCode} fileName={item.terminalFileName} />
-        </div>
-      </div>
-    );
-  });
+            <p className="w-80 lg:w-150 md:w-120 font-jetbrains-mono text-[12px] md:text-[14px] text-foreground-muted">
+              {item.cardDescription}
+            </p>
+
+            <CodeWindow code={item.terminalCode} fileName={item.terminalFileName} />
+          </div>
+        );
+      })}
+    </div>
+  );
 };
 
 export const Features = () => {
   return (
     <div className="px-10 relative min-h-[calc(100vh-80px)] w-full">
-      {cardsData.slice(0, 2).map((card) => (
-        <GlassBox
-          key={card.cardTitle}
-          card={{
-            description: card.cardDescription,
-            fileName: card.cardTitle,
-            title: card.cardTitle,
-          }}
-          terminal={{
-            code: card.terminalCode,
-            fileName: card.terminalFileName,
-          }}
-        />
-      ))}
+      <GlassBox data={cardRowOne} span="left" />
+      <div className="grid grid-cols-8 gap-4">
+        <div className="bg-red-500 col-span-5 h-20" />
+        <div className="bg-green-500 col-span-3 h-20" />
+      </div>
     </div>
   );
 };
