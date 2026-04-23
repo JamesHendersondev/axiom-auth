@@ -1,6 +1,6 @@
 import { BackgroundLines } from '@/components/marketing/background-lines';
 import { Features } from '@/components/marketing/features';
-import { Hero } from '@/components/marketing/hero';
+// import { Hero } from '@/components/marketing/hero';
 
 export default function Home() {
   return (
