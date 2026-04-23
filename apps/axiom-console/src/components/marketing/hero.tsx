@@ -37,7 +37,7 @@ export const Hero = () => {
                     fetchPriority="high"
                     quality={75}
                     sizes="(max-width: 768px) 280px, 400px"
-                    className="drop-shadow-[0_20px_50px_rgba(99,102,241,0.3)]"
+                    className="relative z-10 object-contain"
                   />
                 </div>
 
