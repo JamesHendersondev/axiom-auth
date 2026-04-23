@@ -63,7 +63,7 @@ export const Hero = () => {
                   </h1>
 
                   <p className="w-80 lg:w-150 md:w-120 font-jetbrains-mono text-[12px] lg:text-[16px] md:text-[14px] text-foreground-muted">
-                    The next era of digital infrastructure isn't just fast it's{' '}
+                    The next era of digital infrastructure {"isn't"} just fast {"it's"}{' '}
                     <m.span
                       animate={{
                         textShadow: [
@@ -82,7 +82,7 @@ export const Hero = () => {
                     >
                       autonomous
                     </m.span>{' '}
-                    Deploy at the edge of what’s possible.
+                    Deploy at the edge of what{"'"}s possible.
                   </p>
                 </div>
                 <m.div

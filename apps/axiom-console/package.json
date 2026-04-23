@@ -8,8 +8,9 @@
     "start": "next start",
     "lint": "next lint",
     "test": "vitest",
-    "build:local": "node scripts/build-standalone.mjs",
-    "start:local": "node scripts/start-standalone.mjs"
+    "typecheck": "tsc --noEmit",
+    "start:local": "node scripts/start-standalone.mjs",
+    "build:local": "node scripts/build-standalone.mjs"
   },
   "dependencies": {
     "@axiom/config": "workspace:*",
