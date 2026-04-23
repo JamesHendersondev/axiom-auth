@@ -1,6 +1,7 @@
 /** biome-ignore-all lint/security/noSecrets: it's not Secret */
 'use client';
-import { domAnimation, LazyMotion, m } from 'framer-motion';
+
+import { domAnimation, LazyMotion, m, type Variants } from 'framer-motion';
 import { CodeWindow } from './terminal-box';
 
 type GlassBoxItem = {
@@ -55,7 +56,7 @@ const cardsData: GlassBoxItem[] = [
   },
 ];
 
-const containerVariants = {
+const containerVariants: Variants = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
@@ -65,14 +66,14 @@ const containerVariants = {
   },
 };
 
-const cardVariants = {
+const cardVariants: Variants = {
   hidden: { opacity: 0, y: 20 },
   visible: {
     opacity: 1,
     y: 0,
     transition: {
       duration: 0.6,
-      ease: [0.22, 1, 0.36, 1],
+      ease: [0.22, 1, 0.36, 1] as const,
     },
   },
 };
