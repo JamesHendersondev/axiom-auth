@@ -66,27 +66,29 @@ const GlassBox = ({ data, span }: GlassBoxProps) => {
           <div
             key={item.terminalFileName}
             className={`
-              rounded-3xl
+              rounded-2xl md:rounded-3xl
               border border-white/10
               backdrop-blur-sm
               shadow-[inset_1px_1px_0px_0px_rgba(255,255,255,0.16),inset_1px_-1px_0px_0px_rgba(255,255,255,0.32)]
-              p-8
+              p-6 md:p-8
               flex
               flex-col
               items-start
-              gap-5
+              gap-4 md:gap-5
               min-w-0
               ${spanning}
             `}
           >
-            <span className="text-primary font-jetbrains-mono text-[12px]">{item.cardName}</span>
-            <h1 className="font-bold text-foreground text-[32px] tracking-[-0.04em]">
+            <span className="text-primary font-jetbrains-mono text-[10px] md:text-[12px]">
+              {item.cardName}
+            </span>
+            <h1 className="font-bold text-foreground text-2xl md:text-3xl lg:text-[32px] leading-tight tracking-[-0.04em]">
               {item.cardTitle}
             </h1>
             <p className="font-jetbrains-mono text-[12px] md:text-[14px] text-foreground-muted max-w-full">
               {item.cardDescription}
             </p>
-            <div className="w-full mt-auto">
+            <div className="w-full mt-auto pt-2">
               <CodeWindow code={item.terminalCode} fileName={item.terminalFileName} />
             </div>
           </div>
@@ -98,7 +100,7 @@ const GlassBox = ({ data, span }: GlassBoxProps) => {
 
 export const Features = () => {
   return (
-    <div className="px-10 flex flex-col gap-4 relative min-h-screen w-full">
+    <div className="px-4 md:px-10 flex flex-col gap-4 relative min-h-screen w-full py-10">
       <GlassBox data={cardsData.slice(0, 2)} span="left" />
       <GlassBox data={cardsData.slice(2, 4)} span="right" />
     </div>
