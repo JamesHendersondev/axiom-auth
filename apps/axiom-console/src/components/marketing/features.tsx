@@ -58,7 +58,9 @@ const GlassBox = ({ data, span }: GlassBoxProps) => {
     <div className="grid grid-cols-8 gap-4 w-full">
       {data.map((item, index) => {
         const isFiveCol = index === 0 ? span === 'left' : span === 'right';
-        const spanning = isFiveCol ? 'col-span-5' : 'col-span-3';
+        const spanning = isFiveCol
+          ? 'col-span-8 md:col-span-4 lg:col-span-5'
+          : 'col-span-8 md:col-span-4 lg:col-span-3';
 
         return (
           <div
