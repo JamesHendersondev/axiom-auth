@@ -63,29 +63,26 @@ const NavbarDesktopTablet = () => {
       initial={{ opacity: 0, y: -10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay: 0.2, ease: easeOut }}
-      className="rounded-full border border-white/10 bg-[#0a0a0a] flex items-center justify-center px-8 py-2 shadow-lg"
+      className="rounded-full border border-border bg-background/60 backdrop-blur-md flex items-center justify-center px-8 py-2 shadow-lg"
     >
       <nav className="flex items-center gap-1">
         <DesktopDropdown label="Features" items={features} />
         <Link
           href="/pricing"
-          prefetch={false}
-          className="px-3 py-2 rounded-lg text-sm font-medium text-white hover:bg-white/10 transition-colors duration-200"
+          className="px-3 py-2 rounded-lg text-sm font-medium text-foreground hover:bg-muted transition-colors duration-200"
         >
           Pricing
         </Link>
         <DesktopDropdown label="Developers" items={developers} />
         <Link
           href="/about"
-          prefetch={false}
-          className="px-3 py-2 rounded-lg text-sm font-medium text-white hover:bg-white/10 transition-colors duration-200"
+          className="px-3 py-2 rounded-lg text-sm font-medium text-foreground hover:bg-muted transition-colors duration-200"
         >
           About
         </Link>
         <Link
           href="/contact"
-          prefetch={false}
-          className="px-3 py-2 rounded-lg text-sm font-medium text-white hover:bg-white/10 transition-colors duration-200"
+          className="px-3 py-2 rounded-lg text-sm font-medium text-foreground hover:bg-muted transition-colors duration-200"
         >
           Contact
         </Link>
@@ -119,7 +116,7 @@ const NavbarMobile = ({ isOpen, closeMenu }: { isOpen: boolean; closeMenu: () =>
           }}
           exit={{ opacity: 0, y: -10, scale: 0.95 }}
           transition={{ duration: 0.3, ease: easeOut }}
-          className="absolute top-full mt-2 rounded-2xl border border-white/10 bg-[#0a0a0a] shadow-xl overflow-hidden z-50 origin-top-right right-0"
+          className="absolute top-full mt-2 rounded-2xl border border-border bg-background/80 backdrop-blur-2xl shadow-xl overflow-hidden z-50 origin-top-right right-0"
         >
           <div className="p-4">
             <AnimatePresence mode="popLayout" initial={false}>
@@ -134,40 +131,37 @@ const NavbarMobile = ({ isOpen, closeMenu }: { isOpen: boolean; closeMenu: () =>
                   <button
                     type="button"
                     onClick={() => setView('features')}
-                    className="flex items-center justify-between w-full p-3 text-white hover:bg-white/5 rounded-lg transition-colors text-sm font-medium"
+                    className="flex items-center justify-between w-full p-3 text-foreground hover:bg-muted rounded-lg transition-colors text-sm font-medium cursor-pointer"
                   >
                     <span>Features</span>
-                    <ChevronDown className="h-4 w-4 -rotate-90 text-white/40" />
+                    <ChevronDown className="h-4 w-4 -rotate-90 opacity-40" />
                   </button>
                   <Link
                     href="/pricing"
-                    prefetch={false}
                     onClick={closeMenu}
-                    className="w-full p-3 text-white hover:bg-white/5 rounded-lg transition-colors text-sm font-medium"
+                    className="w-full p-3 text-foreground hover:bg-muted rounded-lg transition-colors text-sm font-medium"
                   >
                     Pricing
                   </Link>
                   <button
                     type="button"
                     onClick={() => setView('developers')}
-                    className="flex items-center justify-between w-full p-3 text-white hover:bg-white/5 rounded-lg transition-colors text-sm font-medium"
+                    className="flex items-center justify-between w-full p-3 text-foreground hover:bg-muted rounded-lg transition-colors text-sm font-medium cursor-pointer"
                   >
                     <span>Developers</span>
-                    <ChevronDown className="h-4 w-4 -rotate-90 text-white/40" />
+                    <ChevronDown className="h-4 w-4 -rotate-90 opacity-40" />
                   </button>
                   <Link
                     href="/about"
-                    prefetch={false}
                     onClick={closeMenu}
-                    className="w-full p-3 text-white hover:bg-white/5 rounded-lg transition-colors text-sm font-medium"
+                    className="w-full p-3 text-foreground hover:bg-muted rounded-lg transition-colors text-sm font-medium"
                   >
                     About
                   </Link>
                   <Link
                     href="/contact"
-                    prefetch={false}
                     onClick={closeMenu}
-                    className="w-full p-3 text-white hover:bg-white/5 rounded-lg transition-colors text-sm font-medium"
+                    className="w-full p-3 text-foreground hover:bg-muted rounded-lg transition-colors text-sm font-medium"
                   >
                     Contact
                   </Link>
@@ -185,7 +179,7 @@ const NavbarMobile = ({ isOpen, closeMenu }: { isOpen: boolean; closeMenu: () =>
                   <button
                     type="button"
                     onClick={() => setView('main')}
-                    className="flex items-center justify-center gap-2 p-3 mb-4 text-white font-bold text-lg border-b border-white/10 w-full"
+                    className="flex items-center justify-center gap-2 p-3 mb-4 text-foreground font-bold text-lg border-b border-border w-full cursor-pointer"
                   >
                     <ChevronDown className="h-5 w-5 rotate-90" />
                     <span>Features</span>
@@ -209,7 +203,7 @@ const NavbarMobile = ({ isOpen, closeMenu }: { isOpen: boolean; closeMenu: () =>
                   <button
                     type="button"
                     onClick={() => setView('main')}
-                    className="flex items-center justify-center gap-2 p-3 mb-4 text-white font-bold text-lg border-b border-white/10 w-full"
+                    className="flex items-center justify-center gap-2 p-3 mb-4 text-foreground font-bold text-lg border-b border-border w-full cursor-pointer"
                   >
                     <ChevronDown className="h-5 w-5 rotate-90" />
                     <span>Developers</span>
