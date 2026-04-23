@@ -1,7 +1,9 @@
-/** biome-ignore-all lint/suspicious/noArrayIndexKey: Static code display, list won't reorder */
+/** biome-ignore-all lint/suspicious/noArrayIndexKey: Static code display */
+'use client';
 
 import { m } from 'framer-motion';
 import { ChevronRight } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { highlightCode } from '@/lib/highlight';
 
 export interface TerminalLineProps {
@@ -45,10 +47,21 @@ export const TerminalBox = ({ lines, delayOffset = 0 }: TerminalBoxProps) => {
   );
 };
 
-export const CodeWindow = async ({ fileName, code }: { fileName: string; code: string }) => {
-  const result = await highlightCode(code);
+export const CodeWindow = ({ fileName, code }: { fileName: string; code: string }) => {
+  const [highlightedTokens, setHighlightedTokens] = useState<any[][] | null>(null);
+
   const codeLines = code.trimEnd().split('\n');
   const displayLines = [...codeLines, ''];
+
+  useEffect(() => {
+    async function highlight() {
+      const result = await highlightCode(code);
+      if (result.tokens) {
+        setHighlightedTokens(result.tokens);
+      }
+    }
+    highlight();
+  }, [code]);
 
   return (
     <div className="w-full bg-black/40 rounded-lg shadow-[inset_0px_4px_12px_0px_rgba(0,0,0,0.60)] outline outline-white/20 flex flex-col overflow-hidden">
@@ -62,7 +75,7 @@ export const CodeWindow = async ({ fileName, code }: { fileName: string; code: s
       </div>
       <div className="flex flex-col px-4 py-3 text-xs leading-5">
         {displayLines.map((_, lineIndex) => {
-          const tokens = result.tokens?.[lineIndex] ?? [];
+          const tokens = highlightedTokens?.[lineIndex] ?? [];
           return (
             <div key={`line-row-${lineIndex}`} className="flex gap-4 w-full">
               <div className="text-zinc-500 select-none text-right w-6 shrink-0 border-r border-zinc-700 pr-3">
