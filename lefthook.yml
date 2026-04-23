@@ -10,6 +10,8 @@ pre-push:
       run: pnpm dep:check
     typecheck:
       run: pnpm turbo typecheck --continue --output-logs=new-only
+    console-lint:
+      run: pnpm --filter @axiom/console run lint
 
 commit-msg:
   commands:
