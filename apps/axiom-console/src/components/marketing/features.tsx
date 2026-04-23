@@ -1,4 +1,6 @@
 /** biome-ignore-all lint/security/noSecrets: it's not Secret */
+'use client';
+import { domAnimation, LazyMotion, m } from 'framer-motion';
 import { CodeWindow } from './terminal-box';
 
 type GlassBoxItem = {
@@ -53,9 +55,37 @@ const cardsData: GlassBoxItem[] = [
   },
 ];
 
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.15,
+    },
+  },
+};
+
+const cardVariants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.6,
+      ease: [0.22, 1, 0.36, 1],
+    },
+  },
+};
+
 const GlassBox = ({ data, span }: GlassBoxProps) => {
   return (
-    <div className="grid grid-cols-8 gap-4 w-full">
+    <m.div
+      variants={containerVariants}
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true, margin: '-100px' }}
+      className="grid grid-cols-8 gap-4 w-full"
+    >
       {data.map((item, index) => {
         const isFiveCol = index === 0 ? span === 'left' : span === 'right';
         const spanning = isFiveCol
@@ -63,8 +93,13 @@ const GlassBox = ({ data, span }: GlassBoxProps) => {
           : 'col-span-8 md:col-span-4 lg:col-span-3';
 
         return (
-          <div
+          <m.div
             key={item.terminalFileName}
+            variants={cardVariants}
+            whileHover={{
+              y: -4,
+              transition: { duration: 0.2 },
+            }}
             className={`
               rounded-2xl md:rounded-3xl
               border border-white/10
@@ -76,33 +111,39 @@ const GlassBox = ({ data, span }: GlassBoxProps) => {
               items-start
               gap-4 md:gap-5
               min-w-0
+              relative
+              group/card
               ${spanning}
             `}
           >
-            <span className="text-primary font-jetbrains-mono text-[10px] md:text-[12px]">
+            <div className="absolute inset-0 rounded-2xl md:rounded-3xl bg-primary/5 opacity-0 group-hover/card:opacity-100 transition-opacity duration-500 pointer-events-none" />
+
+            <span className="text-primary font-jetbrains-mono text-[10px] md:text-[12px] relative z-10">
               {item.cardName}
             </span>
-            <h1 className="font-bold text-foreground text-2xl md:text-3xl lg:text-[32px] leading-tight tracking-[-0.04em]">
+            <h1 className="font-bold text-foreground text-2xl md:text-3xl lg:text-[32px] leading-tight tracking-[-0.04em] relative z-10">
               {item.cardTitle}
             </h1>
-            <p className="font-jetbrains-mono text-[12px] md:text-[14px] text-foreground-muted max-w-full">
+            <p className="font-jetbrains-mono text-[12px] md:text-[14px] text-foreground-muted max-w-full relative z-10">
               {item.cardDescription}
             </p>
-            <div className="w-full mt-auto pt-2">
+            <div className="w-full mt-auto pt-2 relative z-10">
               <CodeWindow code={item.terminalCode} fileName={item.terminalFileName} />
             </div>
-          </div>
+          </m.div>
         );
       })}
-    </div>
+    </m.div>
   );
 };
 
 export const Features = () => {
   return (
-    <div className="px-4 md:px-10 flex flex-col gap-4 relative min-h-screen w-full py-10">
-      <GlassBox data={cardsData.slice(0, 2)} span="left" />
-      <GlassBox data={cardsData.slice(2, 4)} span="right" />
-    </div>
+    <LazyMotion features={domAnimation}>
+      <div className="px-4 md:px-10 flex flex-col gap-4 relative min-h-screen w-full py-10">
+        <GlassBox data={cardsData.slice(0, 2)} span="left" />
+        <GlassBox data={cardsData.slice(2, 4)} span="right" />
+      </div>
+    </LazyMotion>
   );
 };
