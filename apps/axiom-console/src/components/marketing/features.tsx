@@ -1,11 +1,52 @@
+/** biome-ignore-all lint/security/noSecrets: it's not Secret */
 import { CodeWindow } from './terminal-box';
 
+const cardsData = [
+  {
+    cardName: 'Edge-Native Resolution',
+    cardTitle: '01 / ARCHITECTURE',
+    cardDescription:
+      'Shift authentication to the network perimeter. Powered by Cloudflare Workers, Axiom delivers sub-millisecond global resolution without the round-trip latency of traditional IDP clusters.',
+    terminalFileName: 'auth_service.ts',
+    terminalCode:
+      '\nconst payload = await c.get("services")\n  .tokenService.verifyToken(token);\nc.set("user", payload);\n',
+  },
+  {
+    cardName: 'Autonomous M2M',
+    cardTitle: '02 / AGENTS',
+    cardDescription:
+      'Provision high-entropy secrets for AI agents and microservices. Capability-based scoping ensures machine identities operate under strict least-privilege protocols.',
+    terminalFileName: 'agent_protocol.ts',
+    terminalCode:
+      '\nconst accessToken = await services\n  .tokenService.signAgentToken(agentId, tenantId, scopes);\n',
+  },
+  {
+    cardName: 'Columnar Auditing',
+    cardTitle: '03 / COMPLIANCE',
+    cardDescription:
+      'Every event is immutable. Utilizing ClickHouse for high-velocity ingestion, Axiom provides real-time analytical visibility into every authentication flow across your entire distributed monorepo.',
+    terminalFileName: 'audit_schema.sql',
+    terminalCode:
+      "\nCREATE TABLE IF NOT EXISTS audit_logs (\n  id UUID,\n  event String,\n  timestamp DateTime64(3, 'UTC')\n) ENGINE = MergeTree()\n",
+  },
+  {
+    cardName: 'Radical Data Portability',
+    cardTitle: '04 / SOVEREIGNTY',
+    cardDescription:
+      'Zero vendor lock-in by design. Execute full-tenant data exports including Argon2id password hashes via streaming JSONL. Your identity data remains yours, even if you leave.',
+    terminalFileName: 'export_pipeline.ts',
+    terminalCode:
+      '\nasync exportTenantData(tenantId, destination) {\n  await pipeline(\n    Readable.from(this.getUsers(tenantId)),\n    this.createJsonTransformer(),\n    destination\n  );\n}\n',
+  },
+];
+
 const GlassBox = ({
-  card,
-  terminal,
+  data: { card, terminal }[],
 }: {
-  card: { fileName: string; title: string; description: string };
-  terminal: { fileName: string; code: string };
+  data: {
+    card: { fileName: string; title: string; description: string };
+    terminal: { fileName: string; code: string };
+  };
 }) => {
   return (
     <div
@@ -16,7 +57,7 @@ const GlassBox = ({
         border-white/0
         backdrop-blur-sm
         shadow-[inset_1px_1px_0px_0px_rgba(255,255,255,0.16),inset_1px_-1px_0px_0px_rgba(255,255,255,0.32)]
-        p-12
+        p-8
         flex
         flex-col
         items-start
@@ -36,23 +77,20 @@ const GlassBox = ({
 export const Features = () => {
   return (
     <div className="px-10 relative min-h-[calc(100vh-80px)] w-full">
-      <GlassBox
-        card={{
-          description:
-            'Shift authentication to the network perimeter. Powered by Cloudflare Workers, Axiom delivers sub-millisecond global resolution without the round-trip latency of traditional IDP clusters.',
-          fileName: 'auth_service.ts',
-          title: 'Edge-Native Resolution',
-        }}
-        terminal={{
-          code: `
-const payload = await c.get('services')
-  .tokenService.verifyToken(token);
-
-c.set('user', payload);
-        `,
-          fileName: 'auth_service.ts',
-        }}
-      />
+      {cardsData.slice(0, 2).map((card) => (
+        <GlassBox
+          key={card.cardTitle}
+          card={{
+            description: card.cardDescription,
+            fileName: card.cardTitle,
+            title: card.cardTitle,
+          }}
+          terminal={{
+            code: card.terminalCode,
+            fileName: card.terminalFileName,
+          }}
+        />
+      ))}
     </div>
   );
 };
