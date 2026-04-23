@@ -73,6 +73,7 @@ const ListItem = ({ title, href, description, onClick }: ListItemProps) => {
     <Link
       href={href}
       onClick={onClick}
+      prefetch={false}
       className="block select-none rounded-lg p-3 no-underline outline-none transition-colors hover:bg-muted focus:bg-muted group h-full border border-transparent hover:border-border"
     >
       <div className="flex flex-col gap-1">
