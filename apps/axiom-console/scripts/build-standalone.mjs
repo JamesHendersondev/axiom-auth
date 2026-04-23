@@ -21,7 +21,9 @@ try {
     env: {
       ...process.env,
       NODE_ENV: 'production',
+      NEXT_PUBLIC_NODE_ENV: 'production',
       NEXT_PRIVATE_LOCAL_SKIP_CHECK: '1',
+      ADBLOCK: 'true',
     },
   });
 

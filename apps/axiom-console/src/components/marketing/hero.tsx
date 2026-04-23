@@ -29,6 +29,7 @@ export const Hero = () => {
             >
               <div className="relative w-fit mr-10 z-10">
                 <div className="relative w-70 h-70 md:w-80 md:h-80 lg:w-100 lg:h-100">
+                  <div className="absolute inset-10 rounded-full bg-primary/20 blur-[50px] z-0" />
                   <Image
                     src="/marketing/Hero-sphere.png"
                     alt="Axiom Edge Sphere"
