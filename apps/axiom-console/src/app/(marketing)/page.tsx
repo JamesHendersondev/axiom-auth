@@ -7,11 +7,7 @@ export default function Home() {
       <div className="relative">
         <BackgroundLines />
         <Hero />
-        <div className="bg-cyan-50 h-100 w-full opacity-20" />
       </div>
-
-      <div className="bg-black h-100 w-full" />
-      <div className="bg-cyan-50 h-100 w-full opacity-20" />
     </main>
   );
 }

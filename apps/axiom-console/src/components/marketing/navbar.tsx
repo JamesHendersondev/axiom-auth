@@ -36,7 +36,7 @@ const DesktopDropdown = ({ label, items }: { label: string; items: typeof featur
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -10, scale: 0.95 }}
             transition={{ duration: 0.2, ease: easeOut }}
-            className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-120 bg-background/80 backdrop-blur-xl border border-border rounded-xl shadow-lg overflow-hidden z-50"
+            className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-120 bg-background/50 backdrop-blur-xs border border-border rounded-xl shadow-lg overflow-hidden z-50"
           >
             <div className="p-4 grid grid-cols-2 gap-2">
               {items.map((item, idx) => (
@@ -63,7 +63,7 @@ const NavbarDesktopTablet = () => {
       initial={{ opacity: 0, y: -10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay: 0.2, ease: easeOut }}
-      className="rounded-full border border-border bg-background/60 backdrop-blur-md flex items-center justify-center px-8 py-2 shadow-lg"
+      className="rounded-full border border-border bg-background/10 backdrop-blur-[1px] flex items-center justify-center px-8 py-2 shadow-lg"
     >
       <nav className="flex items-center gap-1">
         <DesktopDropdown label="Features" items={features} />
@@ -116,7 +116,7 @@ const NavbarMobile = ({ isOpen, closeMenu }: { isOpen: boolean; closeMenu: () =>
           }}
           exit={{ opacity: 0, y: -10, scale: 0.95 }}
           transition={{ duration: 0.3, ease: easeOut }}
-          className="absolute top-full mt-2 rounded-2xl border border-border bg-background/80 backdrop-blur-2xl shadow-xl overflow-hidden z-50 origin-top-right right-0"
+          className="absolute top-full mt-2 rounded-2xl border border-border bg- bg-background/50 backdrop-blur-xs shadow-xl overflow-hidden z-50 origin-top-right right-0"
         >
           <div className="p-4">
             <AnimatePresence mode="popLayout" initial={false}>
