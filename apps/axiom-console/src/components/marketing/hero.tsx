@@ -34,8 +34,10 @@ export const Hero = () => {
                     alt="Axiom Edge Sphere"
                     fill
                     priority
+                    fetchPriority="high"
+                    loading="eager"
                     quality={90}
-                    sizes="(max-width: 768px) 280px, (max-width: 1200px) 400px, 500px"
+                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                     className="
     drop-shadow-[0_0_60px_rgba(99,102,241,0.2)]
     shadow-[0px_7px_15px_0px_rgba(0,0,0,0.34),

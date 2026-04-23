@@ -50,9 +50,10 @@
     "vitest": "^4.1.4"
   },
   "browserslist": [
-    "last 1 chrome version",
-    "last 1 safari version",
-    "last 1 firefox version",
-    "last 1 edge version"
+    "last 1 Chrome versions",
+    "last 1 Safari versions",
+    "last 1 Firefox versions",
+    "last 1 Edge versions",
+    "not dead"
   ]
 }
