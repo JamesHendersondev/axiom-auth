@@ -11,7 +11,7 @@ const nextConfig: NextConfig = {
 
   transpilePackages: ['@axiom/utils', '@axiom/config'],
 
-  productionBrowserSourceMaps: true,
+  productionBrowserSourceMaps: false,
 
   eslint: {
     ignoreDuringBuilds: true,
@@ -30,6 +30,7 @@ const nextConfig: NextConfig = {
       '@radix-ui/react-slot',
       '@radix-ui/react-avatar',
       '@radix-ui/react-dropdown-menu',
+      '@radix-ui/react-label',
       '@radix-ui/react-separator',
     ],
   },
