@@ -33,38 +33,14 @@ const cardsData = [
     terminalCode:
       '\nconst accessToken = await services\n  .tokenService.signAgentToken(agentId, tenantId, scopes);\n',
   },
-  {
-    cardName: 'Columnar Auditing',
-    cardTitle: '03 / COMPLIANCE',
-    cardDescription:
-      'Every event is immutable. Utilizing ClickHouse for high-velocity ingestion, Axiom provides real-time analytical visibility into every authentication flow across your entire distributed monorepo.',
-    terminalFileName: 'audit_schema.sql',
-    terminalCode:
-      "\nCREATE TABLE IF NOT EXISTS audit_logs (\n  id UUID,\n  event String,\n  timestamp DateTime64(3, 'UTC')\n) ENGINE = MergeTree()\n",
-  },
-  {
-    cardName: 'Radical Data Portability',
-    cardTitle: '04 / SOVEREIGNTY',
-    cardDescription:
-      'Zero vendor lock-in by design. Execute full-tenant data exports including Argon2id password hashes via streaming JSONL. Your identity data remains yours, even if you leave.',
-    terminalFileName: 'export_pipeline.ts',
-    terminalCode:
-      '\nasync exportTenantData(tenantId, destination) {\n  await pipeline(\n    Readable.from(this.getUsers(tenantId)),\n    this.createJsonTransformer(),\n    destination\n  );\n}\n',
-  },
 ];
 
 const GlassBox = ({ data, span }: GlassBoxProps) => {
   return (
     <div className="grid grid-cols-8 gap-4 w-full">
       {data.map((item, index) => {
-        const spanning =
-          index === 0
-            ? span === 'left'
-              ? 'col-span-5'
-              : 'col-span-3'
-            : span === 'left'
-              ? 'col-span-3'
-              : 'col-span-5';
+        const isFiveCol = index === 0 ? span === 'left' : span === 'right';
+        const spanning = isFiveCol ? 'col-span-5' : 'col-span-3';
 
         return (
           <div
@@ -79,20 +55,18 @@ const GlassBox = ({ data, span }: GlassBoxProps) => {
               flex-col
               items-start
               gap-5
+              min-w-0
               ${spanning}
             `}
           >
             <span className="text-primary font-jetbrains-mono text-[12px]">{item.cardName}</span>
-
             <h1 className="font-bold text-foreground text-[32px] tracking-[-0.04em]">
               {item.cardTitle}
             </h1>
-
             <p className="font-jetbrains-mono text-[12px] md:text-[14px] text-foreground-muted max-w-full">
               {item.cardDescription}
             </p>
-
-            <div className="w-full">
+            <div className="w-full mt-auto">
               <CodeWindow code={item.terminalCode} fileName={item.terminalFileName} />
             </div>
           </div>
@@ -102,16 +76,14 @@ const GlassBox = ({ data, span }: GlassBoxProps) => {
   );
 };
 
-export const Features = () => {
-  const cardRowOne = cardsData.slice(0, 2);
+const cardRowOne = cardsData.slice(0, 2);
+const cardRowtwo = cardsData.slice(2, 3);
 
+export const Features = () => {
   return (
-    <div className="px-10 flex flex-col gap-4 relative min-h-[calc(100vh-80px)] w-full">
+    <div className="px-10 flex flex-col gap-4 relative min-h-screen w-full">
       <GlassBox data={cardRowOne} span="left" />
-      <div className="grid grid-cols-8 gap-4 w-full">
-        <div className="bg-red-500 col-span-5 h-24 rounded-xl" />
-        <div className="bg-green-500 col-span-3 h-24 rounded-xl" />
-      </div>
+      <GlassBox data={cardRowtwo} span="left" />
     </div>
   );
 };

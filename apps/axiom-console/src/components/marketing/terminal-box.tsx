@@ -51,8 +51,8 @@ export const CodeWindow = async ({ fileName, code }: { fileName: string; code: s
   const displayLines = [...codeLines, ''];
 
   return (
-    <div className="w-full h-full bg-black/40 rounded-lg shadow-[inset_0px_4px_12px_0px_rgba(0,0,0,0.60)] outline outline-white/20 flex flex-col">
-      <div className="px-4 py-2 bg-neutral-900 rounded-t-lg flex justify-between items-center">
+    <div className="w-full bg-black/40 rounded-lg shadow-[inset_0px_4px_12px_0px_rgba(0,0,0,0.60)] outline outline-white/20 flex flex-col overflow-hidden">
+      <div className="px-4 py-2 bg-neutral-900 rounded-t-lg flex justify-between items-center shrink-0">
         <div className="flex gap-2 opacity-25">
           <div className="w-1.5 h-1.5 bg-gray-200 rounded-md" />
           <div className="w-1.5 h-1.5 bg-gray-200 rounded-md" />
@@ -60,17 +60,15 @@ export const CodeWindow = async ({ fileName, code }: { fileName: string; code: s
         </div>
         <div className="text-primary text-xs">{fileName}</div>
       </div>
-      <div className="flex px-4 py-3 gap-4 text-xs leading-5">
-        <div className="text-zinc-500 select-none text-right pr-3 border-r border-zinc-700">
-          {displayLines.map((_, i) => (
-            <div key={`ln-${i}`}>{i + 1}</div>
-          ))}
-        </div>
-        <pre className="flex-1 whitespace-pre bg-transparent overflow-x-auto">
-          {displayLines.map((_, lineIndex) => {
-            const tokens = result.tokens?.[lineIndex] ?? [];
-            return (
-              <div key={`line-${lineIndex}`} className="whitespace-pre">
+      <div className="flex flex-col px-4 py-3 text-xs leading-5">
+        {displayLines.map((_, lineIndex) => {
+          const tokens = result.tokens?.[lineIndex] ?? [];
+          return (
+            <div key={`line-row-${lineIndex}`} className="flex gap-4 w-full">
+              <div className="text-zinc-500 select-none text-right w-6 shrink-0 border-r border-zinc-700 pr-3">
+                {lineIndex + 1}
+              </div>
+              <div className="flex-1 whitespace-pre-wrap break-all">
                 {tokens.length > 0
                   ? tokens.map((token, tokenIndex) => (
                       <span
@@ -82,9 +80,9 @@ export const CodeWindow = async ({ fileName, code }: { fileName: string; code: s
                     ))
                   : '\u00A0'}
               </div>
-            );
-          })}
-        </pre>
+            </div>
+          );
+        })}
       </div>
     </div>
   );
