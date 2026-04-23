@@ -22,9 +22,9 @@ export const Hero = () => {
         <div className="px-4 md:px-12 w-full relative z-10 flex justify-end ">
           <div className="w-full relative flex justify-center md:justify-end mt-8 lg:mt-0 ">
             <m.div
-              initial={{ opacity: 0, scale: 0.9, filter: 'blur(10px)' }}
-              animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
-              transition={{ duration: 1, ease: 'easeOut' }}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, ease: 'easeOut' }}
               className="relative flex flex-col items-end"
             >
               <div className="relative w-fit mr-10 z-10">
@@ -34,18 +34,10 @@ export const Hero = () => {
                     alt="Axiom Edge Sphere"
                     fill
                     priority
-                    loading="eager"
                     fetchPriority="high"
                     quality={75}
-                    sizes="(max-width: 768px) 100vw, 50vw"
-                    className="
-    drop-shadow-[0_0_60px_rgba(99,102,241,0.2)]
-    shadow-[0px_7px_15px_0px_rgba(0,0,0,0.34),
-            0px_27px_27px_0px_rgba(0,0,0,0.30),
-            0px_60px_36px_0px_rgba(0,0,0,0.18),
-            0px_106px_42px_0px_rgba(0,0,0,0.05),
-            0px_166px_46px_0px_rgba(0,0,0,0.01)]
-  "
+                    sizes="(max-width: 768px) 280px, 400px"
+                    className="drop-shadow-[0_20px_50px_rgba(99,102,241,0.3)]"
                   />
                 </div>
 

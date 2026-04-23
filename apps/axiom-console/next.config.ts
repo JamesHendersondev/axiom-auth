@@ -23,17 +23,15 @@ const nextConfig: NextConfig = {
 
   experimental: {
     externalDir: true,
-    optimizePackageImports: [
-      'lucide-react',
-      'framer-motion',
-      '@radix-ui/react-avatar',
-      '@radix-ui/react-dropdown-menu',
-    ],
+    optimizePackageImports: ['lucide-react', 'framer-motion', 'geist', '@radix-ui/react-slot'],
+    browsersListForNextJs: true,
   },
 
   images: {
     unoptimized: process.env.NODE_ENV === 'development',
   },
+
+  swcMinifier: true,
 } as NextConfig;
 
 export default nextConfig;

@@ -14,12 +14,14 @@ const bebas = Bebas_Neue({
   subsets: ['latin'],
   variable: '--font-bebas',
   display: 'swap',
+  preload: true,
 });
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ['latin'],
   variable: '--font-jetbrains-mono',
   display: 'swap',
+  preload: true,
 });
 
 export default function MarketingLayout({ children }: MarketingLayoutProps) {
