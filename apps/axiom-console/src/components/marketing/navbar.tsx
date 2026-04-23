@@ -255,7 +255,7 @@ export const Navbar = () => {
                   height={32}
                   className="h-auto w-8"
                 />
-                <span className="font-bold text-white text-xl tracking-wide">XIOM</span>
+                <span className="font-bold text-foreground text-xl tracking-wide">XIOM</span>
               </Link>
             </m.div>
 
