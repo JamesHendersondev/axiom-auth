@@ -53,21 +53,25 @@ const cardsData = [
   },
 ];
 
-const cardRowOne = cardsData.slice(0, 2);
-const cardRowtwo = cardsData.slice(2, 3);
-
 const GlassBox = ({ data, span }: GlassBoxProps) => {
   return (
-    <div className="grid grid-cols-8 gap-4">
+    <div className="grid grid-cols-8 gap-4 w-full">
       {data.map((item, index) => {
-        const spanning = (index === 0) === (span === 'left') ? 'col-span-5' : 'col-span-3';
+        const spanning =
+          index === 0
+            ? span === 'left'
+              ? 'col-span-5'
+              : 'col-span-3'
+            : span === 'left'
+              ? 'col-span-3'
+              : 'col-span-5';
 
         return (
           <div
             key={item.terminalFileName}
             className={`
               rounded-3xl
-              border-white/0
+              border border-white/10
               backdrop-blur-sm
               shadow-[inset_1px_1px_0px_0px_rgba(255,255,255,0.16),inset_1px_-1px_0px_0px_rgba(255,255,255,0.32)]
               p-8
@@ -84,11 +88,13 @@ const GlassBox = ({ data, span }: GlassBoxProps) => {
               {item.cardTitle}
             </h1>
 
-            <p className="w-80 lg:w-150 md:w-120 font-jetbrains-mono text-[12px] md:text-[14px] text-foreground-muted">
+            <p className="font-jetbrains-mono text-[12px] md:text-[14px] text-foreground-muted max-w-full">
               {item.cardDescription}
             </p>
 
-            <CodeWindow code={item.terminalCode} fileName={item.terminalFileName} />
+            <div className="w-full">
+              <CodeWindow code={item.terminalCode} fileName={item.terminalFileName} />
+            </div>
           </div>
         );
       })}
@@ -97,12 +103,14 @@ const GlassBox = ({ data, span }: GlassBoxProps) => {
 };
 
 export const Features = () => {
+  const cardRowOne = cardsData.slice(0, 2);
+
   return (
-    <div className="px-10 relative min-h-[calc(100vh-80px)] w-full">
+    <div className="px-10 flex flex-col gap-4 relative min-h-[calc(100vh-80px)] w-full">
       <GlassBox data={cardRowOne} span="left" />
-      <div className="grid grid-cols-8 gap-4">
-        <div className="bg-red-500 col-span-5 h-20" />
-        <div className="bg-green-500 col-span-3 h-20" />
+      <div className="grid grid-cols-8 gap-4 w-full">
+        <div className="bg-red-500 col-span-5 h-24 rounded-xl" />
+        <div className="bg-green-500 col-span-3 h-24 rounded-xl" />
       </div>
     </div>
   );
