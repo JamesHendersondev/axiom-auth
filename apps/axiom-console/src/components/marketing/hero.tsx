@@ -46,7 +46,7 @@ export const Hero = () => {
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 1.2, duration: 0.4 }}
-                  className=" absolute bottom-16 -right-3 md:bottom-24 md:right-4 flex items-center gap-3 px-5 py-2.5 rounded-full bg-[#121214]/80 backdrop-blur-md border border-white/10 shadow-xl"
+                  className="z-10 absolute bottom-16 -right-3 md:bottom-24 md:right-4 flex items-center gap-3 px-5 py-2.5 rounded-full bg-[#121214] border border-white/10 shadow-xl"
                 >
                   <div className="relative flex h-3 w-3">
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-75" />
