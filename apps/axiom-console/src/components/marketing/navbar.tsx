@@ -6,6 +6,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { developers, features, ListItem } from './navbar.util';
+import { ThemeToggle } from './theme-toggle';
 
 const DesktopDropdown = ({ label, items }: { label: string; items: typeof features }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -236,6 +237,7 @@ export const Navbar = () => {
       <header className="sticky top-0 z-50 w-full px-4 md:px-8 py-4 md:py-6">
         <div className="relative max-w-7xl mx-auto">
           <div className="flex items-center justify-between md:grid md:grid-cols-3">
+            {/* Column 1: Logo */}
             <m.div
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
@@ -252,53 +254,63 @@ export const Navbar = () => {
                   width={32}
                   height={32}
                   className="h-auto w-8"
-                  style={{ height: 'auto' }}
                 />
                 <span className="font-bold text-white text-xl tracking-wide">XIOM</span>
               </Link>
             </m.div>
 
+            {/* Column 2: Desktop Links */}
             <div className="justify-center flex-1 hidden md:flex">
               <NavbarDesktopTablet />
             </div>
 
-            <div className="flex justify-end flex-1 md:hidden relative">
-              <m.button
-                type="button"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                onClick={() => setOpen(!open)}
-                className="cursor-pointer p-2 rounded-lg hover:bg-white/10 transition-colors text-white"
-                aria-label="Toggle navigation menu"
+            {/* Column 3: Actions (Theme Toggle & Mobile Menu) */}
+            <div className="flex justify-end items-center gap-2 flex-1 relative">
+              {/* Theme Toggle appears here for both Desktop & Mobile */}
+              <m.div
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 0.3 }}
               >
-                <AnimatePresence mode="wait">
-                  {open ? (
-                    <m.div
-                      key="close"
-                      initial={{ rotate: -90, opacity: 0 }}
-                      animate={{ rotate: 0, opacity: 1 }}
-                      exit={{ rotate: 90, opacity: 0 }}
-                      transition={{ duration: 0.2 }}
-                    >
-                      <X className="h-6 w-6" />
-                    </m.div>
-                  ) : (
-                    <m.div
-                      key="menu"
-                      initial={{ rotate: 90, opacity: 0 }}
-                      animate={{ rotate: 0, opacity: 1 }}
-                      exit={{ rotate: -90, opacity: 0 }}
-                      transition={{ duration: 0.2 }}
-                    >
-                      <Menu className="h-6 w-6" />
-                    </m.div>
-                  )}
-                </AnimatePresence>
-              </m.button>
-              <NavbarMobile isOpen={open} closeMenu={() => setOpen(false)} />
-            </div>
+                <ThemeToggle />
+              </m.div>
 
-            <div className="hidden md:block" />
+              <div className="md:hidden flex items-center">
+                <m.button
+                  type="button"
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={() => setOpen(!open)}
+                  className="cursor-pointer p-2 rounded-lg hover:bg-white/10 transition-colors text-white"
+                  aria-label="Toggle navigation menu"
+                >
+                  <AnimatePresence mode="wait">
+                    {open ? (
+                      <m.div
+                        key="close"
+                        initial={{ rotate: -90, opacity: 0 }}
+                        animate={{ rotate: 0, opacity: 1 }}
+                        exit={{ rotate: 90, opacity: 0 }}
+                        transition={{ duration: 0.2 }}
+                      >
+                        <X className="h-6 w-6" />
+                      </m.div>
+                    ) : (
+                      <m.div
+                        key="menu"
+                        initial={{ rotate: 90, opacity: 0 }}
+                        animate={{ rotate: 0, opacity: 1 }}
+                        exit={{ rotate: -90, opacity: 0 }}
+                        transition={{ duration: 0.2 }}
+                      >
+                        <Menu className="h-6 w-6" />
+                      </m.div>
+                    )}
+                  </AnimatePresence>
+                </m.button>
+                <NavbarMobile isOpen={open} closeMenu={() => setOpen(false)} />
+              </div>
+            </div>
           </div>
         </div>
       </header>
