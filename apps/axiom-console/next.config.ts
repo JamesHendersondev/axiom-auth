@@ -17,8 +17,18 @@ const nextConfig: NextConfig = {
     ignoreDuringBuilds: true,
   },
 
+  compiler: {
+    removeConsole: process.env.NODE_ENV === 'production',
+  },
+
   experimental: {
     externalDir: true,
+    optimizePackageImports: [
+      'lucide-react',
+      'framer-motion',
+      '@radix-ui/react-avatar',
+      '@radix-ui/react-dropdown-menu',
+    ],
   },
 
   images: {
