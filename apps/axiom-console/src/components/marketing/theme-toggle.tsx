@@ -13,9 +13,7 @@ export const ThemeToggle = () => {
     setMounted(true);
   }, []);
 
-  if (!mounted) {
-    return <div className="w-9 h-9" />;
-  }
+  if (!mounted) return <div className="w-9 h-9" />;
 
   const isDark = theme === 'dark';
 
@@ -23,7 +21,7 @@ export const ThemeToggle = () => {
     <button
       type="button"
       onClick={() => setTheme(isDark ? 'light' : 'dark')}
-      className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-white hover:bg-white/10 transition-colors cursor-pointer"
+      className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-background-secondary text-foreground hover:bg-muted transition-colors cursor-pointer"
       aria-label="Toggle Theme"
     >
       <AnimatePresence mode="wait" initial={false}>
@@ -45,7 +43,7 @@ export const ThemeToggle = () => {
             exit={{ opacity: 0, rotate: 90, scale: 0.5 }}
             transition={{ duration: 0.2 }}
           >
-            <Moon className="h-4 w-4 text-white" />
+            <Moon className="h-4 w-4" />
           </m.div>
         )}
       </AnimatePresence>
