@@ -1,6 +1,5 @@
 import { Bebas_Neue, JetBrains_Mono } from 'next/font/google';
 import type React from 'react';
-import { BackgroundLines } from '@/components/marketing/background-lines';
 import { Navbar } from '@/components/marketing/navbar';
 
 interface MarketingLayoutProps {
@@ -27,7 +26,6 @@ export default function MarketingLayout({ children }: MarketingLayoutProps) {
     <div
       className={`${bebas.variable} ${jetbrainsMono.variable} relative flex min-h-screen flex-col bg-background`}
     >
-      <BackgroundLines />
       <Navbar />
       <main className="relative z-10 flex-1">{children}</main>
     </div>
