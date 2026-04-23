@@ -64,9 +64,24 @@ export const Hero = () => {
 
                   <p className="w-80 lg:w-150 md:w-120 font-jetbrains-mono text-[12px] lg:text-[16px] md:text-[14px] text-foreground-muted">
                     The next era of digital infrastructure isn't just fast it's{' '}
-                    <span className="text-primary-400 font-bold drop-shadow-[0_0_8px_rgba(99,102,241,0.5)]">
+                    <m.span
+                      animate={{
+                        textShadow: [
+                          '0 0 8px rgba(99, 102, 241, 0.4)',
+                          '0 0 20px rgba(99, 102, 241, 0.8)',
+                          '0 0 8px rgba(99, 102, 241, 0.4)',
+                        ],
+                        opacity: [0.9, 1, 0.9],
+                      }}
+                      transition={{
+                        duration: 3,
+                        repeat: Number.POSITIVE_INFINITY,
+                        ease: 'easeInOut',
+                      }}
+                      className="text-primary-400 font-bold cursor-default"
+                    >
                       autonomous
-                    </span>{' '}
+                    </m.span>{' '}
                     Deploy at the edge of what’s possible.
                   </p>
                 </div>
