@@ -29,7 +29,7 @@ export const TerminalBox = ({ lines, delayOffset = 0 }: TerminalBoxProps) => {
     <div className="relative w-full max-w-lg group">
       <div className="absolute -inset-px bg-linear-to-b from-primary/20 to-transparent rounded-xl blur-[2px] opacity-50 pointer-events-none" />
 
-      <div className="relative bg-background/60 backdrop-blur-xl border border-border rounded-xl p-5 shadow-2xl">
+      <div className="relative bg-background-secondary/60 dark:bg-background/60 backdrop-blur-xl border border-border-subtle rounded-xl p-5 shadow-2xl">
         <div className="flex flex-col gap-4">
           {lines.map((line, idx) => (
             <m.div
@@ -70,7 +70,7 @@ export const CodeWindow = ({ fileName, code }: { fileName: string; code: string 
           setHighlightedTokens(tokens as Token[][]);
         }
       } catch {
-        // No console logs as requested
+        // Silent fail
       }
     }
     highlight();
@@ -80,21 +80,23 @@ export const CodeWindow = ({ fileName, code }: { fileName: string; code: string 
   }, [trimmedCode]);
 
   return (
-    <div className="w-full bg-black/40 rounded-lg shadow-[inset_0px_4px_12px_0px_rgba(0,0,0,0.60)] outline outline-white/20 flex flex-col overflow-hidden">
-      <div className="px-4 py-2 bg-neutral-900 rounded-t-lg flex justify-between items-center shrink-0">
-        <div className="flex gap-2 opacity-25">
-          <div className="w-1.5 h-1.5 bg-gray-200 rounded-md" />
-          <div className="w-1.5 h-1.5 bg-gray-200 rounded-md" />
-          <div className="w-1.5 h-1.5 bg-gray-200 rounded-md" />
+    <div className="w-full bg-[#0d1117] rounded-lg shadow-xl border border-border-strong/50 flex flex-col overflow-hidden">
+      <div className="px-4 py-2 bg-[#161b22] border-b border-white/5 flex justify-between items-center shrink-0">
+        <div className="flex gap-2 opacity-40">
+          <div className="w-1.5 h-1.5 bg-red-500 rounded-full" />
+          <div className="w-1.5 h-1.5 bg-amber-500 rounded-full" />
+          <div className="w-1.5 h-1.5 bg-green-500 rounded-full" />
         </div>
-        <div className="text-primary text-xs">{fileName}</div>
+        <div className="text-primary-300 font-jetbrains-mono text-[10px] uppercase tracking-wider opacity-80">
+          {fileName}
+        </div>
       </div>
-      <div className="flex flex-col px-4 py-3 text-xs leading-5">
+      <div className="flex flex-col px-4 py-3 text-xs leading-5 font-jetbrains-mono">
         {displayLines.map((_, lineIndex) => {
           const tokens = highlightedTokens?.[lineIndex] ?? [];
           return (
             <div key={`line-row-${lineIndex}`} className="flex gap-4 w-full">
-              <div className="text-zinc-500 select-none text-right w-6 shrink-0 border-r border-zinc-700 pr-3">
+              <div className="text-zinc-600 select-none text-right w-6 shrink-0 border-r border-white/5 pr-3">
                 {lineIndex + 1}
               </div>
               <div className="flex-1 whitespace-pre-wrap break-all">
