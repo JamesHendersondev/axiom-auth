@@ -1,7 +1,8 @@
-'use client';
+/** biome-ignore-all lint/suspicious/noArrayIndexKey: Static code display, list won't reorder */
 
 import { m } from 'framer-motion';
 import { ChevronRight } from 'lucide-react';
+import { highlightCode } from '@/lib/highlight';
 
 export interface TerminalLineProps {
   prefix: string;
@@ -39,6 +40,51 @@ export const TerminalBox = ({ lines, delayOffset = 0 }: TerminalBoxProps) => {
             </m.div>
           ))}
         </div>
+      </div>
+    </div>
+  );
+};
+
+export const CodeWindow = async ({ fileName, code }: { fileName: string; code: string }) => {
+  const result = await highlightCode(code);
+  const codeLines = code.trimEnd().split('\n');
+  const displayLines = [...codeLines, ''];
+
+  return (
+    <div className="w-full h-full bg-black/40 rounded-lg shadow-[inset_0px_4px_12px_0px_rgba(0,0,0,0.60)] outline outline-white/20 flex flex-col">
+      <div className="px-4 py-2 bg-neutral-900 rounded-t-lg flex justify-between items-center">
+        <div className="flex gap-2 opacity-25">
+          <div className="w-1.5 h-1.5 bg-gray-200 rounded-md" />
+          <div className="w-1.5 h-1.5 bg-gray-200 rounded-md" />
+          <div className="w-1.5 h-1.5 bg-gray-200 rounded-md" />
+        </div>
+        <div className="text-primary text-xs">{fileName}</div>
+      </div>
+      <div className="flex px-4 py-3 gap-4 text-xs leading-5">
+        <div className="text-zinc-500 select-none text-right pr-3 border-r border-zinc-700">
+          {displayLines.map((_, i) => (
+            <div key={`ln-${i}`}>{i + 1}</div>
+          ))}
+        </div>
+        <pre className="flex-1 whitespace-pre bg-transparent overflow-x-auto">
+          {displayLines.map((_, lineIndex) => {
+            const tokens = result.tokens?.[lineIndex] ?? [];
+            return (
+              <div key={`line-${lineIndex}`} className="whitespace-pre">
+                {tokens.length > 0
+                  ? tokens.map((token, tokenIndex) => (
+                      <span
+                        key={`t-${lineIndex}-${tokenIndex}`}
+                        style={{ color: token.color ?? undefined }}
+                      >
+                        {token.content}
+                      </span>
+                    ))
+                  : '\u00A0'}
+              </div>
+            );
+          })}
+        </pre>
       </div>
     </div>
   );

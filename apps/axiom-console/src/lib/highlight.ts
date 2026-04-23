@@ -2,7 +2,7 @@ import { createHighlighter, type Highlighter } from 'shiki';
 
 let highlighterPromise: Promise<Highlighter> | null = null;
 
-const getHighlighterInstance = () => {
+const getHighlighter = () => {
   if (!highlighterPromise) {
     highlighterPromise = createHighlighter({
       themes: ['github-dark'],
@@ -13,9 +13,8 @@ const getHighlighterInstance = () => {
 };
 
 export const highlightCode = async (code: string) => {
-  const highlighter = await getHighlighterInstance();
-
-  return highlighter.codeToHtml(code, {
+  const highlighter = await getHighlighter();
+  return highlighter.codeToTokens(code, {
     lang: 'typescript',
     theme: 'github-dark',
   });
