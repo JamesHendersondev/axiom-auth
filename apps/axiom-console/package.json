@@ -53,8 +53,8 @@
     "last 1 Chrome version",
     "last 1 Safari version",
     "last 1 Firefox version",
+    "edge >= 79",
     "not dead",
-    "not IE 11",
-    "not op_mini all"
+    "not IE 11"
   ]
 }

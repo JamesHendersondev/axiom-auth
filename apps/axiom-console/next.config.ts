@@ -32,6 +32,7 @@ const nextConfig: NextConfig = {
       '@radix-ui/react-dropdown-menu',
       '@radix-ui/react-label',
       '@radix-ui/react-separator',
+      '@radix-ui/react-dialog',
     ],
   },
 
