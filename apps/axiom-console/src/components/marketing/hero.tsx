@@ -14,7 +14,7 @@ const heroLogs = [
 export const Hero = () => {
   return (
     <LazyMotion features={domAnimation}>
-      <section className="relative min-h-[calc(100vh-80px)] w-full flex flex-col justify-center ">
+      <section className="relative min-h-[calc(100vh-80px)] w-full flex flex-col justify-center overflow-x-hidden">
         <div className="absolute top-1/8 left-6/8 -translate-x-1/2 -translate-y-1/2 w-150 h-150 bg-primary-500/33 rounded-full blur-[120px] pointer-events-none z-0 " />
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-150 h-150 bg-primary-500/16 rounded-full blur-[120px] pointer-events-none z-0 " />
 
