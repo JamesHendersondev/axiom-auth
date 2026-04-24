@@ -52,22 +52,29 @@ export const ControlPlane = () => {
                 </button>
               </div>
 
-              <div className="flex justify-between px-4 pb-4 border-b border-white/10">
-                <div className="text-zinc-400 text-sm">#</div>
-                <div className="text-zinc-400 text-sm">ID</div>
-                <div className="text-zinc-400 text-sm">USER_IDENTITY</div>
-                <div className="text-zinc-400 text-sm">ROLE</div>
-                <div className="text-zinc-400 text-sm">STATUS</div>
-                <div className="text-zinc-400 text-sm">LAST_SEEN</div>
+              <div className="grid grid-cols-[48px_80px_1fr_100px_120px_80px] gap-4 px-4 pb-4 border-b border-white/10 w-full pr-6">
+                <div className="text-zinc-400 text-sm font-medium text-center">#</div>
+                <div className="text-zinc-400 text-sm font-medium">ID</div>
+                <div className="text-zinc-400 text-sm font-medium">USER_IDENTITY</div>
+                <div className="text-zinc-400 text-sm font-medium">ROLE</div>
+                <div className="text-zinc-400 text-sm font-medium">STATUS</div>
+                <div className="text-zinc-400 text-sm font-medium">LAST_SEEN</div>
               </div>
 
-              <div className="flex justify-between p-4 mt-4">
-                <div className="text-zinc-400 text-sm">1</div>
-                <div className="text-foreground text-sm">...882</div>
-                <div className="text-foreground text-sm">sarah.c@axiom.com</div>
-                <div className="text-primary text-sm">ADMIN</div>
-                <div className="text-red-500 text-sm">BANNED</div>
-                <div className="text-foreground text-sm">2m ago</div>
+              <div className="flex flex-col gap-4 w-full mt-4">
+                <div className="grid grid-cols-[48px_80px_1fr_100px_120px_80px] gap-4 py-4 px-4 items-center">
+                  <div className="text-zinc-400 text-sm text-center">1</div>
+                  <div className="text-foreground text-sm">...882</div>
+                  <div className="flex flex-col gap-1">
+                    <div className="text-foreground text-sm">sarah.c@axiom.com</div>
+                    <div className="text-zinc-500 text-[9px] font-jetbrains-mono">
+                      007c1f35-c007-42fc-9ccb-529643b763f9
+                    </div>
+                  </div>
+                  <div className="text-primary text-sm">ADMIN</div>
+                  <div className="text-red-500 text-sm">BANNED</div>
+                  <div className="text-foreground text-sm">2m ago</div>
+                </div>
               </div>
             </div>
           </div>
