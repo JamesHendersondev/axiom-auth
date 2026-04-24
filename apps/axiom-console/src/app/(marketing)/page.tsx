@@ -1,4 +1,5 @@
 import { BackgroundLines } from '@/components/marketing/background-lines';
+import { ControlPlane } from '@/components/marketing/ControlPlane';
 import { Features } from '@/components/marketing/features';
 import { Hero } from '@/components/marketing/hero';
 
@@ -12,6 +13,7 @@ export default function Home() {
           <Features />
         </div>
       </div>
+      <ControlPlane />
     </main>
   );
 }
