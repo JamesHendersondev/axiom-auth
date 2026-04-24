@@ -104,7 +104,7 @@ const GlassBox = ({ data, span }: GlassBoxProps) => {
             className={`
               rounded-2xl md:rounded-3xl
               border border-border-subtle
-              bg-background-secondary/50 dark:bg-white/[0.02]
+              bg-background-secondary/50 dark:bg-white/2
               backdrop-blur-md
               shadow-sm dark:shadow-[inset_1px_1px_0px_0px_rgba(255,255,255,0.05)]
               p-6 md:p-8
@@ -144,6 +144,14 @@ export const Features = () => {
     <LazyMotion features={domAnimation}>
       <div className="px-4 md:px-10 flex flex-col gap-4 relative min-h-screen w-full py-10">
         <GlassBox data={cardsData.slice(0, 2)} span="left" />
+        <div className="grid grid-cols-8 gap-4 w-full items-center">
+          <span className="col-span-4 text-center text-foreground-muted text-[12px]">
+            LATENCY: 14MS
+          </span>
+          <span className="col-span-4 text-center text-foreground-muted text-[12px]">
+            NODE_ID: 0xAF4
+          </span>
+        </div>
         <GlassBox data={cardsData.slice(2, 4)} span="right" />
       </div>
     </LazyMotion>
