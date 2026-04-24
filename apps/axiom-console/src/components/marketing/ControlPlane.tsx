@@ -1,3 +1,5 @@
+import { Box, Copy } from 'lucide-react';
+
 export const ControlPlane = () => {
   return (
     <section className="w-full min-h-screen flex flex-col items-center justify-center py-20 px-8 bg-background">
@@ -32,8 +34,24 @@ export const ControlPlane = () => {
           </div>
 
           <div className="flex flex-row min-h-150">
-            <div className="flex flex-col w-64 p-12 gap-6 border-r border-white/10"></div>
-            <div className="flex-1 p-8 flex flex-col"></div>
+            <div className="flex flex-col w-64 p-12 gap-6 border-r border-white/10">
+              <div className="text-sm font-jetbrains-mono text-foreground">01. OVERVIEW</div>
+              <div className="text-sm font-jetbrains-mono text-foreground">02. TENANTS</div>
+              <div className="text-sm font-jetbrains-mono text-primary">03. USERS</div>
+              <div className="text-sm font-jetbrains-mono text-foreground">04. API_KEYS</div>
+              <div className="text-sm font-jetbrains-mono text-foreground">05. AUDIT_LOGS</div>
+            </div>
+            <div className="flex-1 p-8 flex flex-col">
+              <div className="flex justify-end items-center gap-2 mb-8 pr-12">
+                <Box className="w-4 h-4 text-foreground" />
+                <div className="text-foreground text-xs font-jetbrains-mono">
+                  X-Axiom-Mgmt-Key: ax_mgmt_••••••••abcd
+                </div>
+                <button type="button" className="p-1">
+                  <Copy className="w-4 h-4 text-foreground" />
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
