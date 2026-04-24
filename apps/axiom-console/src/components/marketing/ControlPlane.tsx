@@ -1,5 +1,73 @@
 import { Box, Copy } from 'lucide-react';
 
+const users = [
+  {
+    num: '1',
+    id: '...882',
+    email: 'sarah.c@axiom.com',
+    uuid: '007c1f35-c007-42fc-9ccb-529643b763f9',
+    role: 'ADMIN',
+    roleColor: 'text-primary',
+    status: 'BANNED',
+    statusColor: 'text-red-500',
+    dotColor: 'bg-red-500',
+    lastSeen: '2m ago',
+    active: false,
+  },
+  {
+    num: '2',
+    id: '...886',
+    email: 'olivia.m@vertex.ai',
+    uuid: 'a3091a76-0bc6-44c7-a8e1-3da099772ef4',
+    role: 'ADMIN',
+    roleColor: 'text-primary',
+    status: 'ACTIVE',
+    statusColor: 'text-green-500',
+    dotColor: 'bg-green-500',
+    lastSeen: '30s ago',
+    active: true,
+  },
+  {
+    num: '3',
+    id: '...887',
+    email: 'michael.t@corelabs.dev',
+    uuid: 'aa325a82-9a01-4559-918a-a81a4cb7c1fd',
+    role: 'USER',
+    roleColor: 'text-zinc-400',
+    status: 'BANNED',
+    statusColor: 'text-red-500',
+    dotColor: 'bg-red-500',
+    lastSeen: '3d ago',
+    active: false,
+  },
+  {
+    num: '4',
+    id: '...888',
+    email: 'sophia.w@cloudsync.io',
+    uuid: 'aef3875f-78f2-41e7-8aea-c45aa609f9cd',
+    role: 'MODERATOR',
+    roleColor: 'text-violet-300',
+    status: 'ACTIVE',
+    statusColor: 'text-green-500',
+    dotColor: 'bg-green-500',
+    lastSeen: '12m ago',
+    active: false,
+  },
+  {
+    num: '5',
+    id: '...889',
+    email: 'ethan.p@alphatech.com',
+    uuid: '15635ebd-5edc-4fb8-ad2b-9ebe6c4681a8',
+    role: 'USER',
+    roleColor: 'text-zinc-400',
+    status: 'SUSPENDED',
+    statusColor: 'text-amber-500',
+    dotColor: 'bg-amber-500',
+    lastSeen: '2w ago',
+    active: false,
+  },
+];
+
 export const ControlPlane = () => {
   return (
     <section className="w-full min-h-screen flex flex-col items-center justify-center py-20 px-8 bg-background">
@@ -62,19 +130,31 @@ export const ControlPlane = () => {
               </div>
 
               <div className="flex flex-col gap-4 w-full mt-4">
-                <div className="grid grid-cols-[48px_80px_1fr_100px_120px_80px] gap-4 py-4 px-4 items-center">
-                  <div className="text-zinc-400 text-sm text-center">1</div>
-                  <div className="text-foreground text-sm">...882</div>
-                  <div className="flex flex-col gap-1">
-                    <div className="text-foreground text-sm">sarah.c@axiom.com</div>
-                    <div className="text-zinc-500 text-[9px] font-jetbrains-mono">
-                      007c1f35-c007-42fc-9ccb-529643b763f9
+                {users.map((user) => (
+                  <div
+                    key={user.id}
+                    className={`grid grid-cols-[48px_80px_1fr_100px_120px_80px] gap-4 py-4 px-4 items-center rounded-lg w-full ${
+                      user.active
+                        ? 'bg-primary/10 border border-primary'
+                        : 'hover:bg-white/5 border border-transparent'
+                    }`}
+                  >
+                    <div className="text-zinc-400 text-sm text-center">{user.num}</div>
+                    <div className="text-foreground text-sm">{user.id}</div>
+                    <div className="flex flex-col gap-1">
+                      <div className="text-foreground text-sm">{user.email}</div>
+                      <div className="text-zinc-500 text-[9px] font-jetbrains-mono">
+                        {user.uuid}
+                      </div>
                     </div>
+                    <div className={`text-sm ${user.roleColor}`}>{user.role}</div>
+                    <div className="flex items-center gap-2">
+                      <div className={`w-1.5 h-1.5 rounded-full ${user.dotColor}`} />
+                      <div className={`text-sm ${user.statusColor}`}>{user.status}</div>
+                    </div>
+                    <div className="text-foreground text-sm">{user.lastSeen}</div>
                   </div>
-                  <div className="text-primary text-sm">ADMIN</div>
-                  <div className="text-red-500 text-sm">BANNED</div>
-                  <div className="text-foreground text-sm">2m ago</div>
-                </div>
+                ))}
               </div>
             </div>
           </div>
