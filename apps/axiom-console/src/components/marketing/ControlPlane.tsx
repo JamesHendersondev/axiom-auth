@@ -1,3 +1,4 @@
+import { domAnimation, LazyMotion, m } from 'framer-motion';
 import { Box, Copy } from 'lucide-react';
 
 const users = [
@@ -78,120 +79,141 @@ const navItems = [
 
 export const ControlPlane = () => {
   return (
-    <section className="w-full min-h-screen flex flex-col items-center justify-center py-20 px-8 bg-background">
-      <div className="w-full max-w-7xl mx-auto flex flex-col gap-12">
-        <div className="flex flex-col items-start text-left gap-4">
-          <h2 className="font-bebas text-[110px] leading-[0.9] text-foreground tracking-tight">
-            TOTAL ADMINISTRATIVE <br /> SOVEREIGNTY
-          </h2>
-          <p className="font-jetbrains-mono text-sm text-foreground-muted max-w-2xl">
-            Manage multi-tenant hierarchies, enforce global bans, and rotate high-privilege
-            management keys through a single, low-latency interface.
-          </p>
-        </div>
+    <LazyMotion features={domAnimation}>
+      <section className="relative w-full min-h-screen flex flex-col items-center justify-center py-20 px-8 overflow-hidden bg-background">
+        <div className="absolute top-0 right-1/4 w-120 h-120 bg-primary/20 rounded-full blur-[150px] pointer-events-none z-0" />
 
-        <div className="w-full bg-zinc-900/40 rounded-3xl border border-white/10 overflow-hidden">
-          <div className="bg-zinc-950 px-12 py-4 flex justify-between items-center border-b border-white/5">
-            <div className="flex gap-2 opacity-50">
-              <div className="w-1.5 h-1.5 rounded-md bg-white" />
-              <div className="w-1.5 h-1.5 rounded-md bg-white" />
-              <div className="w-1.5 h-1.5 rounded-md bg-white" />
-            </div>
-            <div className="text-primary text-xs font-jetbrains-mono">
-              AXIOM_CONTROL_PLANE / v1.0.4
-            </div>
+        <div className="relative z-10 w-full max-w-7xl mx-auto flex flex-col gap-12">
+          <div className="flex flex-col items-start text-left gap-4">
+            <m.h2
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="font-bebas text-[110px] leading-[0.9] text-foreground tracking-tight whitespace-nowrap"
+            >
+              TOTAL ADMINISTRATIVE SOVEREIGNTY
+            </m.h2>
+            <m.p
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.1 }}
+              className="font-jetbrains-mono text-sm text-foreground-muted max-w-2xl"
+            >
+              Manage multi-tenant hierarchies, enforce global bans, and rotate high-privilege
+              management keys through a single, low-latency interface.
+            </m.p>
           </div>
 
-          <div className="px-12 py-3 flex flex-col items-center gap-2 bg-zinc-950/50">
-            <div className="text-foreground text-xs font-jetbrains-mono tracking-widest text-center">
-              [CRITICAL] HIGH-PRIVILEGE ACCESS ENABLED // ENCRYPTION: Ed25519_ACTIVE
-            </div>
-            <div className="w-full h-[2px] bg-red-500/50" />
-          </div>
-
-          <div className="flex flex-row min-h-150">
-            <div className="flex flex-col w-64 p-12 gap-6 border-r border-white/10">
-              {navItems.map((item) => (
-                <div
-                  key={item.label}
-                  className={`text-sm font-jetbrains-mono cursor-pointer transition-colors ${
-                    item.active ? 'text-primary' : 'text-foreground hover:text-foreground/80'
-                  }`}
-                >
-                  {item.label}
-                </div>
-              ))}
-
-              <div className="flex flex-col gap-1.5 mt-auto pt-8 pl-4 border-l border-white/10">
-                <div className="text-zinc-500 text-[8px] font-inter uppercase">
-                  14:02:11 - REVOKED SESSION usr_0x887
-                </div>
-                <div className="text-zinc-500 text-[8px] font-inter uppercase">
-                  14:01:55 - ROTATED MGMT_KEY_v2
-                </div>
-                <div className="text-zinc-500 text-[8px] font-inter uppercase">
-                  14:00:12 - TENANT_SYNC_COMPLETE
-                </div>
+          <m.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.2, duration: 0.6 }}
+            className="w-full bg-zinc-900/40 backdrop-blur-2xl rounded-3xl border border-white/10 overflow-hidden shadow-2xl"
+          >
+            <div className="bg-zinc-950 px-12 py-4 flex justify-between items-center border-b border-white/5">
+              <div className="flex gap-2 opacity-50">
+                <div className="w-1.5 h-1.5 rounded-md bg-white" />
+                <div className="w-1.5 h-1.5 rounded-md bg-white" />
+                <div className="w-1.5 h-1.5 rounded-md bg-white" />
+              </div>
+              <div className="text-primary text-xs font-jetbrains-mono">
+                AXIOM_CONTROL_PLANE / v1.0.4
               </div>
             </div>
-            <div className="flex-1 p-8 flex flex-col">
-              <div className="flex justify-end items-center gap-2 mb-8 pr-12">
-                <Box className="w-4 h-4 text-foreground" />
-                <div className="text-foreground text-xs font-jetbrains-mono">
-                  X-Axiom-Mgmt-Key: ax_mgmt_••••••••abcd
-                </div>
-                <button type="button" className="p-1">
-                  <Copy className="w-4 h-4 text-foreground" />
-                </button>
-              </div>
 
-              <div className="grid grid-cols-[48px_80px_1fr_100px_120px_80px] gap-4 px-4 pb-4 border-b border-white/10 w-full pr-6">
-                <div className="text-zinc-400 text-sm font-medium text-center">#</div>
-                <div className="text-zinc-400 text-sm font-medium">ID</div>
-                <div className="text-zinc-400 text-sm font-medium">USER_IDENTITY</div>
-                <div className="text-zinc-400 text-sm font-medium">ROLE</div>
-                <div className="text-zinc-400 text-sm font-medium">STATUS</div>
-                <div className="text-zinc-400 text-sm font-medium">LAST_SEEN</div>
+            <div className="px-12 py-3 flex flex-col items-center gap-2 bg-zinc-950/50">
+              <div className="text-foreground text-xs font-jetbrains-mono tracking-widest text-center">
+                [CRITICAL] HIGH-PRIVILEGE ACCESS ENABLED // ENCRYPTION: Ed25519_ACTIVE
               </div>
+              <div className="w-full h-[2px] bg-red-500/50" />
+            </div>
 
-              <div className="flex flex-col gap-4 w-full mt-4">
-                {users.map((user) => (
+            <div className="flex flex-row min-h-150">
+              <div className="flex flex-col w-64 p-12 gap-6 border-r border-white/10">
+                {navItems.map((item) => (
                   <div
-                    key={user.id}
-                    className={`grid grid-cols-[48px_80px_1fr_100px_120px_80px] gap-4 py-4 px-4 items-center rounded-lg w-full ${
-                      user.active
-                        ? 'bg-primary/10 border-r-2 border-primary'
-                        : 'hover:bg-white/5 border-r-2 border-transparent'
+                    key={item.label}
+                    className={`text-sm font-jetbrains-mono cursor-pointer transition-colors ${
+                      item.active ? 'text-primary' : 'text-foreground hover:text-foreground/80'
                     }`}
                   >
-                    <div className="text-zinc-400 text-sm text-center">{user.num}</div>
-                    <div className="text-foreground text-sm">{user.id}</div>
-                    <div className="flex flex-col gap-1">
-                      <div className="text-foreground text-sm">{user.email}</div>
-                      <div className="text-zinc-500 text-[9px] font-jetbrains-mono">
-                        {user.uuid}
-                      </div>
-                    </div>
-                    <div className={`text-sm ${user.roleColor}`}>{user.role}</div>
-                    <div className="flex items-center gap-2">
-                      <div className="relative flex items-center justify-center w-4 h-4">
-                        <div
-                          className={`absolute inset-0 rounded-full blur-[2.25px] ${user.dotColor}`}
-                        />
-                        <div
-                          className={`relative z-10 w-1.5 h-1.5 rounded-full ${user.dotColor}`}
-                        />
-                      </div>
-                      <div className={`text-sm ${user.statusColor}`}>{user.status}</div>
-                    </div>
-                    <div className="text-foreground text-sm">{user.lastSeen}</div>
+                    {item.label}
                   </div>
                 ))}
+
+                <div className="flex flex-col gap-1.5 mt-auto pt-8 pl-4 border-l border-white/10">
+                  <div className="text-zinc-500 text-[8px] font-inter uppercase">
+                    14:02:11 - REVOKED SESSION usr_0x887
+                  </div>
+                  <div className="text-zinc-500 text-[8px] font-inter uppercase">
+                    14:01:55 - ROTATED MGMT_KEY_v2
+                  </div>
+                  <div className="text-zinc-500 text-[8px] font-inter uppercase">
+                    14:00:12 - TENANT_SYNC_COMPLETE
+                  </div>
+                </div>
+              </div>
+              <div className="flex-1 p-8 flex flex-col">
+                <div className="flex justify-end items-center gap-2 mb-8 pr-12">
+                  <Box className="w-4 h-4 text-foreground" />
+                  <div className="text-foreground text-xs font-jetbrains-mono">
+                    X-Axiom-Mgmt-Key: ax_mgmt_••••••••abcd
+                  </div>
+                  <button type="button" className="p-1">
+                    <Copy className="w-4 h-4 text-foreground" />
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-[48px_80px_1fr_100px_120px_80px] gap-4 px-4 pb-4 border-b border-white/10 w-full pr-6">
+                  <div className="text-zinc-400 text-sm font-medium text-center">#</div>
+                  <div className="text-zinc-400 text-sm font-medium">ID</div>
+                  <div className="text-zinc-400 text-sm font-medium">USER_IDENTITY</div>
+                  <div className="text-zinc-400 text-sm font-medium">ROLE</div>
+                  <div className="text-zinc-400 text-sm font-medium">STATUS</div>
+                  <div className="text-zinc-400 text-sm font-medium">LAST_SEEN</div>
+                </div>
+
+                <div className="flex flex-col gap-4 w-full mt-4">
+                  {users.map((user) => (
+                    <div
+                      key={user.id}
+                      className={`grid grid-cols-[48px_80px_1fr_100px_120px_80px] gap-4 py-4 px-4 items-center rounded-lg w-full ${
+                        user.active
+                          ? 'bg-primary/10 border-r-2 border-primary'
+                          : 'hover:bg-white/5 border-r-2 border-transparent'
+                      }`}
+                    >
+                      <div className="text-zinc-400 text-sm text-center">{user.num}</div>
+                      <div className="text-foreground text-sm">{user.id}</div>
+                      <div className="flex flex-col gap-1 min-w-0 pr-4">
+                        <div className="text-foreground text-sm truncate">{user.email}</div>
+                        <div className="text-zinc-500 text-[9px] font-jetbrains-mono truncate">
+                          {user.uuid}
+                        </div>
+                      </div>
+                      <div className={`text-sm ${user.roleColor}`}>{user.role}</div>
+                      <div className="flex items-center gap-2">
+                        <div className="relative flex items-center justify-center w-4 h-4">
+                          <div
+                            className={`absolute inset-0 rounded-full blur-[2.25px] ${user.dotColor}`}
+                          />
+                          <div
+                            className={`relative z-10 w-1.5 h-1.5 rounded-full ${user.dotColor}`}
+                          />
+                        </div>
+                        <div className={`text-sm ${user.statusColor}`}>{user.status}</div>
+                      </div>
+                      <div className="text-foreground text-sm">{user.lastSeen}</div>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
-          </div>
+          </m.div>
         </div>
-      </div>
-    </section>
+      </section>
+    </LazyMotion>
   );
 };
