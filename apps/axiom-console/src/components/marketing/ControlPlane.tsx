@@ -68,6 +68,14 @@ const users = [
   },
 ];
 
+const navItems = [
+  { label: '01. OVERVIEW', active: false },
+  { label: '02. TENANTS', active: false },
+  { label: '03. USERS', active: true },
+  { label: '04. API_KEYS', active: false },
+  { label: '05. AUDIT_LOGS', active: false },
+];
+
 export const ControlPlane = () => {
   return (
     <section className="w-full min-h-screen flex flex-col items-center justify-center py-20 px-8 bg-background">
@@ -103,11 +111,28 @@ export const ControlPlane = () => {
 
           <div className="flex flex-row min-h-150">
             <div className="flex flex-col w-64 p-12 gap-6 border-r border-white/10">
-              <div className="text-sm font-jetbrains-mono text-foreground">01. OVERVIEW</div>
-              <div className="text-sm font-jetbrains-mono text-foreground">02. TENANTS</div>
-              <div className="text-sm font-jetbrains-mono text-primary">03. USERS</div>
-              <div className="text-sm font-jetbrains-mono text-foreground">04. API_KEYS</div>
-              <div className="text-sm font-jetbrains-mono text-foreground">05. AUDIT_LOGS</div>
+              {navItems.map((item) => (
+                <div
+                  key={item.label}
+                  className={`text-sm font-jetbrains-mono cursor-pointer transition-colors ${
+                    item.active ? 'text-primary' : 'text-foreground hover:text-foreground/80'
+                  }`}
+                >
+                  {item.label}
+                </div>
+              ))}
+
+              <div className="flex flex-col gap-1.5 mt-auto pt-8 pl-4 border-l border-white/10">
+                <div className="text-zinc-500 text-[8px] font-inter uppercase">
+                  14:02:11 - REVOKED SESSION usr_0x887
+                </div>
+                <div className="text-zinc-500 text-[8px] font-inter uppercase">
+                  14:01:55 - ROTATED MGMT_KEY_v2
+                </div>
+                <div className="text-zinc-500 text-[8px] font-inter uppercase">
+                  14:00:12 - TENANT_SYNC_COMPLETE
+                </div>
+              </div>
             </div>
             <div className="flex-1 p-8 flex flex-col">
               <div className="flex justify-end items-center gap-2 mb-8 pr-12">
@@ -135,8 +160,8 @@ export const ControlPlane = () => {
                     key={user.id}
                     className={`grid grid-cols-[48px_80px_1fr_100px_120px_80px] gap-4 py-4 px-4 items-center rounded-lg w-full ${
                       user.active
-                        ? 'bg-primary/10 border border-primary'
-                        : 'hover:bg-white/5 border border-transparent'
+                        ? 'bg-primary/10 border-r-2 border-primary'
+                        : 'hover:bg-white/5 border-r-2 border-transparent'
                     }`}
                   >
                     <div className="text-zinc-400 text-sm text-center">{user.num}</div>
@@ -149,7 +174,14 @@ export const ControlPlane = () => {
                     </div>
                     <div className={`text-sm ${user.roleColor}`}>{user.role}</div>
                     <div className="flex items-center gap-2">
-                      <div className={`w-1.5 h-1.5 rounded-full ${user.dotColor}`} />
+                      <div className="relative flex items-center justify-center w-4 h-4">
+                        <div
+                          className={`absolute inset-0 rounded-full blur-[2.25px] ${user.dotColor}`}
+                        />
+                        <div
+                          className={`relative z-10 w-1.5 h-1.5 rounded-full ${user.dotColor}`}
+                        />
+                      </div>
                       <div className={`text-sm ${user.statusColor}`}>{user.status}</div>
                     </div>
                     <div className="text-foreground text-sm">{user.lastSeen}</div>
