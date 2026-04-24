@@ -83,23 +83,29 @@ export const ControlPlane = () => {
   return (
     <LazyMotion features={domAnimation}>
       <section className="relative w-full min-h-screen flex flex-col items-center justify-center py-12 md:py-20 px-4 md:px-8 bg-background">
-        <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-full max-w-5xl h-125 bg-primary/15 rounded-full blur-[120px] pointer-events-none z-0" />
+        <m.div
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          transition={{ duration: 1.5 }}
+          className="absolute -top-40 left-1/2 -translate-x-1/2 w-full max-w-5xl h-125 bg-primary/15 rounded-full blur-[120px] pointer-events-none z-0"
+        />
 
         <div className="relative z-10 w-full max-w-7xl mx-auto flex flex-col gap-8 md:gap-12">
           <div className="flex flex-col items-start text-left gap-4">
             <m.h2
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
+              initial={{ opacity: 0, x: -20 }}
+              whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
+              transition={{ duration: 0.6, ease: 'easeOut' }}
               className="font-bebas text-5xl md:text-7xl lg:text-[100px] xl:text-[110px] leading-[0.9] text-foreground tracking-tight lg:whitespace-nowrap"
             >
               TOTAL ADMINISTRATIVE <br className="lg:hidden" /> SOVEREIGNTY
             </m.h2>
             <m.p
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
+              initial={{ opacity: 0, x: -20 }}
+              whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
-              transition={{ delay: 0.1 }}
+              transition={{ delay: 0.2, duration: 0.6, ease: 'easeOut' }}
               className="font-jetbrains-mono text-[10px] md:text-xs lg:text-sm text-foreground-muted max-w-2xl"
             >
               Manage multi-tenant hierarchies, enforce global bans, and rotate high-privilege
@@ -108,10 +114,10 @@ export const ControlPlane = () => {
           </div>
 
           <m.div
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 40 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ delay: 0.2, duration: 0.6 }}
+            transition={{ delay: 0.4, duration: 0.8, ease: [0.23, 1, 0.32, 1] }}
             className="w-full bg-zinc-900/40 dark:bg-zinc-300/5 backdrop-blur-2xl rounded-3xl border border-white/10 overflow-hidden shadow-2xl"
           >
             <div className="bg-zinc-950 px-6 md:px-12 py-4 flex justify-between items-center border-b border-white/5">
