@@ -1,3 +1,5 @@
+'use client';
+
 import { domAnimation, LazyMotion, m } from 'framer-motion';
 import { Box, Copy } from 'lucide-react';
 
@@ -127,10 +129,10 @@ export const ControlPlane = () => {
               <div className="text-foreground text-[9px] md:text-xs font-jetbrains-mono tracking-widest text-center">
                 [CRITICAL] HIGH-PRIVILEGE ACCESS ENABLED {'//'} ENCRYPTION: Ed25519_ACTIVE
               </div>
-              <div className="w-full h-[2px] bg-red-500/50" />
+              <div className="w-full h-0.5 bg-red-500/50" />
             </div>
 
-            <div className="flex flex-col lg:flex-row min-h-[500px] lg:min-h-150">
+            <div className="flex flex-col lg:flex-row min-h-125 lg:min-h-150">
               <div className="flex lg:flex-col lg:w-64 p-4 md:p-8 lg:p-12 gap-4 lg:gap-6 border-b lg:border-b-0 lg:border-r border-white/10 overflow-x-auto hide-scrollbar">
                 <div className="flex flex-row flex-wrap lg:flex-col gap-4 lg:gap-6 w-full justify-start">
                   {navItems.map((item) => (
