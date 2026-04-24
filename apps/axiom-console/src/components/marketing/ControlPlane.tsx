@@ -11,6 +11,19 @@ export const ControlPlane = () => {
             management keys through a single, low-latency interface.
           </p>
         </div>
+
+        <div className="w-full bg-zinc-900/40 rounded-3xl border border-white/10 overflow-hidden">
+          <div className="bg-zinc-950 px-12 py-4 flex justify-between items-center border-b border-white/5">
+            <div className="flex gap-2 opacity-50">
+              <div className="w-1.5 h-1.5 rounded-md bg-white" />
+              <div className="w-1.5 h-1.5 rounded-md bg-white" />
+              <div className="w-1.5 h-1.5 rounded-md bg-white" />
+            </div>
+            <div className="text-primary text-xs font-jetbrains-mono">
+              AXIOM_CONTROL_PLANE / v1.0.4
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );
