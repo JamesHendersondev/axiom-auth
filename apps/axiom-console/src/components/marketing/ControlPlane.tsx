@@ -79,6 +79,22 @@ const navItems = [
   { label: '05. AUDIT_LOGS', active: false },
 ];
 
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1,
+      delayChildren: 0.6,
+    },
+  },
+};
+
+const itemVariants = {
+  hidden: { opacity: 0, x: -10 },
+  visible: { opacity: 1, x: 0 },
+};
+
 export const ControlPlane = () => {
   return (
     <LazyMotion features={domAnimation}>
@@ -139,32 +155,43 @@ export const ControlPlane = () => {
             </div>
 
             <div className="flex flex-col lg:flex-row min-h-125 lg:min-h-150">
-              <div className="flex lg:flex-col lg:w-64 p-4 md:p-8 lg:p-12 gap-4 lg:gap-6 border-b lg:border-b-0 lg:border-r border-white/10 overflow-x-auto hide-scrollbar">
+              <m.div
+                variants={containerVariants}
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true }}
+                className="flex lg:flex-col lg:w-64 p-4 md:p-8 lg:p-12 gap-4 lg:gap-6 border-b lg:border-b-0 lg:border-r border-white/10 overflow-x-auto hide-scrollbar"
+              >
                 <div className="flex flex-row flex-wrap lg:flex-col gap-4 lg:gap-6 w-full justify-start">
                   {navItems.map((item) => (
-                    <div
+                    <m.div
+                      variants={itemVariants}
                       key={item.label}
                       className={`text-[13px] md:text-sm font-jetbrains-mono cursor-pointer transition-colors whitespace-nowrap ${
                         item.active ? 'text-primary' : 'text-foreground hover:text-foreground/80'
                       }`}
                     >
                       {item.label}
-                    </div>
+                    </m.div>
                   ))}
                 </div>
 
                 <div className="hidden lg:flex flex-col gap-1.5 mt-auto pt-8">
-                  <div className="text-zinc-500 text-[8px] font-inter uppercase tracking-tight">
-                    14:02:11 - REVOKED SESSION usr_0x887
-                  </div>
-                  <div className="text-zinc-500 text-[8px] font-inter uppercase tracking-tight">
-                    14:01:55 - ROTATED MGMT_KEY_v2
-                  </div>
-                  <div className="text-zinc-500 text-[8px] font-inter uppercase tracking-tight">
-                    14:00:12 - TENANT_SYNC_COMPLETE
-                  </div>
+                  {[
+                    '14:02:11 - REVOKED SESSION usr_0x887',
+                    '14:01:55 - ROTATED MGMT_KEY_v2',
+                    '14:00:12 - TENANT_SYNC_COMPLETE',
+                  ].map((log, i) => (
+                    <m.div
+                      key={i}
+                      variants={itemVariants}
+                      className="text-zinc-500 text-[8px] font-inter uppercase tracking-tight"
+                    >
+                      {log}
+                    </m.div>
+                  ))}
                 </div>
-              </div>
+              </m.div>
 
               <div className="flex-1 p-4 md:p-8 flex flex-col w-full overflow-hidden">
                 <div className="flex justify-end items-center gap-2 mb-8 pr-2 lg:pr-12">
@@ -191,9 +218,16 @@ export const ControlPlane = () => {
                   <div className="hidden lg:block text-zinc-400 text-sm font-medium">LAST_SEEN</div>
                 </div>
 
-                <div className="flex flex-col gap-2 md:gap-4 w-full">
+                <m.div
+                  variants={containerVariants}
+                  initial="hidden"
+                  whileInView="visible"
+                  viewport={{ once: true }}
+                  className="flex flex-col gap-2 md:gap-4 w-full"
+                >
                   {users.map((user) => (
-                    <div
+                    <m.div
+                      variants={itemVariants}
                       key={user.id}
                       className={`grid grid-cols-[48px_1fr_80px] md:grid-cols-[32px_64px_1fr_100px_100px] lg:grid-cols-[48px_80px_1fr_100px_120px_80px] gap-2 md:gap-4 py-3 md:py-4 px-2 md:px-4 items-center rounded-lg transition-colors w-full ${
                         user.active
@@ -224,9 +258,9 @@ export const ControlPlane = () => {
                         <div className={`text-sm ${user.statusColor}`}>{user.status}</div>
                       </div>
                       <div className="hidden lg:block text-foreground text-sm">{user.lastSeen}</div>
-                    </div>
+                    </m.div>
                   ))}
-                </div>
+                </m.div>
               </div>
             </div>
           </m.div>
