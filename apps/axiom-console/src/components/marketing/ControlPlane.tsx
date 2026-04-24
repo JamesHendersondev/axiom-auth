@@ -109,7 +109,7 @@ const terminalLogs = [
 export const ControlPlane = () => {
   return (
     <LazyMotion features={domAnimation}>
-      <section className="relative w-full min-h-screen flex flex-col items-center justify-center py-12 md:py-20 px-4 md:px-8 bg-background">
+      <section className="relative w-full min-h-screen flex flex-col items-center justify-center py-12 md:py-20 px-4 md:px-8 bg-background overflow-hidden">
         <m.div
           initial={{ opacity: 0, scale: 0.8 }}
           whileInView={{ opacity: 1, scale: 1 }}
@@ -124,7 +124,7 @@ export const ControlPlane = () => {
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] as const }}
-              className="font-bebas text-5xl md:text-7xl lg:text-[100px] xl:text-[110px] leading-[0.9] text-foreground tracking-tight lg:whitespace-nowrap"
+              className="font-bebas text-4xl sm:text-5xl md:text-7xl lg:text-[100px] xl:text-[110px] leading-[0.9] text-foreground tracking-tight lg:whitespace-nowrap break-words w-full"
             >
               TOTAL ADMINISTRATIVE <br className="lg:hidden" /> SOVEREIGNTY
             </m.h2>
@@ -147,7 +147,7 @@ export const ControlPlane = () => {
             transition={{ delay: 0.3, duration: 1, ease: [0.16, 1, 0.3, 1] as const }}
             className="w-full bg-zinc-900/40 dark:bg-zinc-300/5 backdrop-blur-2xl rounded-3xl border border-white/10 overflow-hidden shadow-2xl"
           >
-            <div className="bg-zinc-950 px-6 md:px-12 py-4 flex justify-between items-center border-b border-white/5">
+            <div className="bg-zinc-950 px-4 md:px-12 py-4 flex justify-between items-center border-b border-white/5">
               <div className="flex gap-2 opacity-50">
                 {[0, 1, 2].map((i) => (
                   <m.div
@@ -174,7 +174,7 @@ export const ControlPlane = () => {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 1.4 }}
-                className="text-foreground text-[9px] md:text-xs font-jetbrains-mono tracking-widest text-center uppercase"
+                className="text-foreground text-[8px] sm:text-[9px] md:text-xs font-jetbrains-mono tracking-widest text-center uppercase"
               >
                 [CRITICAL] HIGH-PRIVILEGE ACCESS ENABLED {'//'} ENCRYPTION: Ed25519_ACTIVE
               </m.div>
@@ -200,7 +200,7 @@ export const ControlPlane = () => {
                       variants={itemVariants}
                       whileHover={{ x: 4, color: 'var(--color-primary)' }}
                       key={item.label}
-                      className={`text-[13px] md:text-sm font-jetbrains-mono cursor-pointer transition-colors whitespace-nowrap ${
+                      className={`text-[12px] md:text-sm font-jetbrains-mono cursor-pointer transition-colors whitespace-nowrap ${
                         item.active ? 'text-primary' : 'text-foreground hover:text-foreground/80'
                       }`}
                     >
@@ -222,10 +222,10 @@ export const ControlPlane = () => {
                 </div>
               </m.div>
 
-              <div className="flex-1 p-4 md:p-8 flex flex-col w-full overflow-hidden">
-                <div className="flex justify-end items-center gap-2 mb-8 pr-2 lg:pr-12">
-                  <Box className="w-4 h-4 text-foreground hidden sm:block" />
-                  <div className="text-foreground text-[9px] md:text-xs font-jetbrains-mono truncate">
+              <div className="flex-1 p-4 md:p-8 flex flex-col w-full min-w-0 overflow-hidden">
+                <div className="flex justify-end items-center gap-2 mb-8">
+                  <Box className="w-4 h-4 text-foreground hidden sm:block shrink-0" />
+                  <div className="text-foreground text-[9px] md:text-xs font-jetbrains-mono truncate min-w-0">
                     X-Axiom-Mgmt-Key: ax_mgmt_••••••••abcd
                   </div>
                   <m.button
@@ -238,13 +238,15 @@ export const ControlPlane = () => {
                   </m.button>
                 </div>
 
-                <div className="grid grid-cols-[48px_1fr_80px] md:grid-cols-[32px_64px_1fr_100px_100px] lg:grid-cols-[48px_80px_1fr_100px_120px_80px] gap-2 md:gap-4 px-2 md:px-4 pb-4 w-full lg:pr-6">
+                <div className="grid grid-cols-[40px_1fr_70px] md:grid-cols-[32px_64px_1fr_100px_100px] lg:grid-cols-[48px_80px_1fr_100px_120px_80px] gap-2 md:gap-4 px-2 md:px-4 pb-4 w-full min-w-0">
                   <div className="hidden md:block text-zinc-400 text-sm font-medium text-center">
                     #
                   </div>
-                  <div className="text-zinc-400 text-sm font-medium">ID</div>
-                  <div className="text-zinc-400 text-sm font-medium">USER_IDENTITY</div>
-                  <div className="text-zinc-400 text-sm font-medium">ROLE</div>
+                  <div className="text-zinc-400 text-[10px] md:text-sm font-medium">ID</div>
+                  <div className="text-zinc-400 text-[10px] md:text-sm font-medium truncate">
+                    USER_IDENTITY
+                  </div>
+                  <div className="text-zinc-400 text-[10px] md:text-sm font-medium">ROLE</div>
                   <div className="hidden md:block text-zinc-400 text-sm font-medium">STATUS</div>
                   <div className="hidden lg:block text-zinc-400 text-sm font-medium">LAST_SEEN</div>
                 </div>
@@ -254,14 +256,14 @@ export const ControlPlane = () => {
                   initial="hidden"
                   whileInView="visible"
                   viewport={{ once: true }}
-                  className="flex flex-col gap-2 md:gap-4 w-full"
+                  className="flex flex-col gap-2 md:gap-4 w-full min-w-0"
                 >
                   {users.map((user) => (
                     <m.div
                       variants={itemVariants}
                       whileHover={{ y: -2, backgroundColor: 'rgba(255, 255, 255, 0.08)' }}
                       key={user.uuid}
-                      className={`grid grid-cols-[48px_1fr_80px] md:grid-cols-[32px_64px_1fr_100px_100px] lg:grid-cols-[48px_80px_1fr_100px_120px_80px] gap-2 md:gap-4 py-3 md:py-4 px-2 md:px-4 items-center rounded-lg transition-colors w-full cursor-default ${
+                      className={`grid grid-cols-[40px_1fr_70px] md:grid-cols-[32px_64px_1fr_100px_100px] lg:grid-cols-[48px_80px_1fr_100px_120px_80px] gap-2 md:gap-4 py-3 md:py-4 px-2 md:px-4 items-center rounded-lg transition-colors w-full min-w-0 cursor-default ${
                         user.active
                           ? 'bg-primary/10 border-r-2 border-primary'
                           : 'bg-white/0 border-r-2 border-transparent'
@@ -270,16 +272,20 @@ export const ControlPlane = () => {
                       <div className="hidden md:block text-zinc-400 text-sm text-center">
                         {user.num}
                       </div>
-                      <div className="text-foreground text-sm">{user.id}</div>
-                      <div className="flex flex-col gap-1 min-w-0 pr-4">
-                        <div className="text-foreground text-sm truncate">{user.email}</div>
-                        <div className="text-zinc-500 text-[8px] md:text-[9px] font-jetbrains-mono truncate">
+                      <div className="text-foreground text-[10px] md:text-sm truncate">
+                        {user.id}
+                      </div>
+                      <div className="flex flex-col gap-1 min-w-0 pr-2 md:pr-4">
+                        <div className="text-foreground text-[10px] md:text-sm truncate">
+                          {user.email}
+                        </div>
+                        <div className="text-zinc-500 text-[7px] md:text-[9px] font-jetbrains-mono truncate">
                           {user.uuid}
                         </div>
                       </div>
-                      <div className={`text-xs md:text-sm ${user.roleColor}`}>{user.role}</div>
+                      <div className={`text-[10px] md:text-sm ${user.roleColor}`}>{user.role}</div>
                       <div className="hidden md:flex items-center gap-2">
-                        <div className="relative flex items-center justify-center w-4 h-4">
+                        <div className="relative flex items-center justify-center w-4 h-4 shrink-0">
                           <m.div
                             animate={{ opacity: [0.4, 0.8, 0.4] }}
                             transition={{ duration: 2, repeat: Infinity }}
