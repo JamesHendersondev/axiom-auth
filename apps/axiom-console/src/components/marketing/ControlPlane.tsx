@@ -82,8 +82,8 @@ const navItems = [
 export const ControlPlane = () => {
   return (
     <LazyMotion features={domAnimation}>
-      <section className="relative w-full min-h-screen flex flex-col items-center justify-center py-12 md:py-20 px-4 md:px-8 overflow-hidden bg-background">
-        <div className="absolute top-0 right-1/4 w-60 md:w-120 h-60 md:h-120 bg-primary/20 rounded-full blur-[100px] md:blur-[150px] pointer-events-none z-0" />
+      <section className="relative w-full min-h-screen flex flex-col items-center justify-center py-12 md:py-20 px-4 md:px-8 bg-background">
+        <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-full max-w-5xl h-125 bg-primary/15 rounded-full blur-[120px] pointer-events-none z-0" />
 
         <div className="relative z-10 w-full max-w-7xl mx-auto flex flex-col gap-8 md:gap-12">
           <div className="flex flex-col items-start text-left gap-4">
@@ -120,13 +120,13 @@ export const ControlPlane = () => {
                 <div className="w-1.5 h-1.5 rounded-md bg-white" />
                 <div className="w-1.5 h-1.5 rounded-md bg-white" />
               </div>
-              <div className="text-primary text-[10px] md:text-xs font-jetbrains-mono">
+              <div className="text-primary text-[10px] md:text-xs font-jetbrains-mono uppercase tracking-wider">
                 AXIOM_CONTROL_PLANE / v1.0.4
               </div>
             </div>
 
             <div className="px-4 md:px-12 py-3 flex flex-col items-center gap-2 bg-zinc-950/50">
-              <div className="text-foreground text-[9px] md:text-xs font-jetbrains-mono tracking-widest text-center">
+              <div className="text-foreground text-[9px] md:text-xs font-jetbrains-mono tracking-widest text-center uppercase">
                 [CRITICAL] HIGH-PRIVILEGE ACCESS ENABLED {'//'} ENCRYPTION: Ed25519_ACTIVE
               </div>
               <div className="w-full h-0.5 bg-red-500/50" />
@@ -147,14 +147,14 @@ export const ControlPlane = () => {
                   ))}
                 </div>
 
-                <div className="hidden lg:flex flex-col gap-1.5 mt-auto pt-8 pl-4 border-l border-white/10">
-                  <div className="text-zinc-500 text-[8px] font-inter uppercase">
+                <div className="hidden lg:flex flex-col gap-1.5 mt-auto pt-8">
+                  <div className="text-zinc-500 text-[8px] font-inter uppercase tracking-tight">
                     14:02:11 - REVOKED SESSION usr_0x887
                   </div>
-                  <div className="text-zinc-500 text-[8px] font-inter uppercase">
+                  <div className="text-zinc-500 text-[8px] font-inter uppercase tracking-tight">
                     14:01:55 - ROTATED MGMT_KEY_v2
                   </div>
-                  <div className="text-zinc-500 text-[8px] font-inter uppercase">
+                  <div className="text-zinc-500 text-[8px] font-inter uppercase tracking-tight">
                     14:00:12 - TENANT_SYNC_COMPLETE
                   </div>
                 </div>
