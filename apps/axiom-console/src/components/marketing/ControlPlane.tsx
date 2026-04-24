@@ -51,6 +51,24 @@ export const ControlPlane = () => {
                   <Copy className="w-4 h-4 text-foreground" />
                 </button>
               </div>
+
+              <div className="flex justify-between px-4 pb-4 border-b border-white/10">
+                <div className="text-zinc-400 text-sm">#</div>
+                <div className="text-zinc-400 text-sm">ID</div>
+                <div className="text-zinc-400 text-sm">USER_IDENTITY</div>
+                <div className="text-zinc-400 text-sm">ROLE</div>
+                <div className="text-zinc-400 text-sm">STATUS</div>
+                <div className="text-zinc-400 text-sm">LAST_SEEN</div>
+              </div>
+
+              <div className="flex justify-between p-4 mt-4">
+                <div className="text-zinc-400 text-sm">1</div>
+                <div className="text-foreground text-sm">...882</div>
+                <div className="text-foreground text-sm">sarah.c@axiom.com</div>
+                <div className="text-primary text-sm">ADMIN</div>
+                <div className="text-red-500 text-sm">BANNED</div>
+                <div className="text-foreground text-sm">2m ago</div>
+              </div>
             </div>
           </div>
         </div>
