@@ -109,7 +109,7 @@ const terminalLogs = [
 export const ControlPlane = () => {
   return (
     <LazyMotion features={domAnimation}>
-      <section className="relative w-full min-h-screen flex flex-col items-center justify-center py-12 md:py-20 px-4 md:px-8 bg-background overflow-hidden">
+      <section className="relative w-full min-h-screen flex flex-col items-center justify-center py-12 md:py-20 px-4 md:px-8 bg-background overflow-x-hidden">
         <m.div
           initial={{ opacity: 0, scale: 0.8 }}
           whileInView={{ opacity: 1, scale: 1 }}
@@ -117,14 +117,14 @@ export const ControlPlane = () => {
           className="absolute -top-40 left-1/2 -translate-x-1/2 w-full max-w-5xl h-125 bg-primary/15 rounded-full blur-[120px] pointer-events-none z-0"
         />
 
-        <div className="relative z-10 w-full max-w-7xl mx-auto flex flex-col gap-8 md:gap-12">
-          <div className="flex flex-col items-start text-left gap-4">
+        <div className="relative z-10 w-full max-w-7xl mx-auto flex flex-col gap-8 md:gap-12 overflow-x-hidden">
+          <div className="flex flex-col items-start text-left gap-4 w-full">
             <m.h2
               initial={{ opacity: 0, x: -30 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] as const }}
-              className="font-bebas text-4xl sm:text-5xl md:text-7xl lg:text-[100px] xl:text-[110px] leading-[0.9] text-foreground tracking-tight lg:whitespace-nowrap break-words w-full"
+              className="font-bebas text-3xl sm:text-5xl md:text-7xl lg:text-[100px] xl:text-[110px] leading-[0.9] text-foreground tracking-tight lg:whitespace-nowrap wrap-break-word w-full"
             >
               TOTAL ADMINISTRATIVE <br className="lg:hidden" /> SOVEREIGNTY
             </m.h2>
