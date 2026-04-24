@@ -84,15 +84,19 @@ const containerVariants = {
   visible: {
     opacity: 1,
     transition: {
-      staggerChildren: 0.1,
-      delayChildren: 0.6,
+      staggerChildren: 0.08,
+      delayChildren: 0.5,
     },
   },
 };
 
 const itemVariants = {
-  hidden: { opacity: 0, x: -10 },
-  visible: { opacity: 1, x: 0 },
+  hidden: { opacity: 0, y: 10 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.4, ease: 'easeOut' },
+  },
 };
 
 export const ControlPlane = () => {
@@ -100,28 +104,28 @@ export const ControlPlane = () => {
     <LazyMotion features={domAnimation}>
       <section className="relative w-full min-h-screen flex flex-col items-center justify-center py-12 md:py-20 px-4 md:px-8 bg-background">
         <m.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          transition={{ duration: 1.5 }}
+          initial={{ opacity: 0, scale: 0.8 }}
+          whileInView={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 2, ease: 'easeOut' }}
           className="absolute -top-40 left-1/2 -translate-x-1/2 w-full max-w-5xl h-125 bg-primary/15 rounded-full blur-[120px] pointer-events-none z-0"
         />
 
         <div className="relative z-10 w-full max-w-7xl mx-auto flex flex-col gap-8 md:gap-12">
           <div className="flex flex-col items-start text-left gap-4">
             <m.h2
-              initial={{ opacity: 0, x: -20 }}
+              initial={{ opacity: 0, x: -30 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.6, ease: 'easeOut' }}
+              transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
               className="font-bebas text-5xl md:text-7xl lg:text-[100px] xl:text-[110px] leading-[0.9] text-foreground tracking-tight lg:whitespace-nowrap"
             >
               TOTAL ADMINISTRATIVE <br className="lg:hidden" /> SOVEREIGNTY
             </m.h2>
             <m.p
-              initial={{ opacity: 0, x: -20 }}
+              initial={{ opacity: 0, x: -30 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
-              transition={{ delay: 0.2, duration: 0.6, ease: 'easeOut' }}
+              transition={{ delay: 0.15, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
               className="font-jetbrains-mono text-[10px] md:text-xs lg:text-sm text-foreground-muted max-w-2xl"
             >
               Manage multi-tenant hierarchies, enforce global bans, and rotate high-privilege
@@ -130,28 +134,49 @@ export const ControlPlane = () => {
           </div>
 
           <m.div
-            initial={{ opacity: 0, y: 40 }}
+            initial={{ opacity: 0, y: 60 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ delay: 0.4, duration: 0.8, ease: [0.23, 1, 0.32, 1] }}
+            transition={{ delay: 0.3, duration: 1, ease: [0.16, 1, 0.3, 1] }}
             className="w-full bg-zinc-900/40 dark:bg-zinc-300/5 backdrop-blur-2xl rounded-3xl border border-white/10 overflow-hidden shadow-2xl"
           >
             <div className="bg-zinc-950 px-6 md:px-12 py-4 flex justify-between items-center border-b border-white/5">
               <div className="flex gap-2 opacity-50">
-                <div className="w-1.5 h-1.5 rounded-md bg-white" />
-                <div className="w-1.5 h-1.5 rounded-md bg-white" />
-                <div className="w-1.5 h-1.5 rounded-md bg-white" />
+                {[0, 1, 2].map((i) => (
+                  <m.div
+                    key={i}
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    transition={{ delay: 1 + i * 0.1 }}
+                    className="w-1.5 h-1.5 rounded-md bg-white"
+                  />
+                ))}
               </div>
-              <div className="text-primary text-[10px] md:text-xs font-jetbrains-mono uppercase tracking-wider">
+              <m.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 1.2 }}
+                className="text-primary text-[10px] md:text-xs font-jetbrains-mono uppercase tracking-wider"
+              >
                 AXIOM_CONTROL_PLANE / v1.0.4
-              </div>
+              </m.div>
             </div>
 
             <div className="px-4 md:px-12 py-3 flex flex-col items-center gap-2 bg-zinc-950/50">
-              <div className="text-foreground text-[9px] md:text-xs font-jetbrains-mono tracking-widest text-center uppercase">
+              <m.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 1.4 }}
+                className="text-foreground text-[9px] md:text-xs font-jetbrains-mono tracking-widest text-center uppercase"
+              >
                 [CRITICAL] HIGH-PRIVILEGE ACCESS ENABLED {'//'} ENCRYPTION: Ed25519_ACTIVE
-              </div>
-              <div className="w-full h-0.5 bg-red-500/50" />
+              </m.div>
+              <m.div
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={{ delay: 1.5, duration: 1 }}
+                className="w-full h-0.5 bg-red-500/50 origin-left"
+              />
             </div>
 
             <div className="flex flex-col lg:flex-row min-h-125 lg:min-h-150">
@@ -166,6 +191,7 @@ export const ControlPlane = () => {
                   {navItems.map((item) => (
                     <m.div
                       variants={itemVariants}
+                      whileHover={{ x: 4, color: 'var(--color-primary)' }}
                       key={item.label}
                       className={`text-[13px] md:text-sm font-jetbrains-mono cursor-pointer transition-colors whitespace-nowrap ${
                         item.active ? 'text-primary' : 'text-foreground hover:text-foreground/80'
@@ -199,12 +225,14 @@ export const ControlPlane = () => {
                   <div className="text-foreground text-[9px] md:text-xs font-jetbrains-mono truncate">
                     X-Axiom-Mgmt-Key: ax_mgmt_••••••••abcd
                   </div>
-                  <button
+                  <m.button
+                    whileHover={{ scale: 1.1 }}
+                    whileTap={{ scale: 0.9 }}
                     type="button"
                     className="p-1 hover:bg-white/10 rounded transition-colors cursor-pointer shrink-0"
                   >
                     <Copy className="w-4 h-4 text-foreground" />
-                  </button>
+                  </m.button>
                 </div>
 
                 <div className="grid grid-cols-[48px_1fr_80px] md:grid-cols-[32px_64px_1fr_100px_100px] lg:grid-cols-[48px_80px_1fr_100px_120px_80px] gap-2 md:gap-4 px-2 md:px-4 pb-4 w-full lg:pr-6">
@@ -228,11 +256,12 @@ export const ControlPlane = () => {
                   {users.map((user) => (
                     <m.div
                       variants={itemVariants}
+                      whileHover={{ y: -2, backgroundColor: 'rgba(255, 255, 255, 0.08)' }}
                       key={user.id}
-                      className={`grid grid-cols-[48px_1fr_80px] md:grid-cols-[32px_64px_1fr_100px_100px] lg:grid-cols-[48px_80px_1fr_100px_120px_80px] gap-2 md:gap-4 py-3 md:py-4 px-2 md:px-4 items-center rounded-lg transition-colors w-full ${
+                      className={`grid grid-cols-[48px_1fr_80px] md:grid-cols-[32px_64px_1fr_100px_100px] lg:grid-cols-[48px_80px_1fr_100px_120px_80px] gap-2 md:gap-4 py-3 md:py-4 px-2 md:px-4 items-center rounded-lg transition-colors w-full cursor-default ${
                         user.active
                           ? 'bg-primary/10 border-r-2 border-primary'
-                          : 'hover:bg-white/5 border-r-2 border-transparent'
+                          : 'bg-white/0 border-r-2 border-transparent'
                       }`}
                     >
                       <div className="hidden md:block text-zinc-400 text-sm text-center">
@@ -248,7 +277,9 @@ export const ControlPlane = () => {
                       <div className={`text-xs md:text-sm ${user.roleColor}`}>{user.role}</div>
                       <div className="hidden md:flex items-center gap-2">
                         <div className="relative flex items-center justify-center w-4 h-4">
-                          <div
+                          <m.div
+                            animate={{ opacity: [0.4, 0.8, 0.4] }}
+                            transition={{ duration: 2, repeat: Infinity }}
                             className={`absolute inset-0 rounded-full blur-[2.25px] ${user.dotColor}`}
                           />
                           <div
