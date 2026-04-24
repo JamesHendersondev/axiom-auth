@@ -1,6 +1,7 @@
+// cspell:disable
 'use client';
 
-import { domAnimation, LazyMotion, m } from 'framer-motion';
+import { domAnimation, LazyMotion, m, type Variants } from 'framer-motion';
 import { Box, Copy } from 'lucide-react';
 
 const users = [
@@ -79,7 +80,7 @@ const navItems = [
   { label: '05. AUDIT_LOGS', active: false },
 ];
 
-const containerVariants = {
+const containerVariants: Variants = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
@@ -90,7 +91,7 @@ const containerVariants = {
   },
 };
 
-const itemVariants = {
+const itemVariants: Variants = {
   hidden: { opacity: 0, y: 10 },
   visible: {
     opacity: 1,
@@ -98,6 +99,12 @@ const itemVariants = {
     transition: { duration: 0.4, ease: 'easeOut' },
   },
 };
+
+const terminalLogs = [
+  '14:02:11 - REVOKED SESSION usr_0x887',
+  '14:01:55 - ROTATED MGMT_KEY_v2',
+  '14:00:12 - TENANT_SYNC_COMPLETE',
+];
 
 export const ControlPlane = () => {
   return (
@@ -116,7 +123,7 @@ export const ControlPlane = () => {
               initial={{ opacity: 0, x: -30 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] as const }}
               className="font-bebas text-5xl md:text-7xl lg:text-[100px] xl:text-[110px] leading-[0.9] text-foreground tracking-tight lg:whitespace-nowrap"
             >
               TOTAL ADMINISTRATIVE <br className="lg:hidden" /> SOVEREIGNTY
@@ -125,7 +132,7 @@ export const ControlPlane = () => {
               initial={{ opacity: 0, x: -30 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
-              transition={{ delay: 0.15, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ delay: 0.15, duration: 0.8, ease: [0.16, 1, 0.3, 1] as const }}
               className="font-jetbrains-mono text-[10px] md:text-xs lg:text-sm text-foreground-muted max-w-2xl"
             >
               Manage multi-tenant hierarchies, enforce global bans, and rotate high-privilege
@@ -137,14 +144,14 @@ export const ControlPlane = () => {
             initial={{ opacity: 0, y: 60 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ delay: 0.3, duration: 1, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ delay: 0.3, duration: 1, ease: [0.16, 1, 0.3, 1] as const }}
             className="w-full bg-zinc-900/40 dark:bg-zinc-300/5 backdrop-blur-2xl rounded-3xl border border-white/10 overflow-hidden shadow-2xl"
           >
             <div className="bg-zinc-950 px-6 md:px-12 py-4 flex justify-between items-center border-b border-white/5">
               <div className="flex gap-2 opacity-50">
                 {[0, 1, 2].map((i) => (
                   <m.div
-                    key={i}
+                    key={`dot-${i}`}
                     initial={{ scale: 0 }}
                     animate={{ scale: 1 }}
                     transition={{ delay: 1 + i * 0.1 }}
@@ -203,13 +210,9 @@ export const ControlPlane = () => {
                 </div>
 
                 <div className="hidden lg:flex flex-col gap-1.5 mt-auto pt-8">
-                  {[
-                    '14:02:11 - REVOKED SESSION usr_0x887',
-                    '14:01:55 - ROTATED MGMT_KEY_v2',
-                    '14:00:12 - TENANT_SYNC_COMPLETE',
-                  ].map((log, i) => (
+                  {terminalLogs.map((log) => (
                     <m.div
-                      key={i}
+                      key={log}
                       variants={itemVariants}
                       className="text-zinc-500 text-[8px] font-inter uppercase tracking-tight"
                     >
@@ -257,7 +260,7 @@ export const ControlPlane = () => {
                     <m.div
                       variants={itemVariants}
                       whileHover={{ y: -2, backgroundColor: 'rgba(255, 255, 255, 0.08)' }}
-                      key={user.id}
+                      key={user.uuid}
                       className={`grid grid-cols-[48px_1fr_80px] md:grid-cols-[32px_64px_1fr_100px_100px] lg:grid-cols-[48px_80px_1fr_100px_120px_80px] gap-2 md:gap-4 py-3 md:py-4 px-2 md:px-4 items-center rounded-lg transition-colors w-full cursor-default ${
                         user.active
                           ? 'bg-primary/10 border-r-2 border-primary'
