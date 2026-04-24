@@ -23,6 +23,18 @@ export const ControlPlane = () => {
               AXIOM_CONTROL_PLANE / v1.0.4
             </div>
           </div>
+
+          <div className="px-12 py-3 flex flex-col items-center gap-2 bg-zinc-950/50">
+            <div className="text-foreground text-xs font-jetbrains-mono tracking-widest text-center">
+              [CRITICAL] HIGH-PRIVILEGE ACCESS ENABLED // ENCRYPTION: Ed25519_ACTIVE
+            </div>
+            <div className="w-full h-[2px] bg-red-500/50" />
+          </div>
+
+          <div className="flex flex-row min-h-150">
+            <div className="flex flex-col w-64 p-12 gap-6 border-r border-white/10"></div>
+            <div className="flex-1 p-8 flex flex-col"></div>
+          </div>
         </div>
       </div>
     </section>
