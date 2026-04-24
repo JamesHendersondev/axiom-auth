@@ -66,7 +66,7 @@ export const CodeWindow = ({ fileName, code }: { fileName: string; code: string 
       try {
         const result = await highlightCode(trimmedCode);
         if (isMounted && result) {
-          const tokens = Array.isArray(result) ? result : (result as any).tokens;
+          const tokens = Array.isArray(result) ? result : (result as { tokens: Token[][] }).tokens;
           setHighlightedTokens(tokens as Token[][]);
         }
       } catch {
